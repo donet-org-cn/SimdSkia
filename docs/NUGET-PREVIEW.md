@@ -1,5 +1,13 @@
 # NuGet 发布记录
 
+## 0.1.15 正式版
+
+2026-12-02 发布 14 个正式 NuGet 包，包含新增的 `SimdSkia.Avalonia.SkiaSharpInterop`。标签 `v0.1.15` 指向 `8b7023d2e2bd9c00e900c27f9e7418aef4236cf7`。发布流水线逐包下载并比对了程序集、元数据和更新说明，本机独立下载的 14 个签名包也与流水线记录的 SHA-256 一致。[GitHub Release](https://github.com/donet-org-cn/SimdSkia/releases/tag/v0.1.15) · [NuGet 桌面包](https://www.nuget.org/packages/SimdSkia.Avalonia.Desktop/0.1.15)
+
+Windows、macOS 和 Linux 使用同一批发行包通过八个 Avalonia 版本的消费测试，以及 12.1.0、12.2.0 的 Native AOT 测试。Octopus 通过设置页、中文终端、实际窗口缩放和三个自定义特效验证。Windows 自动模式使用 Direct2D，macOS 使用 Metal，Linux X11/Xvfb 使用 CPU 回退。Android 通过 ARM64 Release APK 消费构建。[更新说明与截图耗时](RELEASE-0.1.15.md) · [发布流水线](https://github.com/donet-org-cn/SimdSkia/actions/runs/46885752150) · [正式包测试及校验数据](https://github.com/donet-org-cn/SimdSkia/releases/download/v0.1.15/octopus-nuget-0.1.15.json)
+
+Windows 在空包目录中通过 NuGet.org 的公开 v2 源还原了桌面包和 SkiaSharp 桥接包。10 个 SimdSkia 依赖的签名包 SHA-256 全部与发布记录相符。
+
 ## 0.1.14 正式版
 
 2026-12-02 发布 13 个正式 NuGet 包。发布流水线逐包核对了公开下载的程序集、元数据与更新说明。Windows、Linux 和 macOS 通过 Avalonia 12.1.0–12.2.0 的 NuGet 包消费矩阵及端点 Native AOT 验证，其中 macOS 使用 CPU。Android 通过 ARM64 Release APK 消费构建。[发布流水线](https://github.com/donet-org-cn/SimdSkia/actions/runs/46857184833) · [GitHub Release](https://github.com/donet-org-cn/SimdSkia/releases/tag/v0.1.14) · [NuGet 0.1.14](https://www.nuget.org/packages/SimdSkia/0.1.14)

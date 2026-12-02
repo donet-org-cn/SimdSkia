@@ -73,3 +73,15 @@ GitHub Actions 的 Apple Paravirtual 设备在两次自动模式下均选择了 
 | 强制 CPU Native AOT | 759.6 | 4.89 | 1.89 |
 
 macOS 的 Metal JIT 两次截图均慢于原版，Native AOT 的第二次截图为 2.74 毫秒。表中每种配置各启动一次，单位为毫秒。云端时延受运行器负载影响，本次未测物理 Mac 或独立 Linux 显卡的性能。[两个平台逐配置数据与画面采样](https://github.com/donet-org-cn/SimdSkia/blob/v0.1.15/docs/evidence/octopus-desktop-0.1.15.json)
+
+## 正式 NuGet 包复测
+
+三个平台都用待发布的同一批 NuGet 包重新构建了 Octopus，各平台 JIT 和 Native AOT 实际还原的 10 个 SimdSkia 依赖均与发布工件的 SHA-512 一致。下表给出自动模式下设置页首次和第二次离屏绘制的耗时，每种配置各启动一次。[完整配置、原版对照与逐项结果](https://github.com/donet-org-cn/SimdSkia/releases/tag/v0.1.15)
+
+| 平台与实际窗口后端 | JIT 首次 / 第二次（ms） | Native AOT 首次 / 第二次（ms） |
+| --- | ---: | ---: |
+| Windows x64，RTX 3060 Direct2D | 12.11 / 9.43 | 5.46 / 3.17 |
+| macOS ARM64，Apple Paravirtual Metal | 79.14 / 10.63 | 10.57 / 3.65 |
+| Linux x64，X11/Xvfb，CPU 回退 | 6.79 / 5.76 | 2.81 / 1.81 |
+
+正式包在 macOS 上的首次 Metal JIT 截图仍慢于同轮原版 Avalonia.Skia 的 6.63 毫秒。14 次正式包及原版对照运行全部通过设置页、中文终端、玻璃模糊、吉祥物与尾焰检查。12 次 SimdSkia 运行还逐次核对了调整窗口大小后的实际呈现尺寸。发布流水线从 NuGet.org 下载并验证了全部 14 个包。[正式包原始数据和公开下载校验值](https://github.com/donet-org-cn/SimdSkia/releases/download/v0.1.15/octopus-nuget-0.1.15.json) · [发布流水线](https://github.com/donet-org-cn/SimdSkia/actions/runs/46885752150)
