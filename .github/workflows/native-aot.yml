@@ -37,6 +37,7 @@ jobs:
       - name: Verify precise sampling in portable and AVX2 Native AOT
         shell: pwsh
         run: |
+          $portableChecks = $null
           foreach ($variant in @('portable','v3')) {
             $instructionSet = if ($variant -eq 'v3') { 'x86-64-v3' } else { '' }
             dotnet publish tests/SamplingAot -c Release -r win-x64 -p:IlcInstructionSet=$instructionSet -o "artifacts/sampling-aot/$variant"
@@ -46,7 +47,12 @@ jobs:
             $output | Set-Content "artifacts/sampling-aot/$variant.txt"
             $output | Write-Output
             $text = $output -join "`n"
-            if ($text -notmatch 'NativeAot=True' -or $text -notmatch 'PASS 460050 sampling checks') { throw "Missing AOT sampling results: $variant" }
+            $pass = [regex]::Match($text, '(?m)^PASS (\d+) sampling checks\.\r?$')
+            if ($text -notmatch 'NativeAot=True' -or !$pass.Success) { throw "Missing AOT sampling results: $variant" }
+            $checks = [int]$pass.Groups[1].Value
+            if ($checks -lt 460078) { throw "Incomplete sampling coverage: $variant ran $checks checks" }
+            if ($variant -eq 'portable') { $portableChecks = $checks }
+            elseif ($checks -ne $portableChecks -or $text -notmatch 'AVX2=True') { throw 'AVX2 must execute the same sampling cases as portable AOT.' }
           }
       - name: Verify standalone compatibility and PDF reader in Native AOT
         shell: pwsh
