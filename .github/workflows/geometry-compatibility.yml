@@ -1,6 +1,8 @@
 name: Geometry and shader API compatibility
 on:
   push:
+    branches: ['**']
+    tags-ignore: ['ci/octopus-*']
     paths: ['src/SimdSkia.Compatibility/**', 'src/SimdSkia.Cpu/**', 'src/SimdSkia.Core/**', 'tests/PixelCompatibility/**', 'tests/StrokeCompatibility/**', 'tests/ConicCompatibility/**', 'tests/GeometryCompatibility/**', 'tests/LayerBounds/**', 'tests/ShaderCompatibility/**', 'tools/check-pixel-compatibility.py', 'tools/check-geometry-compatibility.py', 'tools/check-layer-bounds.py', 'tools/check-shader-compatibility.py', '.github/workflows/geometry-compatibility.yml']
   pull_request:
     paths: ['src/SimdSkia.Compatibility/**', 'src/SimdSkia.Cpu/**', 'src/SimdSkia.Core/**', 'tests/PixelCompatibility/**', 'tests/StrokeCompatibility/**', 'tests/ConicCompatibility/**', 'tests/GeometryCompatibility/**', 'tests/LayerBounds/**', 'tests/ShaderCompatibility/**', 'tools/check-pixel-compatibility.py', 'tools/check-geometry-compatibility.py', 'tools/check-layer-bounds.py', 'tools/check-shader-compatibility.py', '.github/workflows/geometry-compatibility.yml']

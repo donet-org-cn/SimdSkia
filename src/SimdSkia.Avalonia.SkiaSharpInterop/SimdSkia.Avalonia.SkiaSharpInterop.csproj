@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../SimdSkia.Avalonia/AvaloniaContract.props" />
+  <PropertyGroup>
+    <Description>Optional native SkiaSharp canvas leases for custom Avalonia draw operations running on SimdSkia.</Description>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(SimdSkiaAvaloniaContract)' == '12.2.0'">
+    <OutputPath>bin/avalonia-12.2/$(Configuration)/</OutputPath>
+    <IntermediateOutputPath>obj/avalonia-12.2/$(Configuration)/</IntermediateOutputPath>
+    <NuGetLockFilePath>$(MSBuildProjectDirectory)/obj/avalonia-12.2/packages.lock.json</NuGetLockFilePath>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../SimdSkia.Avalonia/README.md" Pack="true" PackagePath="/README.md" />
+    <ProjectReference Include="../SimdSkia.Avalonia/SimdSkia.Avalonia.csproj" />
+    <PackageReference Include="Avalonia.Skia" Version="[$(SimdSkiaAvaloniaContract),)" />
+  </ItemGroup>
+</Project>

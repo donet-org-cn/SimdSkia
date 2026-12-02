@@ -13,6 +13,7 @@ namespace SimdSkia.Avalonia;
 
 internal sealed class RenderInterface(Func<PixelBuffer,ICanvasBackend>? backendFactory=null,Func<INativePlatformHandleSurface,IRenderTarget>? nativeFactory=null,Func<IPlatformGraphicsContext?,IReadOnlyList<IPlatformRenderSurface>,IRenderTarget>? preferredFactory=null):IPlatformRenderInterface
 {
+    internal IRasterInteropFeature? RasterInterop { get; init; }
     public bool SupportsIndividualRoundRects=>true;
     public bool SupportsRegions=>true;
     public AFormat DefaultPixelFormat=>PixelFormats.Bgra8888;
@@ -37,7 +38,7 @@ internal sealed class RenderInterface(Func<PixelBuffer,ICanvasBackend>? backendF
     public IGeometryImpl BuildGlyphRunGeometry(global::Avalonia.Media.GlyphRun run)
     {using var glyph=new GlyphRun(run.GlyphTypeface,run.FontRenderingEmSize,run.GlyphInfos,run.BaselineOrigin);return new Geometry(glyph.Path.Transform(ConvertTo.Matrix(Matrix.CreateTranslation(run.BaselineOrigin.X,run.BaselineOrigin.Y))));}
     public IGlyphRunImpl CreateGlyphRun(GlyphTypeface typeface,double size,IReadOnlyList<GlyphInfo> infos,Point origin)=>new GlyphRun(typeface,size,infos,origin);
-    public IRenderTargetBitmapImpl CreateRenderTargetBitmap(PixelSize size,Vector dpi)=>new Bitmap(new(size.Width,size.Height,PixelFormat.Bgra8888,AlphaFormat.Premultiplied),dpi);
+    public IRenderTargetBitmapImpl CreateRenderTargetBitmap(PixelSize size,Vector dpi)=>new Bitmap(PixelBuffer.CreateRenderTarget(size.Width,size.Height),dpi);
     public IWriteableBitmapImpl CreateWriteableBitmap(PixelSize size,Vector dpi,AFormat format,AAlpha alpha)=>new Bitmap(new(size.Width,size.Height,ConvertTo.Format(format),ConvertTo.Alpha(alpha)),dpi);
     private static Bitmap Decode(Stream stream)
     {

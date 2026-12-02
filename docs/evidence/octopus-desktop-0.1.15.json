@@ -1,0 +1,297 @@
+{
+  "octopus": "7423aac13f28178298e11549b05d33438e507d48",
+  "candidate": "ec9634498cd05d77d4dc93917689033a2a4c5d6d",
+  "run": "https://github.com/donet-org-cn/SimdSkia/actions/runs/46880372985",
+  "platforms": {
+    "macOS-ARM64": {
+      "job": "https://github.com/donet-org-cn/SimdSkia/actions/runs/46880372985/job/143457496313",
+      "results": {
+        "stock": {
+          "runtime": "runtime=JIT window=1024x674 scale=1",
+          "backend": "end renderer=Avalonia.Skia",
+          "resize": null,
+          "timingsMs": {
+            "settings-constructor": 25.9,
+            "settings-show": 558.1,
+            "settings-loaded": 90.7,
+            "settings-dispatcher-delay": 370.3,
+            "settings-open-through-dispatch": 1045.8,
+            "settings-render": 13.0,
+            "settings-encode": 28.5,
+            "settings-repeat-render": 4.48,
+            "settings-repeat-encode": 25.3
+          },
+          "effects": {
+            "effects-on": {
+              "mascotX": 231.5,
+              "glassContrast": 11.77,
+              "sliderPixels": 2317
+            },
+            "effects-next": {
+              "mascotX": 271.7,
+              "glassContrast": 11.24,
+              "sliderPixels": 2298
+            }
+          }
+        },
+        "auto": {
+          "runtime": "runtime=JIT window=1024x674 scale=1",
+          "backend": "end renderer=Metal native layer device=Metal: Apple Paravirtual device softwarePresents=23 submitted=0 completed=0 GPU=1291 fallback=22 initFailure=",
+          "resize": "resize actual=1040x677 expected=1040x677",
+          "timingsMs": {
+            "settings-constructor": 46.5,
+            "settings-show": 607.3,
+            "settings-loaded": 137.1,
+            "settings-dispatcher-delay": 326.1,
+            "settings-open-through-dispatch": 1118.1,
+            "settings-render": 65.0,
+            "settings-encode": 48.7,
+            "settings-repeat-render": 10.12,
+            "settings-repeat-encode": 40.6
+          },
+          "effects": {
+            "effects-on": {
+              "mascotX": 231.5,
+              "glassContrast": 11.77,
+              "sliderPixels": 2303
+            },
+            "effects-next": {
+              "mascotX": 271.7,
+              "glassContrast": 11.24,
+              "sliderPixels": 2303
+            }
+          }
+        },
+        "cpu": {
+          "runtime": "runtime=JIT window=1024x674 scale=1",
+          "backend": "end renderer=Not initialized device= softwarePresents=23 submitted=0 completed=0 GPU=0 fallback=0 initFailure=",
+          "resize": "resize actual=1040x677 expected=1040x677",
+          "timingsMs": {
+            "settings-constructor": 44.7,
+            "settings-show": 1355.4,
+            "settings-loaded": 181.0,
+            "settings-dispatcher-delay": 340.7,
+            "settings-open-through-dispatch": 1923.8,
+            "settings-render": 43.09,
+            "settings-encode": 67.1,
+            "settings-repeat-render": 5.64,
+            "settings-repeat-encode": 39.8
+          },
+          "effects": {
+            "effects-on": {
+              "mascotX": 231.5,
+              "glassContrast": 11.77,
+              "sliderPixels": 2302
+            },
+            "effects-next": {
+              "mascotX": 271.7,
+              "glassContrast": 11.24,
+              "sliderPixels": 2302
+            }
+          }
+        },
+        "aot-auto": {
+          "runtime": "runtime=AOT window=1024x674 scale=1",
+          "backend": "end renderer=Metal native layer device=Metal: Apple Paravirtual device softwarePresents=21 submitted=0 completed=0 GPU=1601 fallback=18 initFailure=",
+          "resize": "resize actual=1040x677 expected=1040x677",
+          "timingsMs": {
+            "settings-constructor": 86.1,
+            "settings-show": 296.6,
+            "settings-loaded": 243.8,
+            "settings-dispatcher-delay": 300.0,
+            "settings-open-through-dispatch": 959.1,
+            "settings-render": 25.72,
+            "settings-encode": 17.1,
+            "settings-repeat-render": 2.74,
+            "settings-repeat-encode": 19.0
+          },
+          "effects": {
+            "effects-on": {
+              "mascotX": 231.5,
+              "glassContrast": 11.77,
+              "sliderPixels": 2303
+            },
+            "effects-next": {
+              "mascotX": 271.7,
+              "glassContrast": 11.24,
+              "sliderPixels": 2303
+            }
+          }
+        },
+        "aot-cpu": {
+          "runtime": "runtime=AOT window=1024x677 scale=1",
+          "backend": "end renderer=Not initialized device= softwarePresents=19 submitted=0 completed=0 GPU=0 fallback=0 initFailure=",
+          "resize": "resize actual=1040x677 expected=1040x677",
+          "timingsMs": {
+            "settings-constructor": 6.5,
+            "settings-show": 226.9,
+            "settings-loaded": 215.4,
+            "settings-dispatcher-delay": 309.9,
+            "settings-open-through-dispatch": 759.6,
+            "settings-render": 4.89,
+            "settings-encode": 16.4,
+            "settings-repeat-render": 1.89,
+            "settings-repeat-encode": 9.6
+          },
+          "effects": {
+            "effects-on": {
+              "mascotX": 231.5,
+              "glassContrast": 11.77,
+              "sliderPixels": 2302
+            },
+            "effects-next": {
+              "mascotX": 271.7,
+              "glassContrast": 11.24,
+              "sliderPixels": 2302
+            }
+          }
+        }
+      }
+    },
+    "Linux-X64": {
+      "job": "https://github.com/donet-org-cn/SimdSkia/actions/runs/46880372985/job/143457495875",
+      "results": {
+        "stock": {
+          "runtime": "runtime=JIT window=1280x800 scale=1",
+          "backend": "end renderer=Avalonia.Skia",
+          "resize": null,
+          "timingsMs": {
+            "settings-constructor": 22.8,
+            "settings-show": 287.9,
+            "settings-loaded": 95.1,
+            "settings-dispatcher-delay": 250.7,
+            "settings-open-through-dispatch": 656.7,
+            "settings-render": 2.62,
+            "settings-encode": 20.8,
+            "settings-repeat-render": 2.39,
+            "settings-repeat-encode": 20.6
+          },
+          "effects": {
+            "effects-on": {
+              "mascotX": 231.5,
+              "glassContrast": 11.77,
+              "sliderPixels": 2337
+            },
+            "effects-next": {
+              "mascotX": 271.7,
+              "glassContrast": 11.2,
+              "sliderPixels": 2309
+            }
+          }
+        },
+        "auto": {
+          "runtime": "runtime=JIT window=1280x800 scale=1",
+          "backend": "end renderer=CPU/SIMD (GPU preferred fallback) device= softwarePresents=19 submitted=0 completed=0 GPU=0 fallback=0 initFailure=Vulkan framebuffer readback: InvalidOperationException: Vulkan operation failed with VkResult -9.",
+          "resize": "resize actual=1040x680 expected=1040x680",
+          "timingsMs": {
+            "settings-constructor": 24.6,
+            "settings-show": 295.8,
+            "settings-loaded": 85.1,
+            "settings-dispatcher-delay": 265.2,
+            "settings-open-through-dispatch": 671.0,
+            "settings-render": 6.82,
+            "settings-encode": 52.1,
+            "settings-repeat-render": 5.87,
+            "settings-repeat-encode": 50.7
+          },
+          "effects": {
+            "effects-on": {
+              "mascotX": 231.5,
+              "glassContrast": 11.77,
+              "sliderPixels": 2275
+            },
+            "effects-next": {
+              "mascotX": 271.7,
+              "glassContrast": 11.2,
+              "sliderPixels": 2275
+            }
+          }
+        },
+        "cpu": {
+          "runtime": "runtime=JIT window=1280x800 scale=1",
+          "backend": "end renderer=Not initialized device= softwarePresents=19 submitted=0 completed=0 GPU=0 fallback=0 initFailure=",
+          "resize": "resize actual=1040x680 expected=1040x680",
+          "timingsMs": {
+            "settings-constructor": 24.5,
+            "settings-show": 306.9,
+            "settings-loaded": 78.1,
+            "settings-dispatcher-delay": 265.3,
+            "settings-open-through-dispatch": 675.2,
+            "settings-render": 7.07,
+            "settings-encode": 52.1,
+            "settings-repeat-render": 5.75,
+            "settings-repeat-encode": 50.5
+          },
+          "effects": {
+            "effects-on": {
+              "mascotX": 231.5,
+              "glassContrast": 11.77,
+              "sliderPixels": 2275
+            },
+            "effects-next": {
+              "mascotX": 271.7,
+              "glassContrast": 11.2,
+              "sliderPixels": 2275
+            }
+          }
+        },
+        "aot-auto": {
+          "runtime": "runtime=AOT window=1280x800 scale=1",
+          "backend": "end renderer=CPU/SIMD (GPU preferred fallback) device= softwarePresents=18 submitted=0 completed=0 GPU=0 fallback=0 initFailure=Vulkan framebuffer readback: InvalidOperationException: Vulkan operation failed with VkResult -9.",
+          "resize": "resize actual=1040x680 expected=1040x680",
+          "timingsMs": {
+            "settings-constructor": 1.5,
+            "settings-show": 76.1,
+            "settings-loaded": 145.6,
+            "settings-dispatcher-delay": 249.6,
+            "settings-open-through-dispatch": 473.0,
+            "settings-render": 2.04,
+            "settings-encode": 11.4,
+            "settings-repeat-render": 1.26,
+            "settings-repeat-encode": 11.2
+          },
+          "effects": {
+            "effects-on": {
+              "mascotX": 231.5,
+              "glassContrast": 11.77,
+              "sliderPixels": 2275
+            },
+            "effects-next": {
+              "mascotX": 271.7,
+              "glassContrast": 11.2,
+              "sliderPixels": 2275
+            }
+          }
+        },
+        "aot-cpu": {
+          "runtime": "runtime=AOT window=1280x800 scale=1",
+          "backend": "end renderer=Not initialized device= softwarePresents=17 submitted=0 completed=0 GPU=0 fallback=0 initFailure=",
+          "resize": "resize actual=1040x680 expected=1040x680",
+          "timingsMs": {
+            "settings-constructor": 1.4,
+            "settings-show": 80.4,
+            "settings-loaded": 120.4,
+            "settings-dispatcher-delay": 250.4,
+            "settings-open-through-dispatch": 452.9,
+            "settings-render": 2.02,
+            "settings-encode": 11.3,
+            "settings-repeat-render": 1.26,
+            "settings-repeat-encode": 11.2
+          },
+          "effects": {
+            "effects-on": {
+              "mascotX": 231.5,
+              "glassContrast": 11.77,
+              "sliderPixels": 2275
+            },
+            "effects-next": {
+              "mascotX": 271.7,
+              "glassContrast": 11.2,
+              "sliderPixels": 2275
+            }
+          }
+        }
+      }
+    }
+  }
+}

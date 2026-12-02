@@ -109,6 +109,17 @@ internal sealed class CpuOpacityLayer : ICanvasBackend
         return result;
     }
 
+    internal PixelBuffer GetWritablePixels(RectF area, out int x, out int y)
+    {
+        int x0 = (int)MathF.Floor(area.Left), y0 = (int)MathF.Floor(area.Top);
+        int x1 = (int)MathF.Ceiling(area.Right), y1 = (int)MathF.Ceiling(area.Bottom);
+        if (pixels is null || x0 < left || y0 < top || x1 > left + pixels.Width || y1 > top + pixels.Height)
+            Grow(x0, y0, x1, y1);
+        x = left;
+        y = top;
+        return pixels!;
+    }
+
     public void Flush() => renderer?.Flush();
     public void Dispose()
     {

@@ -18,6 +18,7 @@ public sealed class SimdSkiaOptions
     /// <summary>The preferred factory can use a platform GPU context (macOS
     /// Metal), so the OS host should create one.</summary>
     internal bool UsesPlatformGraphics {get;set;}
+    internal IRasterInteropFeature? RasterInterop { get; set; }
     /// <summary>Additional background JIT warm-up for the selected renderer.</summary>
     internal List<Action> Preparations {get;}=[];
 }
@@ -46,9 +47,10 @@ public static class AppBuilderExtensions
         ArgumentNullException.ThrowIfNull(builder);ArgumentNullException.ThrowIfNull(options);
         AvaloniaCompatibility.Validate();
         var paths=options.FontFiles.ToArray();var factory=options.CanvasBackendFactory;var nativeFactory=options.NativeRenderTargetFactory;var preferredFactory=options.PreferredRenderTargetFactory;bool prepare=options.EnableStartupPreparation;var preparations=options.Preparations.ToArray();
+        var rasterInterop = options.RasterInterop;
         return builder.UseRenderingSubsystem(()=>
         {
-            AvaloniaLocator.CurrentMutable.Bind<IPlatformRenderInterface>().ToConstant(new RenderInterface(factory,nativeFactory,preferredFactory));
+            AvaloniaLocator.CurrentMutable.Bind<IPlatformRenderInterface>().ToConstant(new RenderInterface(factory,nativeFactory,preferredFactory) { RasterInterop = rasterInterop });
             FontManager fontManager;
             if(paths.Length!=0)fontManager=new FontManager(paths);
             else

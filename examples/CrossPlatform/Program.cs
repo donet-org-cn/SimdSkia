@@ -79,7 +79,8 @@ internal static class Program
             if ((Gpu.HasValue||Environment.GetCommandLineArgs().Contains("--expect-gpu")) && (gpuStats.GpuCommands == 0 || gpuStats.CompletedBatches == 0)) throw new InvalidOperationException("GPU drawing/completion was requested but did not execute.");
             using var frame = SimdSkiaDiagnostics.GetLastPresentedFrame() ?? throw new InvalidOperationException("No actual presented framebuffer was captured.");
             var expectedSize=PixelSize.FromSize(window.ClientSize,window.RenderScaling);
-            if(frame.Width!=expectedSize.Width||frame.Height!=expectedSize.Height)throw new InvalidOperationException("The presented framebuffer did not follow the resized native window/DPI.");
+            if(frame.Width!=expectedSize.Width||frame.Height!=expectedSize.Height)throw new InvalidOperationException(
+                $"Resized client {window.ClientSize} at {window.RenderScaling} needs {expectedSize}; {SelectedBackend} presented {frame.Width}x{frame.Height}.");
             if (!Enumerable.Range(0, frame.Height).Any(y => frame.GetRowSpan(y)[..(frame.Width * 4)].ToArray().Where((_, i) => i % 4 != 3).Any(c => c < 80))) throw new InvalidOperationException("The actual presented framebuffer is blank.");
             File.WriteAllBytes(Path.Combine(Output, "presented.png"), SimdSkia.Imaging.PngCodec.Encode(frame));
             File.WriteAllText(Path.Combine(Output,"runtime.txt"),$"NativeAot={nativeAot}\nSelectedBackend={SelectedBackend}\nInitializationFailures={SimdSkiaGpuDiagnostics.InitializationFailures}\nLastInitializationFailure={SimdSkiaGpuDiagnostics.LastInitializationFailure}\nNativeModules={string.Join(',',modules)}\nManagedGlyphAtlasBuilds={SimdSkiaGpuDiagnostics.ManagedGlyphAtlasBuilds}\nManagedGlyphAtlasHits={SimdSkiaGpuDiagnostics.ManagedGlyphAtlasHits}\nManagedGlyphAtlasEvictions={SimdSkiaGpuDiagnostics.ManagedGlyphAtlasEvictions}\n");

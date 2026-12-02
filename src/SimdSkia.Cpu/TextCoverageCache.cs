@@ -7,7 +7,9 @@ namespace SimdSkia.Cpu;
 // Coverage is independent of color, target pixels, pixel format and hard clip.
 internal static class TextCoverageCache
 {
-    private readonly record struct Key(PathGeometry Geometry,Matrix3 Matrix,bool Antialias,float Tolerance);
+    // The identity survives while its mask is cached, without rooting the
+    // outline. A tiny icon can have hundreds of source segments.
+    private readonly record struct Key(Use Identity,Matrix3 Matrix,bool Antialias,float Tolerance);
     private sealed record Entry(Key Key,CoverageMask Mask,long Bytes);
     private static readonly object gate=new();
     private static readonly Dictionary<Key,LinkedListNode<Entry>> entries=[];
@@ -41,16 +43,26 @@ internal static class TextCoverageCache
         int w=x1-x0,h=y1-y0;if(w<=0||h<=0||w>32768||h>32768||(long)w*h>4*1024*1024)return false;
         // Always evaluate on the local sample grid, also on cache misses. Integer
         // scrolling therefore never changes glyph shape through float cancellation.
-        var local=m with {M02=m.M02-x0,M12=m.M12-y0};var key=new Key(geometry,local,command.Paint.Antialias,command.CurveTolerance);
-        if(Enabled)lock(gate)if(entries.TryGetValue(key,out var node)){order.Remove(node);order.AddLast(node);mask=node.Value.Mask;return true;}
-        mask=PathRasterizer.Rasterize(geometry,local,command.CurveTolerance,w,h,command.Paint.Antialias,compactRuns:true);
-        long size=mask.Data.LongLength+(long)mask.Runs.Length*16+(long)geometry.SegmentCount*32;
-        if(!Enabled||size>ByteLimit||EntryLimit<=0||Interlocked.Increment(ref uses.GetValue(geometry,static _=>new()).Count)<2)return true;
+        var local=m with {M02=m.M02-x0,M12=m.M12-y0};
+        var identity=Enabled && Volatile.Read(ref EntryLimit)>0 && Volatile.Read(ref ByteLimit)>0
+            ? uses.GetValue(geometry,static _=>new()) : null;
+        var key=identity is null?default:new Key(identity,local,command.Paint.Antialias,command.CurveTolerance);
+        if(identity is not null)lock(gate)if(entries.TryGetValue(key,out var node)){order.Remove(node);order.AddLast(node);mask=node.Value.Mask;return true;}
+        // A small, detailed icon often has more coverage runs than pixels.
+        // Produce its final byte mask directly, without constructing a run list.
+        bool compactIcon=geometry.SegmentCount>=64 && (long)w*h<=4096;
+        mask=PathRasterizer.Rasterize(geometry,local,command.CurveTolerance,w,h,command.Paint.Antialias,
+            compactRuns:!compactIcon,includeRuns:!compactIcon);
+        long size=192+mask.Data.LongLength+(long)mask.RunArray.Length*16;
+        if(identity is null || size>ByteLimit)return true;
+        // Admit expensive small icons on the first draw. Ordinary one-off
+        // geometry still needs a second use before it consumes the shared LRU.
+        if(!compactIcon && Interlocked.Exchange(ref identity.Count,1)==0)return true;
         lock(gate)
         {
             if(size>ByteLimit||EntryLimit<=0)return true;
             if(entries.TryGetValue(key,out var existing)){mask=existing.Value.Mask;return true;}
-            while(entries.Count>=MaximumEntries||bytes+size>ByteLimit||EntryLimit<=0)
+            while(entries.Count>=EntryLimit||bytes+size>ByteLimit)
             {var first=order.First!;bytes-=first.Value.Bytes;entries.Remove(first.Value.Key);order.RemoveFirst();}
             entries.Add(key,order.AddLast(new Entry(key,mask,size)));bytes+=size;
         }

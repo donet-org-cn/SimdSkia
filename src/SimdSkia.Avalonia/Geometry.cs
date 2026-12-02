@@ -32,7 +32,7 @@ internal class Geometry : IGeometryImpl
     private CachedBounds? bounds;
     internal void Replace(SPath path,SPath stroke)
     {
-        lock(strokeGate){Path=path;StrokePath=stroke;strokes=null;hitContours=null;Volatile.Write(ref bounds,null);}
+        lock(strokeGate){Path=path;StrokePath=stroke;Volatile.Write(ref strokes,null);hitContours=null;Volatile.Write(ref bounds,null);}
     }
     internal Geometry(SPath path,SPath? stroke=null){Path=path;StrokePath=stroke??path;}
     internal virtual void Validate() { }
@@ -50,14 +50,37 @@ internal class Geometry : IGeometryImpl
     public double ContourLength=>Edges().Sum(e=>e.Length);
     private IEnumerable<(PointF A,PointF B,double Length)> Edges()
     {foreach(var contour in Contours)for(int i=1;i<contour.Length;i++){var a=contour[i-1];var b=contour[i];yield return(a,b,Math.Sqrt((b.X-a.X)*(b.X-a.X)+(b.Y-a.Y)*(b.Y-a.Y)));}}
-    public Rect GetRenderBounds(IPen? pen)=>pen is null||pen.Thickness==0?Bounds:((Geometry)GetWidenedGeometry(pen)).Bounds.Union(Bounds);
-    public IGeometryImpl GetWidenedGeometry(IPen pen)
+    public Rect GetRenderBounds(IPen? pen)=>pen is null||pen.Thickness==0?Bounds:GetStrokeFill(pen).Bounds.Union(Bounds);
+    public IGeometryImpl GetWidenedGeometry(IPen pen) => GetStrokeFill(pen).WidenedOutline();
+    private protected virtual Geometry WidenedOutline() => this;
+
+    // A single winding fill paints the compact capsule outline. Explicit
+    // geometry queries still receive the normalized boundary of the union.
+    private sealed class RoundStroke(SPath source, StrokeKey key, SPath outline) : Geometry(outline)
+    {
+        private WeakReference<Geometry>? boundary;
+        private protected override Geometry WidenedOutline()
+        {
+            lock (strokeGate)
+            {
+                if (boundary is not null && boundary.TryGetTarget(out var cached)) return cached;
+                var result = CreateStroke(source, key, normalize: true);
+                boundary = new(result);
+                return result;
+            }
+        }
+    }
+
+    internal Geometry GetStrokeFill(IPen pen)
     {
         Validate();
         if(!double.IsFinite(pen.Thickness)||pen.Thickness<0)throw new ArgumentOutOfRangeException(nameof(pen));
         if(!double.IsFinite(pen.MiterLimit)||pen.MiterLimit<0)throw new ArgumentOutOfRangeException(nameof(pen));
         var dashSnapshot=pen.DashStyle is ImmutableDashStyle immutable?immutable:pen.DashStyle is {} mutable?new ImmutableDashStyle(mutable.Dashes,mutable.Offset):null;
         var key=new StrokeKey(pen.Thickness,pen.LineCap,pen.LineJoin,pen.MiterLimit,dashSnapshot);
+        // Composition and immediate bitmap rendering can read the same stroke.
+        // The first key/value is immutable, including when a new path replaces it.
+        if(Volatile.Read(ref strokes) is {} hit && key==hit.Key)return hit.Geometry;
         lock(strokeGate)
         {
             if(strokes is {} first)
@@ -66,7 +89,7 @@ internal class Geometry : IGeometryImpl
                 if(first.Other is {} other&&other.TryGetValue(key,out var cached))return cached;
             }
             var result=GetSharedStroke(StrokePath,key);
-            if(strokes is null||strokes.Other?.Count>=31)strokes=new(key,result);
+            if(strokes is null||strokes.Other?.Count>=31)Volatile.Write(ref strokes,new(key,result));
             else (strokes.Other??=[]).Add(key,result);
             return result;
         }
@@ -109,7 +132,7 @@ internal class Geometry : IGeometryImpl
         }
     }
 
-    private static Geometry CreateStroke(SPath path, StrokeKey key)
+    private static Geometry CreateStroke(SPath path, StrokeKey key, bool normalize = false)
     {
         if (TryCreateFlatAxisStroke(path, key) is { } aligned)
             return aligned;
@@ -127,6 +150,8 @@ internal class Geometry : IGeometryImpl
             PenLineCap.Square => StrokeCap.Square, _ => throw new NotSupportedException("Unknown line cap.") };
         var join = key.Join switch { PenLineJoin.Miter => StrokeJoin.Miter, PenLineJoin.Round => StrokeJoin.Round,
             PenLineJoin.Bevel => StrokeJoin.Bevel, _ => throw new NotSupportedException("Unknown line join.") };
+        if (!normalize && cap == StrokeCap.Round && join == StrokeJoin.Round)
+            return new RoundStroke(path, key, StrokeGeometry.CreateRoundFill(contours, (float)key.Width));
         var outline = cap == StrokeCap.Round && join == StrokeJoin.Miter
             ? StrokeGeometry.TryOpenRoundCappedMiter(contours, (float)key.Width, (float)key.Miter) : null;
         outline ??= StrokeGeometry.Create(contours, (float)key.Width, (float)key.Miter, cap, join);

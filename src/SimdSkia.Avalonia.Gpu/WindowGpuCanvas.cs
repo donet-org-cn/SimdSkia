@@ -5,7 +5,7 @@ using SimdSkia.Gpu.Direct2D;
 
 namespace SimdSkia.Avalonia;
 
-internal sealed class WindowGpuCanvas : ICanvasBackend, ILayerBackendProvider, IFilterBackend
+internal sealed class WindowGpuCanvas : ICanvasBackend, ILayerBackendProvider, IFilterBackend, IWritableRasterBackend
 {
     private readonly PixelBuffer target;
     private readonly ICanvasBackend hardware;
@@ -321,6 +321,8 @@ internal sealed class WindowGpuCanvas : ICanvasBackend, ILayerBackendProvider, I
         return result;
     }
     public void SynchronizeForCpu(){if(metal is not null&&!IsFaulted)Flush();}
+
+    void IWritableRasterBackend.PixelsChanged() => cpuDirty = true;
 
     public void Dispose()
     {

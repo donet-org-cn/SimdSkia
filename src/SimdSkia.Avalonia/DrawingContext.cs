@@ -34,7 +34,7 @@ internal sealed partial class DrawingContext:IDrawingContextImplWithEffects
     private int opaqueDepth;
     private int originX,originY;
     private enum GroupKind {Opacity,Layer,Mask,Effect}
-    private readonly record struct Group(GroupKind Kind,int ParentOpaqueDepth,PixelBuffer Parent,ICanvasBackend Canvas,RectF? Clip,CoverageClip? Coverage,byte Opacity,IBrush? Mask,Rect Bounds,RectF? ParentDirty,Matrix3 Matrix,FilterSpec? Filter=null,int OffsetX=0,int OffsetY=0);
+    private readonly record struct Group(GroupKind Kind,int ParentOpaqueDepth,PixelBuffer Parent,ICanvasBackend Canvas,RectF? Clip,CoverageClip? Coverage,byte Opacity,IBrush? Mask,Rect Bounds,RectF? ParentDirty,Matrix3 Matrix,FilterSpec? Filter=null,int OffsetX=0,int OffsetY=0,int InteropClipCount=0);
     // Reuse only empty internal storage. Public context wrappers are never
     // recycled, so a disposed context cannot become valid in a later frame.
     private sealed class FrameScratch
@@ -57,8 +57,8 @@ internal sealed partial class DrawingContext:IDrawingContextImplWithEffects
     private enum ShapeKind { Rounded, Ellipse, Rectangle }
     private readonly record struct ShapeKey(Rect Bounds, Vector TopLeft, Vector TopRight,
         Vector BottomRight, Vector BottomLeft, ShapeKind Kind);
-    private static readonly object shapeGate=new();
-    private static readonly Dictionary<ShapeKey,Geometry> shapes=[];
+    private static readonly System.Threading.Lock shapeGate=new();
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<ShapeKey,Geometry> shapes=new();
     private static readonly Dictionary<(Point Start,Point End),Geometry> lines=[];
     internal DrawingContext(PixelBuffer pixels,Vector dpi,bool scaleToDpi=true,Action<bool>? completed=null,ICanvasBackend? backend=null,bool flushBackend=true)
         : this(pixels,dpi,scaleToDpi,completed,backend,flushBackend,borrowPixels:false) { }
@@ -81,7 +81,7 @@ internal sealed partial class DrawingContext:IDrawingContextImplWithEffects
     private CoverageClip CreateCoverageClip(PathGeometry path,Matrix3 matrix,bool antialias)
     {if(canvas is RasterCanvas raster)return raster.CreateClip(path,matrix,antialias);using var clipper=new RasterCanvas(target);return clipper.CreateClip(path,matrix,antialias);}
     private bool Antialias=>renderOptions.EdgeMode!=EdgeMode.Aliased;
-    private void Check(){ObjectDisposedException.ThrowIf(disposed,this);target.ThrowIfDisposed();}
+    private void Check(){ObjectDisposedException.ThrowIf(disposed,this);if(rasterLeased)throw new InvalidOperationException("Dispose the active raster lease before drawing.");target.ThrowIfDisposed();}
     private void Execute(DrawingCommand command)
     {
         using var measurement=SimdSkiaDiagnostics.Measure(command.Kind==CommandKind.DrawGlyphRun?"glyph-run":command.Kind==CommandKind.FillPath?command.Paint.Shader is null?"path-solid":"path-gradient":command.Kind==CommandKind.DrawImage?"image":"rectangle");
@@ -113,6 +113,7 @@ internal sealed partial class DrawingContext:IDrawingContextImplWithEffects
         // RoundedRect uses object equality, which boxes on shape cache hits.
         var key = new ShapeKey(rect.Rect, rect.RadiiTopLeft, rect.RadiiTopRight,
             rect.RadiiBottomRight, rect.RadiiBottomLeft, kind);
+        if (shapes.TryGetValue(key, out var hit)) return hit;
         lock (shapeGate)
         {
             if (shapes.TryGetValue(key, out var shape))
@@ -126,7 +127,7 @@ internal sealed partial class DrawingContext:IDrawingContextImplWithEffects
             };
             if (shapes.Count >= 256)
                 shapes.Clear();
-            shapes.Add(key, shape);
+            shapes[key] = shape;
             return shape;
         }
     }
@@ -136,14 +137,16 @@ internal sealed partial class DrawingContext:IDrawingContextImplWithEffects
     private void DrawGeometry(IBrush? brush,IPen? pen,IGeometryImpl geometry,AnalyticShape? fillShape,AnalyticShape? strokeShape)
     {
         Check();var g=geometry as Geometry??throw new ArgumentException("Foreign geometry backend.");g.Validate();
-        var stroke=pen?.Brush is not null&&pen.Thickness>0?(Geometry)g.GetWidenedGeometry(pen):null;
+        var stroke=pen?.Brush is not null&&pen.Thickness>0?g.GetStrokeFill(pen):null;
         // Validate once, retaining any tile pixels until the actual draw. Visual
         // content must not be rendered repeatedly merely to validate a paint.
-        using var fill=brush is not null?CreatePaint(brush,g.Bounds,Antialias):default;
-        using var outline=stroke is not null?CreatePaint(pen!.Brush!,stroke.Bounds,Antialias):default;
+        using var fill=brush is not null?CreateGeometryPaint(brush,g):default;
+        using var outline=stroke is not null?CreateGeometryPaint(pen!.Brush!,stroke):default;
         if(brush is not null)Execute(new(CommandKind.FillPath,default,DeviceMatrix,fill.Paint){Path=g.Path,CacheTextCoverage=true,Shape=fillShape});
         if(stroke is not null)Execute(new(CommandKind.FillPath,default,DeviceMatrix,outline.Paint){Path=stroke.Path,CacheTextCoverage=true,Shape=strokeShape});
     }
+    private PaintLease CreateGeometryPaint(IBrush brush,Geometry geometry) =>
+        CreatePaint(brush,brush is ISolidColorBrush?default:geometry.Bounds,Antialias);
     // Analytic descriptions of rectangle fills and solid strokes. They describe
     // exactly the geometry Geometry.Rounded and the stroker produce, so a device
     // backend can evaluate coverage without rasterizing the path.
@@ -199,8 +202,8 @@ internal sealed partial class DrawingContext:IDrawingContextImplWithEffects
         if(!rect.IsRounded)
         {
             var stroke=pen?.Brush is not null&&pen.Thickness>0
-                ?(Geometry)(pen.DashStyle is null?Shape(rect,ShapeKind.Rectangle):Geometry.Rectangle(rect.Rect)).GetWidenedGeometry(pen):null;
-            using var outline=stroke is not null?CreatePaint(pen!.Brush!,stroke.Bounds,Antialias):default;
+                ?(pen.DashStyle is null?Shape(rect,ShapeKind.Rectangle):Geometry.Rectangle(rect.Rect)).GetStrokeFill(pen):null;
+            using var outline=stroke is not null?CreateGeometryPaint(pen!.Brush!,stroke):default;
             if(brush is not null){using var fill=CreatePaint(brush,rect.Rect,Antialias);Execute(DrawingCommand.FillRectangle(ConvertTo.Rect(rect.Rect),DeviceMatrix,fill.Paint));}
             if(stroke is not null)Execute(new(CommandKind.FillPath,default,DeviceMatrix,outline.Paint){Path=stroke.Path,CacheTextCoverage=true,Shape=StrokeShape(ConvertTo.Rect(rect.Rect),Vector4.Zero,pen)});
             return;
@@ -300,6 +303,7 @@ internal sealed partial class DrawingContext:IDrawingContextImplWithEffects
         var next=CreateCoverageClip(g.Path,matrix,Antialias);
         var combined=coverageClip is null?next:CoverageClip.Intersect(coverageClip,next);
         clips.Push((clip,coverageClip));coverageClip=combined;clip=Intersect(clip,next.Bounds);
+        if (interop is not null) (interopClips ??= []).Add(new(g.Path, matrix, Antialias, clips.Count));
     }
     private bool TryGetHardClip(PathGeometry path, Matrix3 matrix, out RectF rectangle)
     {
@@ -334,7 +338,13 @@ internal sealed partial class DrawingContext:IDrawingContextImplWithEffects
             Math.Clamp(MathF.Max(start.Y, end.Y), 0, target.Height));
         return true;
     }
-    public void PopClip(){Check();if(!clips.TryPop(out var state))throw new InvalidOperationException("Unbalanced clip stack.");(clip,coverageClip)=state;}
+    public void PopClip()
+    {
+        Check();
+        if(!clips.TryPop(out var state))throw new InvalidOperationException("Unbalanced clip stack.");
+        if (interopClips is { Count: > 0 } paths && paths[^1].Depth > clips.Count) paths.RemoveAt(paths.Count - 1);
+        (clip,coverageClip)=state;
+    }
     public void PopGeometryClip()=>PopClip();
     private void BeginGroup(GroupKind kind,byte opacity,IBrush? mask,Rect bounds,FilterSpec? filter=null)
     {
@@ -372,7 +382,7 @@ internal sealed partial class DrawingContext:IDrawingContextImplWithEffects
             next=compact;
         }
         else{buffer=PixelBuffer.Rent(width,height,target.Format,AlphaFormat.Premultiplied);next=new RasterCanvas(buffer);}
-        groups.Push(new(kind,opaqueDepth,target,canvas,clip,coverageClip,opacity,mask,bounds,dirty,DeviceMatrix,filter,x,y));opaqueDepth=0;target=buffer;canvas=next;dirty=null;originX+=x;originY+=y;
+        groups.Push(new(kind,opaqueDepth,target,canvas,clip,coverageClip,opacity,mask,bounds,dirty,DeviceMatrix,filter,x,y,interopClips?.Count??0));opaqueDepth=0;target=buffer;canvas=next;dirty=null;originX+=x;originY+=y;
         // Apply the existing clip exactly once when restoring this group.
         coverageClip=null;clip=null;
     }
@@ -445,10 +455,11 @@ internal sealed partial class DrawingContext:IDrawingContextImplWithEffects
     public void PopRenderOptions(){Check();if(!renderStack.TryPop(out renderOptions))throw new InvalidOperationException("Unbalanced render options.");}
     public void PushTextOptions(TextOptions options){Check();textStack.Push(textOptions);textOptions=options.MergeWith(textOptions);}
     public void PopTextOptions(){Check();if(!textStack.TryPop(out textOptions))throw new InvalidOperationException("Unbalanced text options.");}
-    public object? GetFeature(Type type)=>null; // Optional extension query; no unsupported drawing is accepted here.
     public void Dispose()
     {
-        if(disposed)return;disposed=true;
+        if(disposed)return;
+        if(rasterLeased)throw new InvalidOperationException("Dispose the active raster lease before the drawing context.");
+        disposed=true;
         bool unbalanced=opaqueDepth>0||groups.Count>0||clips.Count>0||renderStack.Count>0||textStack.Count>0;
         bool success=false;
         try

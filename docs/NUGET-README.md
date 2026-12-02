@@ -1,6 +1,6 @@
-# SimdSkia 0.1.14
+# SimdSkia 0.1.15
 
-0.1.14 减少 Avalonia 字体和窗口缓冲内存，移除 Clipper2 和 PdfPig，优化托管几何、图像流解码和 PDF 读取。编解码器使用 Sdcb.SimdCodecs 2.1.0。[发行说明](https://github.com/donet-org-cn/SimdSkia/blob/v0.1.14/docs/RELEASE-0.1.14.md)
+0.1.15 修复 Octopus 设置页的圆角描边卡顿，优化离屏截图，并增加可选 SkiaSharp 画布桥接。编解码器使用 Sdcb.SimdCodecs 2.1.0。[发行说明](https://github.com/donet-org-cn/SimdSkia/blob/v0.1.15/docs/RELEASE-0.1.15.md)
 
 ## 0.1.11 暂缓发布的构建
 
@@ -52,7 +52,7 @@ Packages target .NET 10 or later:
 | SimdSkia.Pdf | Optional managed PDF parsing and rendering with the built-in subset reader |
 
 ```shell
-dotnet add package SimdSkia.Avalonia.Desktop --version 0.1.14
+dotnet add package SimdSkia.Avalonia.Desktop --version 0.1.15
 ```
 
 An existing Avalonia application selects the adapter explicitly.
@@ -67,7 +67,7 @@ AppBuilder.Configure<App>()
 
 Windows uses its current message font; Linux/macOS discover supported installed static TrueType families. Explicit `options.FontFiles.Add(path)` overrides automatic selection. Parsing, shaping, glyph coverage and codecs remain C#. Chinese text needs a supported installed Chinese font. Complex shaping, CFF/variable/color fonts and hinting have gaps.
 
-Startup preparation is enabled by default. To disable it for diagnosis, use `.UseSimdSkiaDesktop(options => options.EnableStartupPreparation = false)`. Keep all directly referenced SimdSkia packages on version `0.1.14` and align the versions of your Avalonia packages.
+Startup preparation is enabled by default. To disable it for diagnosis, use `.UseSimdSkiaDesktop(options => options.EnableStartupPreparation = false)`. Keep all directly referenced SimdSkia packages on version `0.1.15` and align the versions of your Avalonia packages.
 
 The base adapter provides rendering/font services. The Desktop package supplies OS host selection without Skia/HarfBuzz/ANGLE packages. macOS uses the official MIT libAvaloniaNative window bridge, an explicit window-host exception; application drawing/fonts are managed. The optional GPU adapter defaults Direct2D to a native Windows swapchain; Vulkan currently waits for completion and reads back to the OS framebuffer. macOS can present through Metal. If window resizing produces a frame size mismatch, select CPU rendering as described in the desktop usage guide. GPU glyphs normally use a managed atlas, and CPU layers/fallbacks are reported. See the [complete quick start](https://github.com/donet-org-cn/SimdSkia#readme).
 
@@ -77,7 +77,7 @@ MIT licensed. Third-party components retain their own licenses and notices, incl
 ## Standalone SkiaSharp namespace usage
 
 ```shell
-dotnet add package SimdSkia --version 0.1.14
+dotnet add package SimdSkia --version 0.1.15
 ```
 
 ```csharp

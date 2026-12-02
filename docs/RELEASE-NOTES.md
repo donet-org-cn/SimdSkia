@@ -1,5 +1,16 @@
 # SimdSkia 更新日志 / Release notes
 
+## 0.1.15 · Octopus 设置页、离屏截图与 SkiaSharp 特效
+
+- 修复 Avalonia 圆角描边图标导致设置页首次打开阻塞的问题。绘制时使用紧凑轮廓，显式获取加宽几何时仍生成完整边界。
+- 优化离屏截图的小图标覆盖缓存。缓存可以保留抗锯齿像素而释放原始路径，并遵守配置的条目和字节数上限。
+- 复用完整可见的小阴影和已释放的同尺寸离屏缓冲。Windows RTX 3060 上的 Octopus 设置页连续截图，Direct2D JIT 相对上一候选从 26.95 / 13.55 毫秒降至 11.77 / 8.55 毫秒，第二次创建位图的 UI 线程分配从 2,649,968 B 降至 384 B。同机公开 0.1.14 的第二次截图为 6.4 毫秒。
+- 新增可选包 `SimdSkia.Avalonia.SkiaSharpInterop`。调用 `options.UseSkiaSharpApiLease()` 后，玻璃模糊、Skottie 动画及自定义 SkiaSharp 控件可在当前图层绘制。
+- Linux x64 的 Octopus 原版、自动、强制 CPU、两种 Native AOT 配置通过设置页、终端和特效回归，四次 SimdSkia 运行的真实呈现帧均为 1040 × 680。该主机自动模式实际使用 CPU 回退。[Linux 测试作业](https://github.com/donet-org-cn/SimdSkia/actions/runs/46880372985/job/143457495875)
+- 修复 macOS Metal 在窗口调整尺寸时使用旧 drawable 的问题。Apple ARM64 上的 Octopus 五种配置通过，自动 JIT 和 Native AOT 均实际运行 Metal。四个 SimdSkia 进程均呈现了预期的 1040 × 677 像素。Metal JIT 首次截图为 65.00 毫秒，原版为 13.00 毫秒。[macOS 测试作业](https://github.com/donet-org-cn/SimdSkia/actions/runs/46880372985/job/143457496313)
+
+[Octopus 测试结果与升级说明](https://github.com/donet-org-cn/SimdSkia/blob/v0.1.15/docs/RELEASE-0.1.15.md)
+
 ## 0.1.14 正式版 · 内存、路径和 PDF（2026-12-02）
 
 - 大字体按页读取，减少存活的大对象。空闲软件窗口无损压缩上一帧，CPU 透明图层按实际绘制范围分配。

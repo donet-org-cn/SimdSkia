@@ -22,7 +22,7 @@ internal static class GlyphCoverageCache
         internal readonly long PayloadBytes=payloadBytes;
         // Clock/second-chance replacement avoids relinking managed references
         // (and their GC write barriers) for every glyph on every rendered frame.
-        internal bool Referenced=true;
+        internal volatile bool Referenced=true;
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
         internal bool Matches(in Matrix3 m,bool aa,float tolerance,bool snap,int luminance)
         {
@@ -43,7 +43,7 @@ internal static class GlyphCoverageCache
     // labels and integer scrolling keep the same normalized transform; looking
     // up their immutable run identity avoids hashing nine matrix floats on each
     // frame. Eviction removes the index too, so it cannot retain evicted masks.
-    private static readonly Dictionary<GlyphRunGeometry,LinkedListNode<RunEntry>> recentRuns=[];
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<GlyphRunGeometry,LinkedListNode<RunEntry>> recentRuns=new();
     private static readonly LinkedList<RunEntry> runOrder=[];
     private static readonly Dictionary<GlyphRunGeometry,(int Count,long Bytes)> runOwners=[];
     private static long glyphBytes,runBytes;
@@ -70,11 +70,8 @@ internal static class GlyphCoverageCache
         x=(int)matrix.M02;if(matrix.M02<x)x--;
         y=(int)matrix.M12;if(matrix.M12<y)y--;
         var local=matrix with{M02=matrix.M02-x,M12=matrix.M12-y};
-        if(Enabled)lock(gate)
-        {
-            if(recentRuns.TryGetValue(run,out var recent)&&recent.Value.Matches(local,aa,tolerance,snapBaseline,luminance))
-            {recent.Value.Referenced=true;return recent.Value.Batch;}
-        }
+        if(Enabled && recentRuns.TryGetValue(run,out var recent) && recent.Value.Matches(local,aa,tolerance,snapBaseline,luminance))
+        {recent.Value.Referenced=true;return recent.Value.Batch;}
         return ResolveOtherTransform(new RunKey(run,local,aa,tolerance,snapBaseline,luminance));
     }
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
@@ -156,7 +153,7 @@ internal static class GlyphCoverageCache
                 var owner=runOwners[first.Value.Key.Run];
                 if(owner.Count==1){runOwners.Remove(first.Value.Key.Run);runBytes-=owner.Bytes;}
                 else runOwners[first.Value.Key.Run]=(owner.Count-1,owner.Bytes);
-                if(recentRuns.TryGetValue(first.Value.Key.Run,out var recent)&&ReferenceEquals(recent,first))recentRuns.Remove(first.Value.Key.Run);
+                if(recentRuns.TryGetValue(first.Value.Key.Run,out var recent)&&ReferenceEquals(recent,first))recentRuns.TryRemove(first.Value.Key.Run,out _);
                 runOrder.RemoveFirst();
             }
             if(runOwners.TryGetValue(run,out var retainedOwner))runOwners[run]=(retainedOwner.Count+1,retainedOwner.Bytes);

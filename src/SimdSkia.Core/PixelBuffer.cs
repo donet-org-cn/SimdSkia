@@ -42,10 +42,12 @@ public sealed class PixelBuffer : IDisposable
     internal static PixelBuffer RentDeferred(int width,int height,PixelFormat format)
         => new(width, height, format, AlphaFormat.Premultiplied, 0, true, deferred: true);
     internal bool HasDeferredStorage => data is null && storage is { IsAllocated: false };
+    internal static PixelBuffer CreateRenderTarget(int width,int height) =>
+        new(width,height,PixelFormat.Bgra8888,AlphaFormat.Premultiplied,0,false,renderTarget:true);
     private byte[] ManagedData => data ??= storage!.Bytes;
 
     private PixelBuffer(int width, int height, PixelFormat format, AlphaFormat alpha, int rowBytes,
-        bool pooled, bool uninitialized = false, bool exactSize = false, bool clearPooled = false, bool deferred = false)
+        bool pooled, bool uninitialized = false, bool exactSize = false, bool clearPooled = false, bool deferred = false,bool renderTarget = false)
     {
         if (width <= 0) throw new ArgumentOutOfRangeException(nameof(width));
         if (height <= 0) throw new ArgumentOutOfRangeException(nameof(height));
@@ -61,7 +63,8 @@ public sealed class PixelBuffer : IDisposable
             storage = PixelStorage.Deferred(length);
             return;
         }
-        if(pooled){storage=PixelStorage.Rent(length,exactSize);data=storage.Bytes;}
+        if(renderTarget && length is >=85000 and <=32*1024*1024){storage=PixelStorage.RentRenderTarget(length);data=storage.Bytes;}
+        else if(pooled){storage=PixelStorage.Rent(length,exactSize);data=storage.Bytes;}
         else data = uninitialized?GC.AllocateUninitializedArray<byte>(length):new byte[length];
         if (alpha == AlphaFormat.Opaque && !uninitialized)
         {

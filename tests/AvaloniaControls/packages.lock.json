@@ -178,10 +178,10 @@
         "type": "Project",
         "dependencies": {
           "Avalonia": "[12.1.0, )",
-          "SimdSkia.Core": "[0.1.13, )",
-          "SimdSkia.Cpu": "[0.1.13, )",
-          "SimdSkia.Imaging": "[0.1.13, )",
-          "SimdSkia.Text": "[0.1.13, )"
+          "SimdSkia.Core": "[0.1.15, )",
+          "SimdSkia.Cpu": "[0.1.15, )",
+          "SimdSkia.Imaging": "[0.1.15, )",
+          "SimdSkia.Text": "[0.1.15, )"
         }
       },
       "simdskia.core": {
@@ -190,20 +190,20 @@
       "simdskia.cpu": {
         "type": "Project",
         "dependencies": {
-          "SimdSkia.Core": "[0.1.13, )"
+          "SimdSkia.Core": "[0.1.15, )"
         }
       },
       "simdskia.imaging": {
         "type": "Project",
         "dependencies": {
           "Sdcb.SimdCodecs": "[2.1.0, 2.1.0]",
-          "SimdSkia.Core": "[0.1.13, )"
+          "SimdSkia.Core": "[0.1.15, )"
         }
       },
       "simdskia.text": {
         "type": "Project",
         "dependencies": {
-          "SimdSkia.Core": "[0.1.13, )"
+          "SimdSkia.Core": "[0.1.15, )"
         }
       }
     }

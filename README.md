@@ -4,18 +4,18 @@
 
 SimdSkia 是一个 .NET 2D 渲染引擎，绘图无需加载 Google Skia 原生库。在控制台或服务端，可以用 `SKCanvas` 画图并输出 PNG。在 Avalonia 项目里，可以通过调整包引用和启动代码来切换后端，继续使用原有的 XAML 和视图模型。
 
-简体中文 · [English](README.en.md) · .NET 10 · [正式版 0.1.14](docs/RELEASE-0.1.14.md) · [MIT](LICENSE)
+简体中文 · [English](README.en.md) · .NET 10 · [正式版 0.1.15](docs/RELEASE-0.1.15.md) · [MIT](LICENSE)
 
-0.1.14 降低 Avalonia 字体与窗口缓冲的内存占用，移除 Clipper2 和 PdfPig，优化路径、图像流和 PDF 读取。[发行说明与实测](docs/RELEASE-0.1.14.md)
+0.1.15 修复 Octopus 设置页的圆角描边卡顿，优化离屏截图，并为原生 Skia 自定义特效提供可选画布桥接。[发行说明与实测](docs/RELEASE-0.1.15.md)
 
 ## 按用途开始
 
 | 你要做什么 | 安装哪个包 | 从哪里开始 |
 | --- | --- | --- |
-| 在 .NET 程序里画图、生成 PNG | [SimdSkia](https://www.nuget.org/packages/SimdSkia/0.1.14) | [运行绘图示例](#生成-png) |
-| 为 Windows、Linux 或 macOS 上的 Avalonia 应用切换后端 | [SimdSkia.Avalonia.Desktop](https://www.nuget.org/packages/SimdSkia.Avalonia.Desktop/0.1.14) | [迁移现有项目](#迁移现有项目) · [运行窗口示例](#运行桌面窗口示例) |
-| 为 Avalonia Android 应用接入 CPU 渲染 | [SimdSkia.Avalonia.Android](https://www.nuget.org/packages/SimdSkia.Avalonia.Android/0.1.14) | [配置 Android 启动项目](#avalonia-android) |
-| 将现有 PDF 的页面转成图片 | [SimdSkia.Pdf](https://www.nuget.org/packages/SimdSkia.Pdf/0.1.14) | [读取和渲染 PDF](src/SimdSkia.Pdf/README.md) |
+| 在 .NET 程序里画图、生成 PNG | [SimdSkia](https://www.nuget.org/packages/SimdSkia/0.1.15) | [运行绘图示例](#生成-png) |
+| 为 Windows、Linux 或 macOS 上的 Avalonia 应用切换后端 | [SimdSkia.Avalonia.Desktop](https://www.nuget.org/packages/SimdSkia.Avalonia.Desktop/0.1.15) | [迁移现有项目](#迁移现有项目) · [运行窗口示例](#运行桌面窗口示例) |
+| 为 Avalonia Android 应用接入 CPU 渲染 | [SimdSkia.Avalonia.Android](https://www.nuget.org/packages/SimdSkia.Avalonia.Android/0.1.15) | [配置 Android 启动项目](#avalonia-android) |
+| 将现有 PDF 的页面转成图片 | [SimdSkia.Pdf](https://www.nuget.org/packages/SimdSkia.Pdf/0.1.15) | [读取和渲染 PDF](src/SimdSkia.Pdf/README.md) |
 
 同一个项目直接引用多个 `SimdSkia.*` 包时，请统一版本。
 
@@ -26,7 +26,7 @@ SimdSkia 是一个 .NET 2D 渲染引擎，绘图无需加载 Google Skia 原生�
 ```sh
 dotnet new console --framework net10.0 -o SimdSkiaDemo
 cd SimdSkiaDemo
-dotnet add package SimdSkia --version 0.1.14
+dotnet add package SimdSkia --version 0.1.15
 ```
 
 将 `Program.cs` 替换为以下代码。`SkiaSharp` 是 SimdSkia 兼容层提供的命名空间。
@@ -91,9 +91,11 @@ dotnet run --project examples/CrossPlatform -c Release -p:AvaloniaVersion=12.2.0
 
 ### 迁移现有项目
 
-1. 在启动项目中运行 `dotnet add package SimdSkia.Avalonia.Desktop --version 0.1.14`，并将 Avalonia 系列包统一为同一个版本。下方示例使用 `12.1.6`。
+1. 在启动项目中运行 `dotnet add package SimdSkia.Avalonia.Desktop --version 0.1.15`，并将 Avalonia 系列包统一为同一个版本。下方示例使用 `12.1.6`。
 2. 移除直接引用的 `Avalonia.Desktop`、`Avalonia.Skia` 和 `Avalonia.Fonts.Inter`（如有）。同时检查第三方控件是否依赖原版 Skia 后端或 `ISkiaSharpApiLeaseFeature`。
 3. 添加 `using SimdSkia.Avalonia;`，把启动链中的 `.UsePlatformDetect()` 替换为 `.UseSimdSkiaDesktop()`。如果原来调用了 `.WithInterFont()`，也一并移除。
+
+当前源码为使用 `ISkiaSharpApiLeaseFeature` 的第三方控件提供可选项目 `SimdSkia.Avalonia.SkiaSharpInterop`。引用它并使用 `.UseSimdSkiaDesktop(o => o.UseSkiaSharpApiLease())` 即可取得原生光栅 `SKCanvas`。玻璃模糊可以读取当前图层的背景。GPU 窗口在租用画布时同步像素，后续绘制继续使用原窗口后端。该选项引入 Avalonia.Skia 和原生 SkiaSharp。需要 `GRContext` 或平台 GPU 句柄的特效仍需对应的原生 GPU 后端。
 
 ### 运行桌面窗口示例
 
@@ -107,7 +109,7 @@ dotnet run --project examples/CrossPlatform -c Release -p:AvaloniaVersion=12.2.0
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="SimdSkia.Avalonia.Desktop" Version="0.1.14" />
+    <PackageReference Include="SimdSkia.Avalonia.Desktop" Version="0.1.15" />
     <PackageReference Include="Avalonia" Version="[12.1.6]" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="[12.1.6]" />
   </ItemGroup>

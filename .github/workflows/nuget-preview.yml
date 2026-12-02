@@ -2,13 +2,13 @@ name: NuGet release
 
 on:
   push:
-    tags: ['v*-preview.*', 'v0.1.0', 'v0.1.1', 'v0.1.2', 'v0.1.3', 'v0.1.4', 'v0.1.5', 'v0.1.6', 'v0.1.7', 'v0.1.8', 'v0.1.9', 'v0.1.10', 'v0.1.11', 'v0.1.12', 'v0.1.13', 'v0.1.14']
+    tags: ['v*-preview.*', 'v0.1.0', 'v0.1.1', 'v0.1.2', 'v0.1.3', 'v0.1.4', 'v0.1.5', 'v0.1.6', 'v0.1.7', 'v0.1.8', 'v0.1.9', 'v0.1.10', 'v0.1.11', 'v0.1.12', 'v0.1.13', 'v0.1.14', 'v0.1.15']
   workflow_dispatch:
     inputs:
       version:
         description: 'Approved release version'
         required: true
-        default: '0.1.14'
+        default: '0.1.15'
       publish:
         description: 'Publish verified stable/preview packages to NuGet.org using trusted publishing'
         type: boolean
@@ -107,12 +107,12 @@ jobs:
           dotnet run --project tests/CodecIntegration -c Release --no-build
           exit $LASTEXITCODE
       - uses: actions/setup-java@v4
-        if: contains(fromJSON('["0.1.4", "0.1.5", "0.1.6", "0.1.7", "0.1.8", "0.1.9", "0.1.10", "0.1.11", "0.1.12", "0.1.13", "0.1.14"]'), steps.version.outputs.version)
+        if: contains(fromJSON('["0.1.4", "0.1.5", "0.1.6", "0.1.7", "0.1.8", "0.1.9", "0.1.10", "0.1.11", "0.1.12", "0.1.13", "0.1.14", "0.1.15"]'), steps.version.outputs.version)
         with:
           distribution: microsoft
           java-version: '21'
       - name: Prepare Android package build dependencies
-        if: contains(fromJSON('["0.1.4", "0.1.5", "0.1.6", "0.1.7", "0.1.8", "0.1.9", "0.1.10", "0.1.11", "0.1.12", "0.1.13", "0.1.14"]'), steps.version.outputs.version)
+        if: contains(fromJSON('["0.1.4", "0.1.5", "0.1.6", "0.1.7", "0.1.8", "0.1.9", "0.1.10", "0.1.11", "0.1.12", "0.1.13", "0.1.14", "0.1.15"]'), steps.version.outputs.version)
         shell: pwsh
         run: |
           dotnet workload install android --skip-manifest-update
@@ -152,7 +152,7 @@ jobs:
           PREVIEW_VERSION: ${{ steps.version.outputs.version }}
         run: ./tools/test-pdf-package.ps1 -Version $env:PREVIEW_VERSION -Packages artifacts/nuget-preview
       - name: Consume actual Android package and build Release APK
-        if: contains(fromJSON('["0.1.4", "0.1.5", "0.1.6", "0.1.7", "0.1.8", "0.1.9", "0.1.10", "0.1.11", "0.1.12", "0.1.13", "0.1.14"]'), steps.version.outputs.version)
+        if: contains(fromJSON('["0.1.4", "0.1.5", "0.1.6", "0.1.7", "0.1.8", "0.1.9", "0.1.10", "0.1.11", "0.1.12", "0.1.13", "0.1.14", "0.1.15"]'), steps.version.outputs.version)
         shell: pwsh
         env:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
@@ -249,9 +249,19 @@ jobs:
             artifacts/avalonia-matrix/results/*/desktop/*build.log
           if-no-files-found: warn
 
+  octopus:
+    needs: build
+    if: needs.build.outputs.version == '0.1.15'
+    uses: ./.github/workflows/octopus.yml
+    with:
+      package_version: ${{ needs.build.outputs.version }}
+
   publish:
-    needs: [build, avalonia-versions]
-    if: github.event_name == 'push' || inputs.publish
+    needs: [build, avalonia-versions, octopus]
+    if: >-
+      !cancelled() && needs.build.result == 'success' && needs.avalonia-versions.result == 'success' &&
+      (needs.octopus.result == 'success' || (needs.build.outputs.version != '0.1.15' && needs.octopus.result == 'skipped')) &&
+      (github.event_name == 'push' || inputs.publish)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: nuget-preview
@@ -280,12 +290,11 @@ jobs:
         shell: bash
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
-          RELEASE_VERSION: ${{ needs.build.outputs.version }}
         run: |
           set -euo pipefail
           mapfile -d '' packages < <(find artifacts -name '*.nupkg' -print0 | sort -z)
-          expected=12
-          if [[ "$RELEASE_VERSION" == '0.1.4' || "$RELEASE_VERSION" == '0.1.5' || "$RELEASE_VERSION" == '0.1.6' || "$RELEASE_VERSION" == '0.1.7' || "$RELEASE_VERSION" == '0.1.8' || "$RELEASE_VERSION" == '0.1.9' || "$RELEASE_VERSION" == '0.1.10' || "$RELEASE_VERSION" == '0.1.11' || "$RELEASE_VERSION" == '0.1.12' || "$RELEASE_VERSION" == '0.1.13' || "$RELEASE_VERSION" == '0.1.14' ]]; then expected=13; fi
+          manifest=$(find artifacts -name manifest.json -print -quit)
+          expected=$(jq -er 'length | select(. > 0)' "$manifest")
           if [ "${#packages[@]}" -ne "$expected" ]; then echo "Expected exactly $expected packages"; exit 1; fi
           for package in "${packages[@]}"; do
             dotnet nuget push "$package" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate

@@ -91,6 +91,32 @@ for(int i=0;i<600;i++)
     using var buffer=new PixelBuffer(13,13,PixelFormat.Rgba8888,AlphaFormat.Premultiplied);using var canvas=new RasterCanvas(buffer);canvas.Execute(command);canvas.Execute(command);
 }
 var stats=TextCoverageCache.Statistics;Check(stats.Count<=TextCoverageCache.MaximumEntries&&stats.Bytes<=TextCoverageCache.MaximumBytes,"Global text cache bounded");
+var savedMaskBudget=TextCoverageCache.ByteLimit;
+var savedMaskCount=TextCoverageCache.EntryLimit;
+try
+{
+    TextCoverageCache.Configure(4096,2);
+    for(int variant=0;variant<3;variant++)
+    {
+        var points=new List<PathSegment>();
+        for(int i=0;i<96;i++)
+        {
+            double angle=i*Math.Tau/96;
+            float radius=(i%2==0?6:5)+variant*.1f;
+            points.Add(new(i==0?PathVerb.Move:PathVerb.Line,new(8+radius*(float)Math.Cos(angle),8+radius*(float)Math.Sin(angle))));
+        }
+        points.Add(new(PathVerb.Close,default));
+        var icon=new PathGeometry(points);
+        var cmd=new DrawingCommand(CommandKind.FillPath,default,Matrix3.Identity,new(new(32,96,208,180),CompositeMode.SourceOver,true)){Path=icon};
+        using var reference=new PixelBuffer(16,16,PixelFormat.Bgra8888,AlphaFormat.Premultiplied);
+        using var actual=new PixelBuffer(16,16,reference.Format,reference.Alpha);
+        using(var canvas=new RasterCanvas(reference))canvas.Execute(cmd);
+        using(var canvas=new RasterCanvas(actual))canvas.Execute(cmd with { CacheTextCoverage=true });
+        Check(reference.GetPixelSpan().SequenceEqual(actual.GetPixelSpan()),"Small icon coverage matches ordinary path rasterization");
+        Check(TextCoverageCache.Statistics.Count==Math.Min(variant+1,2),"First-use icon admission respects the configured entry limit");
+    }
+}
+finally { TextCoverageCache.Configure(savedMaskBudget,savedMaskCount); }
 var results=new byte[8][];
 Parallel.For(0,8,i=>{
     using var buffer=new PixelBuffer(75,49,PixelFormat.Rgba8888,AlphaFormat.Premultiplied);using var canvas=new RasterCanvas(buffer);

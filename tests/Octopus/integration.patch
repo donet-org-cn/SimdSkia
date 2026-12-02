@@ -1,0 +1,134 @@
+diff --git a/Directory.Packages.props b/Directory.Packages.props
+index e3ca521..4ff141e 100644
+--- a/Directory.Packages.props
++++ b/Directory.Packages.props
+@@ -8,6 +8,8 @@
+     <ItemGroup>
+         <PackageVersion Include="Avalonia" Version="$(AvaloniaVersion)" />
+         <PackageVersion Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
++        <PackageVersion Include="SimdSkia.Avalonia.Desktop" Version="$(OctopusSmokeVersion)" />
++        <PackageVersion Include="SimdSkia.Avalonia.SkiaSharpInterop" Version="$(OctopusSmokeVersion)" />
+         <!-- The phone app's platform heads (src/Octopus.Mobile.Android, .iOS): only in Octopus.Mobile.slnx, they need the workloads. -->
+         <PackageVersion Include="Avalonia.Android" Version="$(AvaloniaVersion)" />
+         <PackageVersion Include="Avalonia.iOS" Version="$(AvaloniaVersion)" />
+diff --git a/src/Octopus.App/Appearance/ThemeMascotOverlay.cs b/src/Octopus.App/Appearance/ThemeMascotOverlay.cs
+index 2600509..98b702b 100644
+--- a/src/Octopus.App/Appearance/ThemeMascotOverlay.cs
++++ b/src/Octopus.App/Appearance/ThemeMascotOverlay.cs
+@@ -48,6 +48,7 @@ public sealed class ThemeMascotOverlay : Control
+     }
+ 
+     internal bool IsTimerRunning => _timer?.IsEnabled == true;
++    internal void SetSmokeFrame(double seconds) { _seconds = seconds; InvalidateVisual(); }
+ 
+     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+     {
+diff --git a/src/Octopus.App/Common/SteppedPillSlider.cs b/src/Octopus.App/Common/SteppedPillSlider.cs
+index af2f91d..7dfe2a8 100644
+--- a/src/Octopus.App/Common/SteppedPillSlider.cs
++++ b/src/Octopus.App/Common/SteppedPillSlider.cs
+@@ -168,6 +168,16 @@ public sealed class SteppedPillSlider : Control
+ 
+     internal bool IsAtMaxStep => StepCount > 1 && ClampedIndex == StepCount - 1;
+     internal bool IsAfterburnerTimerRunning => _flameTimer?.IsEnabled == true;
++    internal void SetSmokeFrame()
++    {
++        _flameTimer?.Stop();
++        _particles?.Clear();
++        _flameIntensity = 1;
++        _flameTime = 0.4;
++        _shockwave = _ignitionKick = _dragBoost = _overdrag = 0;
++        if (IsReduceMotionActive()) throw new InvalidOperationException("Full-motion slider is required.");
++        InvalidateVisual();
++    }
+     internal bool HasAllocatedAfterburnerParticles => _particles is not null;
+     internal int ActiveAfterburnerParticleCount => _particles?.Count ?? 0;
+     internal double AfterburnerIntensity => _flameIntensity;
+diff --git a/src/Octopus.App/Octopus.App.csproj b/src/Octopus.App/Octopus.App.csproj
+index 1766114..b56b759 100644
+--- a/src/Octopus.App/Octopus.App.csproj
++++ b/src/Octopus.App/Octopus.App.csproj
+@@ -54,8 +54,15 @@
+         <InternalsVisibleTo Include="Octopus.App.Tests" />
+     </ItemGroup>
+ 
++    <PropertyGroup Condition="'$(OctopusUseSimdSkia)' == 'true'">
++        <DefineConstants>$(DefineConstants);OCTOPUS_SIMDSKIA_TEST</DefineConstants>
++    </PropertyGroup>
++
+     <ItemGroup>
+-        <PackageReference Include="Avalonia.Desktop" />
++        <PackageReference Include="Avalonia.Desktop" Condition="'$(OctopusUseSimdSkia)' != 'true'" />
++        <PackageReference Include="SimdSkia.Avalonia.Desktop" Condition="'$(OctopusUseSimdSkia)' == 'true'" />
++        <PackageReference Include="SimdSkia.Avalonia.SkiaSharpInterop" Condition="'$(OctopusUseSimdSkia)' == 'true'" />
++        <PackageReference Include="Avalonia.Skia" Condition="'$(OctopusUseSimdSkia)' == 'true'" />
+         <PackageReference Include="Avalonia.Fonts.Inter" />
+         <PackageReference Include="TKCode.Arc" />
+         <PackageReference Include="TKCode.Arc.Blocks" />
+diff --git a/src/Octopus.App/Plugins/PluginThemes.cs b/src/Octopus.App/Plugins/PluginThemes.cs
+index 76a7208..f42b2cd 100644
+--- a/src/Octopus.App/Plugins/PluginThemes.cs
++++ b/src/Octopus.App/Plugins/PluginThemes.cs
+@@ -36,6 +36,17 @@ public sealed class PluginThemes : IDisposable
+     private static ComposedTheme? s_darkTheme;
+     private static readonly ConditionalWeakTable<MascotEffect, ThemeMascotAsset> Mascots = new();
+ 
++    internal static void InstallRendererSmokeTheme(string lottie)
++    {
++        var mascot = new MascotEffect("probe.json", Size: 70, Placement: "composer-top-left", IdleSpeed: 0, WorkingSpeed: 0);
++        Mascots.Add(mascot, new ThemeMascotAsset(lottie, File.GetLastWriteTimeUtc(lottie)));
++        var definition = new ThemeDefinition { Effects = new ThemeEffects(Glass: new GlassEffect(), Mascot: mascot) };
++        s_lightTheme = ThemeComposer.Compose(ThemeAppearance.Light, definition, UserAppearance.FollowTheme);
++        s_darkTheme = ThemeComposer.Compose(ThemeAppearance.Dark, definition, UserAppearance.FollowTheme);
++        s_reduceMotion = s_reduceTransparency = false;
++        ActiveEffectsChanged?.Invoke(null, EventArgs.Empty);
++    }
++
+     internal static ThemeMascotAsset? CurrentMascotAsset => CurrentEffects?.Mascot is { } mascot
+         && Mascots.TryGetValue(mascot, out var asset) ? asset : null;
+     private static double? s_appliedCornerScale;
+diff --git a/src/Octopus.App/Program.cs b/src/Octopus.App/Program.cs
+index 8d6f076..0ae022c 100644
+--- a/src/Octopus.App/Program.cs
++++ b/src/Octopus.App/Program.cs
+@@ -1,4 +1,7 @@
+ using Avalonia;
++#if OCTOPUS_SIMDSKIA_TEST
++using SimdSkia.Avalonia;
++#endif
+ 
+ namespace Octopus.App;
+ 
+@@ -24,6 +27,7 @@ internal static class Program
+         using var _ = instanceGuard;
+         try
+         {
++            RendererSmoke.Configure();
+             Services.StartupTrace.Log("avalonia:build");
+             BuildAvaloniaApp()
+                 .AfterSetup(_ =>
+@@ -49,10 +53,20 @@ internal static class Program
+     // Also used by the XAML previewer of your IDE. UseArcApp() (AppSetup.cs) sets up the fonts, Arc and the theme.
+     public static AppBuilder BuildAvaloniaApp()
+     {
+-        var builder = AppBuilder.Configure<App>()
+-                                .UsePlatformDetect()
+-                                .With(new SkiaOptions { MaxGpuResourceSizeBytes = 48 * 1024 * 1024 })
+-                                .UseArcApp();
++        var builder = AppBuilder.Configure<App>();
++#if OCTOPUS_SIMDSKIA_TEST
++        builder.UseSimdSkiaDesktop(options =>
++        {
++            if (Environment.GetEnvironmentVariable("OCTOPUS_DISABLE_SKIA_LEASE") != "1") options.UseSkiaSharpApiLease();
++            if (Environment.GetEnvironmentVariable("OCTOPUS_SMOKE_CPU") == "1")
++            {
++                options.UseCpu();
++            }
++        });
++#else
++        builder.UsePlatformDetect().With(new SkiaOptions { MaxGpuResourceSizeBytes = 48 * 1024 * 1024 });
++#endif
++        builder.UseArcApp();
+ #if DEBUG
+         builder = builder.LogToTrace();
+ #endif

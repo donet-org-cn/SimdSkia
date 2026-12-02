@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <AvaloniaVersion Condition="'$(AvaloniaVersion)' == ''">12.1.5</AvaloniaVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/SimdSkia.Avalonia.SkiaSharpInterop/SimdSkia.Avalonia.SkiaSharpInterop.csproj" />
+    <PackageReference Include="Avalonia.Skia" Version="[$(AvaloniaVersion)]" />
+    <PackageDownload Include="Avalonia.Headless" Version="[$(AvaloniaVersion)]" />
+    <Reference Include="$(NuGetPackageRoot)/avalonia.headless/$(AvaloniaVersion)/lib/net8.0/Avalonia.Headless.dll" />
+    <Compile Include="../AvaloniaControls/HeadlessHost.cs" Link="HeadlessHost.cs" />
+  </ItemGroup>
+</Project>

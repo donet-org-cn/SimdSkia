@@ -1,5 +1,9 @@
 name: Managed engine verification
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+    tags-ignore: ['ci/octopus-*']
+  pull_request:
 jobs:
   managed:
     strategy:
@@ -44,6 +48,8 @@ jobs:
       - name: Fetch licensed Simplified Chinese UI fixture
         shell: pwsh
         run: ./tools/fetch-avalonia-font.ps1
+      - run: dotnet run --project tests/AvaloniaSkiaSharpInterop -c Release --no-build
+      - run: dotnet run --project tests/AvaloniaSkiaSharpInterop -c Release --no-build -- --disabled
       - run: dotnet run --project tests/AvaloniaControls -c Release --no-build -- --frames 5 --output artifacts/avalonia-controls/ci
       - run: dotnet run --project examples/AvaloniaControls -c Release --no-build
       - name: Verify real Win32 software presentation

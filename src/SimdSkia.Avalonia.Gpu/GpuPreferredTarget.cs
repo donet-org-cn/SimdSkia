@@ -25,6 +25,7 @@ internal sealed class GpuPreferredTarget : IRenderTarget
     private readonly Func<bool>? isReady;
     private IRenderTarget? selected;
     private Candidate? hardware;
+    private int nextCandidateIndex;
     private bool disposed;
 
     private IDisposable? pending;
@@ -56,8 +57,7 @@ internal sealed class GpuPreferredTarget : IRenderTarget
             SimdSkiaGpuDiagnostics.Selected(graphics is IMetalDevice?"CPU/SIMD (Metal layer unavailable)":"CPU/SIMD (host did not create a Metal device)");
             return new FramebufferTarget(framebuffer.CreateFramebufferRenderTarget());
         }
-        var created=metal;
-        Candidate[] choices=[new("Metal native layer",SimdSkiaGpuBackend.Metal,()=>Interlocked.Exchange(ref created,null)??throw new InvalidOperationException("The Metal layer target was already consumed."))];
+        Candidate[] choices=[new("Metal native layer",SimdSkiaGpuBackend.Metal,()=>metal)];
         IRenderTarget Cpu()=>new FramebufferTarget((framebuffer??throw new NotSupportedException("Metal fallback requires an OS framebuffer surface.")).CreateFramebufferRenderTarget());
         return new GpuPreferredTarget(choices,Cpu,preference,pending:metal,allowCpuFallback:allowCpuFallback);
     }
@@ -105,8 +105,11 @@ internal sealed class GpuPreferredTarget : IRenderTarget
         ObjectDisposedException.ThrowIf(disposed,this);
         if(selected is not null)return selected.CreateDrawingContext(scene,out properties);
         Exception? lastFailure=null;
-        foreach(var candidate in candidates)
+        // If opening the CPU surface needs an AppKit retry, an already
+        // rejected and disposed hardware target cannot be tried again.
+        for(;nextCandidateIndex<candidates.Length;nextCandidateIndex++)
         {
+            var candidate=candidates[nextCandidateIndex];
             if(!preference.Allows(candidate.Backend))continue;
             IRenderTarget? attempt=null;
             try
@@ -117,6 +120,9 @@ internal sealed class GpuPreferredTarget : IRenderTarget
                 var context=attempt.CreateDrawingContext(scene,out properties);
                 selected=attempt;hardware=candidate;if(ReferenceEquals(attempt,pending))pending=null;SimdSkiaGpuDiagnostics.Selected(candidate.Name);return context;
             }
+            // A native resize can temporarily require an AppKit-thread draw.
+            // Keep the bound native surface until that paint retries the scene.
+            catch(global::Avalonia.RenderTargetNotReadyException) when(attempt is not null && ReferenceEquals(attempt,pending)){throw;}
             catch(Exception error) when(IsUnavailable(error))
             {
                 attempt?.Dispose();if(ReferenceEquals(attempt,pending))pending=null;lastFailure=error;

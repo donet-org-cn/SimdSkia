@@ -78,28 +78,32 @@ internal sealed partial class DrawingContext
     }
     private void DrawBoxShadow(RoundedRect rect,BoxShadow shadow)
     {
+        using var elapsed=SimdSkiaDiagnostics.Measure("box-shadow");
         var m=DeviceMatrix;var sigma=DeviceSigma(shadow.Blur,m);int padX=(int)MathF.Ceiling(sigma.X*3)+2,padY=(int)MathF.Ceiling(sigma.Y*3)+2;
         var shadowMatrix=ApplyOrigin(transform*Matrix.CreateTranslation(shadow.OffsetX,shadow.OffsetY)*dpiTransform);
+        var casting=shadow.IsInset?rect.Deflate(shadow.Spread,shadow.Spread):rect.Inflate(shadow.Spread,shadow.Spread);
+        int targetWidth=target.Width,targetHeight=target.Height;
+        bool local=TryLocalShadow(rect.Rect,casting.Rect,padX,padY,ref m,ref shadowMatrix,
+            ref targetWidth,ref targetHeight,out int placementX,out int placementY);
         var basePath = Shape(rect).Path;
         var key = new ShadowKey(basePath, m, shadowMatrix, shadow.Blur, shadow.Spread, shadow.IsInset,
-            shadow.Color, target.Format, target.Width, target.Height);
+            shadow.Color, target.Format, targetWidth, targetHeight);
         ShadowImage? previous;
         lock (shadowGate)
             shadows.TryGetValue(key, out previous);
         if (previous is not null)
         {
-            DrawShadowImage(previous, immutable: true);
+            DrawShadowImage(previous,true,placementX,placementY);
             return;
         }
 
-        var casting=shadow.IsInset?rect.Deflate(shadow.Spread,shadow.Spread):rect.Inflate(shadow.Spread,shadow.Spread);
         var path=Shape(casting).Path;var b=(shadow.IsInset?basePath:path).GetTightBounds(shadow.IsInset?m:shadowMatrix);
-        int left=(int)Math.Clamp(MathF.Floor(b.Left)-padX,-padX,target.Width+padX),top=(int)Math.Clamp(MathF.Floor(b.Top)-padY,-padY,target.Height+padY);
-        int right=(int)Math.Clamp(MathF.Ceiling(b.Right)+padX,-padX,target.Width+padX),bottom=(int)Math.Clamp(MathF.Ceiling(b.Bottom)+padY,-padY,target.Height+padY);
+        int left=(int)Math.Clamp(MathF.Floor(b.Left)-padX,-padX,targetWidth+padX),top=(int)Math.Clamp(MathF.Floor(b.Top)-padY,-padY,targetHeight+padY);
+        int right=(int)Math.Clamp(MathF.Ceiling(b.Right)+padX,-padX,targetWidth+padX),bottom=(int)Math.Clamp(MathF.Ceiling(b.Bottom)+padY,-padY,targetHeight+padY);
         if(left>=right||top>=bottom)return;
         int width = right - left, height = bottom - top;
-        var local = shadowMatrix with { M02 = shadowMatrix.M02-left, M12 = shadowMatrix.M12-top };
-        var cast = RasterCanvas.RasterizeClip(path, local, width, height, true);
+        var castMatrix = shadowMatrix with { M02 = shadowMatrix.M02-left, M12 = shadowMatrix.M12-top };
+        var cast = RasterCanvas.RasterizeClip(path, castMatrix, width, height, true);
         CoverageClip? box = null;
         int boxLeft = 0, boxRight = 0, boxTop, boxBottom;
         if (!rect.IsRounded && m.M01 == 0 && m.M10 == 0)
@@ -112,7 +116,7 @@ internal sealed partial class DrawingContext
         }
         else
         {
-            box = CreateCoverageClip(basePath,m,true);
+            box = local ? RasterCanvas.RasterizeClip(basePath,m,targetWidth,targetHeight,true) : CreateCoverageClip(basePath,m,true);
             boxTop = box.Top + box.RepeatStart;
             boxBottom = boxTop + box.ExtraRows + (box.Height == 0 ? 0 : 1);
         }
@@ -170,7 +174,7 @@ internal sealed partial class DrawingContext
                 image = RememberShadow(key, image);
                 cached = true;
             }
-            DrawShadowImage(image, cached);
+            DrawShadowImage(image,cached,placementX,placementY);
         }
         finally { if (!cached) image.Dispose(); }
 
@@ -223,12 +227,37 @@ internal sealed partial class DrawingContext
         }
     }
 
-    private void DrawShadowImage(ShadowImage image, bool immutable)
+    // Identical small controls at different integer positions share the same
+    // Gaussian mask. Include both caster and receiver plus the whole blur halo.
+    // Clipped and subpixel-translated shadows retain the device-space path.
+    private static bool TryLocalShadow(Rect receiver,Rect caster,int padX,int padY,ref Matrix3 matrix,
+        ref Matrix3 offsetMatrix,ref int width,ref int height,out int x,out int y)
+    {
+        x=y=0;
+        if(matrix.M00!=1 || matrix.M11!=1 || matrix.M01!=0 || matrix.M10!=0 ||
+            matrix.M02!=MathF.Truncate(matrix.M02) || matrix.M12!=MathF.Truncate(matrix.M12) ||
+            offsetMatrix.M02!=MathF.Truncate(offsetMatrix.M02) || offsetMatrix.M12!=MathF.Truncate(offsetMatrix.M12))
+            return false;
+        var area=receiver.Translate(new Vector(matrix.M02,matrix.M12))
+            .Union(caster.Translate(new Vector(offsetMatrix.M02,offsetMatrix.M12)));
+        double left=Math.Floor(area.X)-padX,top=Math.Floor(area.Y)-padY;
+        double right=Math.Ceiling(area.Right)+padX,bottom=Math.Ceiling(area.Bottom)+padY;
+        if(!(left>=0 && top>=0 && right<=width && bottom<=height &&
+            right-left is >0 and <=128 && bottom-top is >0 and <=128))return false;
+        x=(int)left;y=(int)top;width=(int)(right-left);height=(int)(bottom-top);
+        matrix=matrix with { M02=matrix.M02-x,M12=matrix.M12-y };
+        offsetMatrix=offsetMatrix with { M02=offsetMatrix.M02-x,M12=offsetMatrix.M12-y };
+        return true;
+    }
+
+    private void DrawShadowImage(ShadowImage image,bool immutable,int x,int y)
     {
         foreach (var strip in image.Strips)
         {
             var pixels = strip.Pixels;
-            Execute(new(CommandKind.DrawImage,strip.Bounds,Matrix3.Identity,new(new(255,255,255,255),CompositeMode.SourceOver))
+            var b=strip.Bounds;
+            var placed=new RectF(b.Left+x,b.Top+y,b.Right+x,b.Bottom+y);
+            Execute(new(CommandKind.DrawImage,placed,Matrix3.Identity,new(new(255,255,255,255),CompositeMode.SourceOver))
             {Image=pixels,ImageIsImmutable=immutable,ImageContentVersion=1,ImageSource=new(0,0,pixels.Width,pixels.Height),Sampling=ImageSampling.Nearest});
         }
     }

@@ -327,19 +327,40 @@ using(var failing=new TestTarget(new COMException("Injected first-frame GPU fail
     Throws<NotSupportedException>(()=>Paint(empty));
     Check(fallbacks==0,"Strict selection without any GPU candidate does not fall back.");
 }
+{
+    var bound = new TestTarget(new RenderTargetNotReadyException());
+    using var target = new GpuPreferredTarget([Candidate("bound Metal",()=>bound,SimdSkiaGpuBackend.Metal)],
+        ()=>throw new Exception("The native target must survive a resize."),new(),pending:bound);
+    Throws<RenderTargetNotReadyException>(()=>Paint(target));
+    Check(bound.Disposals==0,"A native resize must keep the bound surface alive.");
+    bound.Error=null;
+    Paint(target);
+    Check(bound.Contexts==1,"The next paint must finish the deferred frame on its bound target.");
+}
+{
+    int hardwareAttempts=0,softwareAttempts=0;
+    var rejected = new TestTarget(new NotSupportedException("Injected surface failure"));
+    using var target = new GpuPreferredTarget([Candidate("bound Metal",()=>{hardwareAttempts++;return rejected;},SimdSkiaGpuBackend.Metal)],
+        ()=>++softwareAttempts==1?throw new RenderTargetNotReadyException():new TestTarget(),new(),pending:rejected);
+    Throws<RenderTargetNotReadyException>(()=>Paint(target));
+    Paint(target);
+    Check(hardwareAttempts==1 && rejected.Disposals==1 && softwareAttempts==2,
+        "A deferred software surface must not reopen the rejected Metal target.");
+}
 Console.WriteLine($"PASS {checks} GPU preference, failure recovery, cache lifetime and upfront pipeline checks.");
 
 sealed class TestTarget(Exception? error=null):IRenderTarget,IDeviceFaultSource
 {
     internal PixelBuffer Pixels{get;}=new(8,8,PixelFormat.Bgra8888,AlphaFormat.Premultiplied);
     internal int Contexts,Disposals;
+    internal Exception? Error=error;
     internal bool Lost,SurfaceCorrupted;
     public bool IsDeviceFaulted=>Lost;
     public RenderTargetProperties Properties=>new(){RetainsPreviousFrameContents=true,IsSuitableForDirectRendering=true};
     public PlatformRenderTargetState PlatformRenderTargetState=>Lost||SurfaceCorrupted?new(){IsCorrupted=true}:PlatformRenderTargetState.Ready;
     public IDrawingContextImpl CreateDrawingContext(IRenderTarget.RenderTargetSceneInfo scene,out RenderTargetDrawingContextProperties properties)
     {
-        if(error is not null)throw error;
+        if(Error is not null)throw Error;
         Contexts++;properties=new(){PreviousFrameIsRetained=Contexts>1};return new DrawingContext(Pixels,new Vector(96,96));
     }
     public void Dispose(){if(Disposals!=0)return;Disposals++;Pixels.Dispose();}

@@ -1,0 +1,1111 @@
+{
+  "summary": {
+    "aot-cpu": {
+      "settings-open-through-dispatch": 428.3,
+      "settings-render": 1.7,
+      "settings-repeat-render": 1.55,
+      "create-repeat-bytes": 384,
+      "render-repeat-bytes": 32464,
+      "maxDelta": 1,
+      "changedPixelsRange": [
+        33,
+        33
+      ]
+    },
+    "aot-d2d": {
+      "settings-open-through-dispatch": 430.8,
+      "settings-render": 4.08,
+      "settings-repeat-render": 2.73,
+      "create-repeat-bytes": 384,
+      "render-repeat-bytes": 76224,
+      "maxDelta": 1,
+      "changedPixelsRange": [
+        33,
+        33
+      ]
+    },
+    "cpu": {
+      "settings-open-through-dispatch": 632.0,
+      "settings-render": 3.93,
+      "settings-repeat-render": 2.35,
+      "create-repeat-bytes": 384,
+      "render-repeat-bytes": 32496,
+      "maxDelta": 1,
+      "changedPixelsRange": [
+        33,
+        33
+      ]
+    },
+    "d2d": {
+      "settings-open-through-dispatch": 692.2,
+      "settings-render": 11.77,
+      "settings-repeat-render": 8.55,
+      "create-repeat-bytes": 384,
+      "render-repeat-bytes": 76384,
+      "maxDelta": 1,
+      "changedPixelsRange": [
+        33,
+        33
+      ]
+    },
+    "prior": {
+      "settings-open-through-dispatch": 658.1,
+      "settings-render": 26.95,
+      "settings-repeat-render": 13.55,
+      "create-repeat-bytes": 2649968,
+      "render-repeat-bytes": 131528,
+      "maxDelta": 1,
+      "changedPixelsRange": [
+        33,
+        33
+      ]
+    }
+  },
+  "runs": [
+    {
+      "mode": "prior",
+      "round": 1,
+      "deltas": {
+        "settings": [
+          33,
+          1
+        ],
+        "settings-repeat": [
+          33,
+          1
+        ]
+      },
+      "allocations": {
+        "settings": {
+          "create": 2649968,
+          "render": 267736
+        },
+        "settings-repeat": {
+          "create": 2649968,
+          "render": 131528
+        }
+      },
+      "runtime": "runtime=JIT window=1280x800 scale=1",
+      "backend": "end renderer=Direct2D native swapchain device=Direct2D: NVIDIA GeForce RTX 3060 softwarePresents=20 submitted=20 completed=15 GPU=1429 fallback=22 initFailure=",
+      "timingsMs": {
+        "settings-constructor": 36.3,
+        "settings-show": 357.5,
+        "settings-loaded": 113.8,
+        "settings-dispatcher-delay": 252.2,
+        "settings-open-through-dispatch": 760.7,
+        "settings-render": 25.25,
+        "settings-encode": 35.6,
+        "settings-repeat-render": 13.91,
+        "settings-repeat-encode": 33.2
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2270
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    {
+      "mode": "prior",
+      "round": 2,
+      "deltas": {
+        "settings": [
+          33,
+          1
+        ],
+        "settings-repeat": [
+          33,
+          1
+        ]
+      },
+      "allocations": {
+        "settings": {
+          "create": 2649968,
+          "render": 267736
+        },
+        "settings-repeat": {
+          "create": 2649968,
+          "render": 131528
+        }
+      },
+      "runtime": "runtime=JIT window=1280x800 scale=1",
+      "backend": "end renderer=Direct2D native swapchain device=Direct2D: NVIDIA GeForce RTX 3060 softwarePresents=21 submitted=21 completed=16 GPU=1437 fallback=23 initFailure=",
+      "timingsMs": {
+        "settings-constructor": 23.9,
+        "settings-show": 290.5,
+        "settings-loaded": 91.6,
+        "settings-dispatcher-delay": 254.0,
+        "settings-open-through-dispatch": 661.0,
+        "settings-render": 26.95,
+        "settings-encode": 34.1,
+        "settings-repeat-render": 14.03,
+        "settings-repeat-encode": 32.7
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2192
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    {
+      "mode": "prior",
+      "round": 3,
+      "deltas": {
+        "settings": [
+          33,
+          1
+        ],
+        "settings-repeat": [
+          33,
+          1
+        ]
+      },
+      "allocations": {
+        "settings": {
+          "create": 2649968,
+          "render": 188080
+        },
+        "settings-repeat": {
+          "create": 2649968,
+          "render": 126464
+        }
+      },
+      "runtime": "runtime=JIT window=1280x800 scale=1",
+      "backend": "end renderer=Direct2D native swapchain device=Direct2D: NVIDIA GeForce RTX 3060 softwarePresents=23 submitted=23 completed=18 GPU=1645 fallback=24 initFailure=",
+      "timingsMs": {
+        "settings-constructor": 22.9,
+        "settings-show": 286.6,
+        "settings-loaded": 87.1,
+        "settings-dispatcher-delay": 260.5,
+        "settings-open-through-dispatch": 658.1,
+        "settings-render": 6.3,
+        "settings-encode": 34.6,
+        "settings-repeat-render": 9.26,
+        "settings-repeat-encode": 32.9
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2204
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    {
+      "mode": "prior",
+      "round": 4,
+      "deltas": {
+        "settings": [
+          33,
+          1
+        ],
+        "settings-repeat": [
+          33,
+          1
+        ]
+      },
+      "allocations": {
+        "settings": {
+          "create": 2649968,
+          "render": 267736
+        },
+        "settings-repeat": {
+          "create": 2649968,
+          "render": 131528
+        }
+      },
+      "runtime": "runtime=JIT window=1280x800 scale=1",
+      "backend": "end renderer=Direct2D native swapchain device=Direct2D: NVIDIA GeForce RTX 3060 softwarePresents=20 submitted=20 completed=15 GPU=1305 fallback=20 initFailure=",
+      "timingsMs": {
+        "settings-constructor": 22.5,
+        "settings-show": 285.6,
+        "settings-loaded": 91.9,
+        "settings-dispatcher-delay": 256.2,
+        "settings-open-through-dispatch": 656.9,
+        "settings-render": 27.28,
+        "settings-encode": 33.9,
+        "settings-repeat-render": 13.55,
+        "settings-repeat-encode": 32.9
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2296
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    {
+      "mode": "prior",
+      "round": 5,
+      "deltas": {
+        "settings": [
+          33,
+          1
+        ],
+        "settings-repeat": [
+          33,
+          1
+        ]
+      },
+      "allocations": {
+        "settings": {
+          "create": 2649968,
+          "render": 267736
+        },
+        "settings-repeat": {
+          "create": 2649968,
+          "render": 131528
+        }
+      },
+      "runtime": "runtime=JIT window=1280x800 scale=1",
+      "backend": "end renderer=Direct2D native swapchain device=Direct2D: NVIDIA GeForce RTX 3060 softwarePresents=20 submitted=20 completed=15 GPU=1305 fallback=20 initFailure=",
+      "timingsMs": {
+        "settings-constructor": 23.4,
+        "settings-show": 282.0,
+        "settings-loaded": 92.9,
+        "settings-dispatcher-delay": 254.2,
+        "settings-open-through-dispatch": 653.7,
+        "settings-render": 29.18,
+        "settings-encode": 33.4,
+        "settings-repeat-render": 13.42,
+        "settings-repeat-encode": 32.3
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2270
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    {
+      "mode": "d2d",
+      "round": 1,
+      "deltas": {
+        "settings": [
+          33,
+          1
+        ],
+        "settings-repeat": [
+          33,
+          1
+        ]
+      },
+      "allocations": {
+        "settings": {
+          "create": 2650008,
+          "render": 177384
+        },
+        "settings-repeat": {
+          "create": 384,
+          "render": 76384
+        }
+      },
+      "runtime": "runtime=JIT window=1280x800 scale=1",
+      "backend": "end renderer=Direct2D native swapchain device=Direct2D: NVIDIA GeForce RTX 3060 softwarePresents=20 submitted=20 completed=15 GPU=1429 fallback=22 initFailure=",
+      "timingsMs": {
+        "settings-constructor": 94.4,
+        "settings-show": 408.7,
+        "settings-loaded": 103.4,
+        "settings-dispatcher-delay": 263.0,
+        "settings-open-through-dispatch": 870.6,
+        "settings-render": 11.21,
+        "settings-encode": 32.1,
+        "settings-repeat-render": 8.55,
+        "settings-repeat-encode": 30.9
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2270
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    {
+      "mode": "d2d",
+      "round": 2,
+      "deltas": {
+        "settings": [
+          33,
+          1
+        ],
+        "settings-repeat": [
+          33,
+          1
+        ]
+      },
+      "allocations": {
+        "settings": {
+          "create": 2650008,
+          "render": 177384
+        },
+        "settings-repeat": {
+          "create": 384,
+          "render": 76384
+        }
+      },
+      "runtime": "runtime=JIT window=1280x800 scale=1",
+      "backend": "end renderer=Direct2D native swapchain device=Direct2D: NVIDIA GeForce RTX 3060 softwarePresents=22 submitted=22 completed=17 GPU=1445 fallback=24 initFailure=",
+      "timingsMs": {
+        "settings-constructor": 26.4,
+        "settings-show": 285.8,
+        "settings-loaded": 94.7,
+        "settings-dispatcher-delay": 265.0,
+        "settings-open-through-dispatch": 673.0,
+        "settings-render": 11.59,
+        "settings-encode": 36.3,
+        "settings-repeat-render": 8.36,
+        "settings-repeat-encode": 33.2
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2270
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    {
+      "mode": "d2d",
+      "round": 3,
+      "deltas": {
+        "settings": [
+          33,
+          1
+        ],
+        "settings-repeat": [
+          33,
+          1
+        ]
+      },
+      "allocations": {
+        "settings": {
+          "create": 2650008,
+          "render": 177384
+        },
+        "settings-repeat": {
+          "create": 384,
+          "render": 76384
+        }
+      },
+      "runtime": "runtime=JIT window=1280x800 scale=1",
+      "backend": "end renderer=Direct2D native swapchain device=Direct2D: NVIDIA GeForce RTX 3060 softwarePresents=21 submitted=21 completed=16 GPU=1333 fallback=20 initFailure=",
+      "timingsMs": {
+        "settings-constructor": 23.7,
+        "settings-show": 292.4,
+        "settings-loaded": 91.8,
+        "settings-dispatcher-delay": 252.9,
+        "settings-open-through-dispatch": 661.7,
+        "settings-render": 12.29,
+        "settings-encode": 34.7,
+        "settings-repeat-render": 8.18,
+        "settings-repeat-encode": 33.0
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2270
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    {
+      "mode": "d2d",
+      "round": 4,
+      "deltas": {
+        "settings": [
+          33,
+          1
+        ],
+        "settings-repeat": [
+          33,
+          1
+        ]
+      },
+      "allocations": {
+        "settings": {
+          "create": 2650008,
+          "render": 177384
+        },
+        "settings-repeat": {
+          "create": 384,
+          "render": 76384
+        }
+      },
+      "runtime": "runtime=JIT window=1280x800 scale=1",
+      "backend": "end renderer=Direct2D native swapchain device=Direct2D: NVIDIA GeForce RTX 3060 softwarePresents=21 submitted=21 completed=16 GPU=1313 fallback=21 initFailure=",
+      "timingsMs": {
+        "settings-constructor": 23.1,
+        "settings-show": 310.6,
+        "settings-loaded": 94.3,
+        "settings-dispatcher-delay": 263.2,
+        "settings-open-through-dispatch": 692.2,
+        "settings-render": 11.77,
+        "settings-encode": 35.1,
+        "settings-repeat-render": 9.93,
+        "settings-repeat-encode": 33.6
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2270
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    {
+      "mode": "d2d",
+      "round": 5,
+      "deltas": {
+        "settings": [
+          33,
+          1
+        ],
+        "settings-repeat": [
+          33,
+          1
+        ]
+      },
+      "allocations": {
+        "settings": {
+          "create": 2650008,
+          "render": 177384
+        },
+        "settings-repeat": {
+          "create": 384,
+          "render": 76384
+        }
+      },
+      "runtime": "runtime=JIT window=1280x800 scale=1",
+      "backend": "end renderer=Direct2D native swapchain device=Direct2D: NVIDIA GeForce RTX 3060 softwarePresents=22 submitted=22 completed=17 GPU=1448 fallback=25 initFailure=",
+      "timingsMs": {
+        "settings-constructor": 22.5,
+        "settings-show": 311.4,
+        "settings-loaded": 107.3,
+        "settings-dispatcher-delay": 271.7,
+        "settings-open-through-dispatch": 714.1,
+        "settings-render": 12.65,
+        "settings-encode": 35.6,
+        "settings-repeat-render": 9.59,
+        "settings-repeat-encode": 33.7
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2270
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    {
+      "mode": "cpu",
+      "round": 1,
+      "deltas": {
+        "settings": [
+          33,
+          1
+        ],
+        "settings-repeat": [
+          33,
+          1
+        ]
+      },
+      "allocations": {
+        "settings": {
+          "create": 2650504,
+          "render": 46352
+        },
+        "settings-repeat": {
+          "create": 384,
+          "render": 32496
+        }
+      },
+      "runtime": "runtime=JIT window=1280x800 scale=1",
+      "backend": "end renderer=Not initialized device= softwarePresents=21 submitted=0 completed=0 GPU=0 fallback=0 initFailure=",
+      "timingsMs": {
+        "settings-constructor": 24.8,
+        "settings-show": 282.9,
+        "settings-loaded": 80.7,
+        "settings-dispatcher-delay": 262.7,
+        "settings-open-through-dispatch": 652.2,
+        "settings-render": 4.68,
+        "settings-encode": 31.5,
+        "settings-repeat-render": 2.35,
+        "settings-repeat-encode": 30.3
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2270
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    {
+      "mode": "cpu",
+      "round": 2,
+      "deltas": {
+        "settings": [
+          33,
+          1
+        ],
+        "settings-repeat": [
+          33,
+          1
+        ]
+      },
+      "allocations": {
+        "settings": {
+          "create": 2650504,
+          "render": 46352
+        },
+        "settings-repeat": {
+          "create": 384,
+          "render": 32496
+        }
+      },
+      "runtime": "runtime=JIT window=1280x800 scale=1",
+      "backend": "end renderer=Not initialized device= softwarePresents=22 submitted=0 completed=0 GPU=0 fallback=0 initFailure=",
+      "timingsMs": {
+        "settings-constructor": 22.2,
+        "settings-show": 269.0,
+        "settings-loaded": 82.7,
+        "settings-dispatcher-delay": 257.1,
+        "settings-open-through-dispatch": 632.0,
+        "settings-render": 3.93,
+        "settings-encode": 33.0,
+        "settings-repeat-render": 2.59,
+        "settings-repeat-encode": 34.1
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2270
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    {
+      "mode": "cpu",
+      "round": 3,
+      "deltas": {
+        "settings": [
+          33,
+          1
+        ],
+        "settings-repeat": [
+          33,
+          1
+        ]
+      },
+      "allocations": {
+        "settings": {
+          "create": 2650504,
+          "render": 46352
+        },
+        "settings-repeat": {
+          "create": 384,
+          "render": 32496
+        }
+      },
+      "runtime": "runtime=JIT window=1280x800 scale=1",
+      "backend": "end renderer=Not initialized device= softwarePresents=22 submitted=0 completed=0 GPU=0 fallback=0 initFailure=",
+      "timingsMs": {
+        "settings-constructor": 22.5,
+        "settings-show": 262.5,
+        "settings-loaded": 81.6,
+        "settings-dispatcher-delay": 250.6,
+        "settings-open-through-dispatch": 618.0,
+        "settings-render": 2.63,
+        "settings-encode": 32.4,
+        "settings-repeat-render": 2.33,
+        "settings-repeat-encode": 32.9
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2270
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    {
+      "mode": "aot-d2d",
+      "round": 1,
+      "deltas": {
+        "settings": [
+          33,
+          1
+        ],
+        "settings-repeat": [
+          33,
+          1
+        ]
+      },
+      "allocations": {
+        "settings": {
+          "create": 2660224,
+          "render": 188696
+        },
+        "settings-repeat": {
+          "create": 384,
+          "render": 76224
+        }
+      },
+      "runtime": "runtime=AOT window=1280x800 scale=1",
+      "backend": "end renderer=Direct2D native swapchain device=Direct2D: NVIDIA GeForce RTX 3060 softwarePresents=20 submitted=20 completed=15 GPU=1305 fallback=20 initFailure=",
+      "timingsMs": {
+        "settings-constructor": 2.0,
+        "settings-show": 77.0,
+        "settings-loaded": 92.1,
+        "settings-dispatcher-delay": 256.3,
+        "settings-open-through-dispatch": 503.5,
+        "settings-render": 6.54,
+        "settings-encode": 9.8,
+        "settings-repeat-render": 2.89,
+        "settings-repeat-encode": 9.0
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2270
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    {
+      "mode": "aot-d2d",
+      "round": 2,
+      "deltas": {
+        "settings": [
+          33,
+          1
+        ],
+        "settings-repeat": [
+          33,
+          1
+        ]
+      },
+      "allocations": {
+        "settings": {
+          "create": 2660224,
+          "render": 188696
+        },
+        "settings-repeat": {
+          "create": 384,
+          "render": 76224
+        }
+      },
+      "runtime": "runtime=AOT window=1280x800 scale=1",
+      "backend": "end renderer=Direct2D native swapchain device=Direct2D: NVIDIA GeForce RTX 3060 softwarePresents=21 submitted=21 completed=16 GPU=1440 fallback=24 initFailure=",
+      "timingsMs": {
+        "settings-constructor": 1.7,
+        "settings-show": 76.3,
+        "settings-loaded": 91.4,
+        "settings-dispatcher-delay": 260.7,
+        "settings-open-through-dispatch": 430.8,
+        "settings-render": 4.01,
+        "settings-encode": 9.3,
+        "settings-repeat-render": 2.42,
+        "settings-repeat-encode": 9.3
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2270
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    {
+      "mode": "aot-d2d",
+      "round": 3,
+      "deltas": {
+        "settings": [
+          33,
+          1
+        ],
+        "settings-repeat": [
+          33,
+          1
+        ]
+      },
+      "allocations": {
+        "settings": {
+          "create": 2660224,
+          "render": 188696
+        },
+        "settings-repeat": {
+          "create": 384,
+          "render": 76224
+        }
+      },
+      "runtime": "runtime=AOT window=1280x800 scale=1",
+      "backend": "end renderer=Direct2D native swapchain device=Direct2D: NVIDIA GeForce RTX 3060 softwarePresents=23 submitted=23 completed=18 GPU=1475 fallback=25 initFailure=",
+      "timingsMs": {
+        "settings-constructor": 1.8,
+        "settings-show": 76.4,
+        "settings-loaded": 93.8,
+        "settings-dispatcher-delay": 257.4,
+        "settings-open-through-dispatch": 430.2,
+        "settings-render": 4.08,
+        "settings-encode": 8.9,
+        "settings-repeat-render": 2.73,
+        "settings-repeat-encode": 9.0
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2270
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    {
+      "mode": "aot-cpu",
+      "round": 1,
+      "deltas": {
+        "settings": [
+          33,
+          1
+        ],
+        "settings-repeat": [
+          33,
+          1
+        ]
+      },
+      "allocations": {
+        "settings": {
+          "create": 2660224,
+          "render": 53456
+        },
+        "settings-repeat": {
+          "create": 384,
+          "render": 32464
+        }
+      },
+      "runtime": "runtime=AOT window=1280x800 scale=1",
+      "backend": "end renderer=Not initialized device= softwarePresents=22 submitted=0 completed=0 GPU=0 fallback=0 initFailure=",
+      "timingsMs": {
+        "settings-constructor": 1.7,
+        "settings-show": 83.6,
+        "settings-loaded": 89.7,
+        "settings-dispatcher-delay": 252.4,
+        "settings-open-through-dispatch": 428.3,
+        "settings-render": 1.7,
+        "settings-encode": 9.5,
+        "settings-repeat-render": 1.59,
+        "settings-repeat-encode": 9.8
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2270
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    {
+      "mode": "aot-cpu",
+      "round": 2,
+      "deltas": {
+        "settings": [
+          33,
+          1
+        ],
+        "settings-repeat": [
+          33,
+          1
+        ]
+      },
+      "allocations": {
+        "settings": {
+          "create": 2660224,
+          "render": 53456
+        },
+        "settings-repeat": {
+          "create": 384,
+          "render": 32464
+        }
+      },
+      "runtime": "runtime=AOT window=1280x800 scale=1",
+      "backend": "end renderer=Not initialized device= softwarePresents=25 submitted=0 completed=0 GPU=0 fallback=0 initFailure=",
+      "timingsMs": {
+        "settings-constructor": 2.5,
+        "settings-show": 84.4,
+        "settings-loaded": 88.9,
+        "settings-dispatcher-delay": 250.8,
+        "settings-open-through-dispatch": 427.3,
+        "settings-render": 1.52,
+        "settings-encode": 9.2,
+        "settings-repeat-render": 1.42,
+        "settings-repeat-encode": 9.6
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2270
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    {
+      "mode": "aot-cpu",
+      "round": 3,
+      "deltas": {
+        "settings": [
+          33,
+          1
+        ],
+        "settings-repeat": [
+          33,
+          1
+        ]
+      },
+      "allocations": {
+        "settings": {
+          "create": 2660224,
+          "render": 58480
+        },
+        "settings-repeat": {
+          "create": 384,
+          "render": 32464
+        }
+      },
+      "runtime": "runtime=AOT window=1280x800 scale=1",
+      "backend": "end renderer=Not initialized device= softwarePresents=21 submitted=0 completed=0 GPU=0 fallback=0 initFailure=",
+      "timingsMs": {
+        "settings-constructor": 1.8,
+        "settings-show": 84.3,
+        "settings-loaded": 87.1,
+        "settings-dispatcher-delay": 254.8,
+        "settings-open-through-dispatch": 428.7,
+        "settings-render": 2.65,
+        "settings-encode": 9.0,
+        "settings-repeat-render": 1.55,
+        "settings-repeat-encode": 9.2
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2270
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    }
+  ],
+  "resizeAndEffectsValidation": {
+    "auto": {
+      "runtime": "runtime=JIT window=1280x800 scale=1",
+      "backend": "end renderer=Direct2D native swapchain device=Direct2D: NVIDIA GeForce RTX 3060 softwarePresents=20 submitted=20 completed=15 GPU=1305 fallback=20 initFailure=",
+      "resize": "resize actual=1040x680 expected=1040x680",
+      "timingsMs": {
+        "settings-constructor": 25.0,
+        "settings-show": 362.0,
+        "settings-loaded": 123.5,
+        "settings-dispatcher-delay": 259.7,
+        "settings-open-through-dispatch": 771.4,
+        "settings-render": 11.49,
+        "settings-encode": 34.8,
+        "settings-repeat-render": 9.54,
+        "settings-repeat-encode": 32.2
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2321
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    "cpu": {
+      "runtime": "runtime=JIT window=1280x800 scale=1",
+      "backend": "end renderer=Not initialized device= softwarePresents=21 submitted=0 completed=0 GPU=0 fallback=0 initFailure=",
+      "resize": "resize actual=1040x680 expected=1040x680",
+      "timingsMs": {
+        "settings-constructor": 24.8,
+        "settings-show": 272.2,
+        "settings-loaded": 89.1,
+        "settings-dispatcher-delay": 255.1,
+        "settings-open-through-dispatch": 642.3,
+        "settings-render": 7.01,
+        "settings-encode": 37.5,
+        "settings-repeat-render": 5.42,
+        "settings-repeat-encode": 35.5
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2270
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    "aot-auto": {
+      "runtime": "runtime=AOT window=1280x800 scale=1",
+      "backend": "end renderer=Direct2D native swapchain device=Direct2D: NVIDIA GeForce RTX 3060 softwarePresents=20 submitted=20 completed=15 GPU=1432 fallback=23 initFailure=",
+      "resize": "resize actual=1040x680 expected=1040x680",
+      "timingsMs": {
+        "settings-constructor": 2.7,
+        "settings-show": 58.4,
+        "settings-loaded": 126.7,
+        "settings-dispatcher-delay": 262.3,
+        "settings-open-through-dispatch": 451.1,
+        "settings-render": 5.9,
+        "settings-encode": 10.8,
+        "settings-repeat-render": 3.83,
+        "settings-repeat-encode": 9.4
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2270
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    },
+    "aot-cpu": {
+      "runtime": "runtime=AOT window=1280x800 scale=1",
+      "backend": "end renderer=Not initialized device= softwarePresents=23 submitted=0 completed=0 GPU=0 fallback=0 initFailure=",
+      "resize": "resize actual=1040x680 expected=1040x680",
+      "timingsMs": {
+        "settings-constructor": 1.7,
+        "settings-show": 62.6,
+        "settings-loaded": 115.0,
+        "settings-dispatcher-delay": 249.0,
+        "settings-open-through-dispatch": 429.1,
+        "settings-render": 1.75,
+        "settings-encode": 9.2,
+        "settings-repeat-render": 1.52,
+        "settings-repeat-encode": 9.3
+      },
+      "effects": {
+        "effects-on": {
+          "mascotX": 231.5,
+          "glassContrast": 11.77,
+          "sliderPixels": 2270
+        },
+        "effects-next": {
+          "mascotX": 271.7,
+          "glassContrast": 11.2,
+          "sliderPixels": 2270
+        }
+      }
+    }
+  }
+}

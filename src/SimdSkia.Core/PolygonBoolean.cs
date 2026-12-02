@@ -452,6 +452,35 @@ internal static partial class PolygonBoolean
         internal Node Round() => new((long)Math.Round((double)X/(double)Den),(long)Math.Round((double)Y/(double)Den));
     }
 
+    // Classify an atom at its exact midpoint. All input edge endpoints are integers,
+    // so the floor selects exactly the same half-open crossing interval as the fraction.
+    private readonly struct ExactMidpoint(RationalPoint a, RationalPoint b)
+    {
+        private readonly BigInteger denominator = 2 * a.Den * b.Den;
+        private readonly BigInteger x = a.X * b.Den + b.X * a.Den;
+        private readonly BigInteger y = a.Y * b.Den + b.Y * a.Den;
+
+        private static long Floor(BigInteger n, BigInteger d)
+        {
+            var quotient = BigInteger.DivRem(n, d, out var remainder);
+            return (long)quotient - (remainder.Sign < 0 ? 1 : 0);
+        }
+
+        internal Node Cell => new(Floor(x, denominator), Floor(y, denominator));
+
+        internal int Side(Line line, Node cell)
+        {
+            var cross = Cross(line.Dx, line.Dy, cell.X - line.A.X, cell.Y - line.A.Y);
+            // Moving from the cell corner to the midpoint changes the determinant
+            // by strictly less than |dx| + |dy|. Only nearby edges need big integers.
+            long error = Math.Abs(line.Dx) + Math.Abs(line.Dy);
+            if (cross >= error) return 1;
+            if (cross <= -error) return -1;
+            return (line.Dx * (y - line.A.Y * denominator) -
+                    line.Dy * (x - line.A.X * denominator)).Sign;
+        }
+    }
+
     private static PathGeometry ExactBoundary(Dictionary<Line,Winding> source,Func<Winding,bool> evaluate,bool exterior)
     {
         var lines=source.Where(p=>p.Value!=default).OrderBy(p=>p.Key.A.X).ToArray();
@@ -500,26 +529,61 @@ internal static partial class PolygonBoolean
             if(cuts[i] is { } points){points.Sort();foreach(var p in points)Add(p);}
             Add(new(line.B));
         }
-        var result=new List<Line>();
-        foreach(var ((a,b),(line,count)) in atoms)
+        var queries = atoms.Where(pair => pair.Value.Count != default).Select(pair =>
         {
-            if(count==default)continue;
-            bool horizontal=line.Dy==0;
-            var d=2*a.Den*b.Den;var x=a.X*b.Den+b.X*a.Den;var y=a.Y*b.Den+b.Y*a.Den;
-            var before=default(Winding);
-            foreach(var (l,w) in lines)
-            {
-                if(horizontal ? l.A.X*d>x || l.B.X*d<=x : l.MinY*d>y || l.MaxY*d<=y)continue;
-                var cross=l.Dx*(y-l.A.Y*d)-l.Dy*(x-l.A.X*d);
-                int dir=horizontal?Math.Sign(l.Dx):-Math.Sign(l.Dy);
-                if(cross.Sign==dir)before=before.Add(w,dir);
-            }
-            int step=horizontal?Math.Sign(line.Dx):-Math.Sign(line.Dy);
-            bool left=evaluate(before)!=exterior,right=evaluate(before.Add(count,step))!=exterior;
-            if(left==right)continue;
-            var p=a.Round();var q=b.Round();
-            if(p!=q)result.Add((step>0)==right?new(p,q):new(q,p));
-        }
+            var (a, b) = pair.Key;
+            var midpoint = new ExactMidpoint(a, b);
+            return (a, b, pair.Value.Line, pair.Value.Count, midpoint, cell: midpoint.Cell);
+        }).ToArray();
+        var boundary = new Line[queries.Length];
+        Classify(false);
+        Classify(true);
+        var result = new List<Line>();
+        foreach (var edge in boundary)
+            if (edge.A != edge.B) result.Add(edge);
         return Trace(CollectionsMarshal.AsSpan(result),exterior)??throw new InvalidOperationException("Inconsistent polygon boundary.");
+
+        void Classify(bool horizontal)
+        {
+            long Low(Line line) => horizontal ? line.A.X : line.MinY;
+            long High(Line line) => horizontal ? line.B.X : line.MaxY;
+            long Ordinate(int i) => horizontal ? queries[i].cell.X : queries[i].cell.Y;
+            var order = Enumerable.Range(0, queries.Length)
+                .Where(i => (queries[i].Line.Dy == 0) == horizontal).OrderBy(Ordinate).ToArray();
+            if (order.Length == 0) return;
+            Array.Sort(lines, (a, b) => Low(a.Key).CompareTo(Low(b.Key)));
+            var active = new List<int>();
+            int next = 0;
+            foreach (int i in order)
+            {
+                long ordinate = Ordinate(i);
+                while (next < lines.Length && Low(lines[next].Key) <= ordinate)
+                {
+                    if (High(lines[next].Key) > ordinate) active.Add(next);
+                    next++;
+                }
+                ref readonly var query = ref queries[i];
+                var before = default(Winding);
+                for (int k = active.Count - 1; k >= 0; k--)
+                {
+                    var (line, winding) = lines[active[k]];
+                    if (High(line) <= ordinate)
+                    {
+                        active[k] = active[^1];
+                        active.RemoveAt(active.Count - 1);
+                        continue;
+                    }
+                    int direction = horizontal ? Math.Sign(line.Dx) : -Math.Sign(line.Dy);
+                    if (line != query.Line && query.midpoint.Side(line, query.cell) == direction)
+                        before = before.Add(winding, direction);
+                }
+                int step = horizontal ? Math.Sign(query.Line.Dx) : -Math.Sign(query.Line.Dy);
+                bool left = evaluate(before) != exterior, right = evaluate(before.Add(query.Count, step)) != exterior;
+                if (left == right) continue;
+                var p = query.a.Round();
+                var q = query.b.Round();
+                boundary[i] = (step > 0) == right ? new(p, q) : new(q, p);
+            }
+        }
     }
 }

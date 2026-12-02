@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Metal;
 using Avalonia.Platform;
+using Avalonia.Threading;
 using SimdSkia.Gpu;
 
 namespace SimdSkia.Avalonia;
@@ -57,12 +58,20 @@ internal sealed class MetalWindowTarget : IRenderTarget, IDeviceFaultSource
     public IDrawingContextImpl CreateDrawingContext(IRenderTarget.RenderTargetSceneInfo scene,out RenderTargetDrawingContextProperties properties)
     {
         ObjectDisposedException.ThrowIf(disposed||surface is null,this);if(active)throw new InvalidOperationException("The Metal window target is already drawing.");
+        // Avalonia.Native updates CAMetalLayer.drawableSize when BeginRendering
+        // runs on the AppKit thread. A background draw against the old layer
+        // must leave this scene dirty for the synchronous native paint.
+        if(OperatingSystem.IsMacOS() && !Dispatcher.UIThread.CheckAccess() &&
+            (pixels is null || pixels.Width!=scene.Size.Width || pixels.Height!=scene.Size.Height))
+            throw new global::Avalonia.RenderTargetNotReadyException();
         long started=SimdSkiaDiagnostics.FrameStarted();long begun=System.Diagnostics.Stopwatch.GetTimestamp();
         if(FailureInjection=="draw"&&pixels is null)throw new InvalidOperationException("Injected Metal drawing failure (SIMDSKIA_METAL_FAIL=draw).");
         var session=surface.BeginRendering();
         try
         {
             var size=session.Size;
+            if(MetalDevice.Trace && (pixels is null || pixels.Width!=scene.Size.Width || pixels.Height!=scene.Size.Height))
+                Console.Error.WriteLine($"[metal] target {id} requested {scene.Size} at {scene.Scaling}, drawable {size} at {session.Scaling}, UI={Dispatcher.UIThread.CheckAccess()}");
             if(size.Width<=0||size.Height<=0)throw new InvalidOperationException("The Metal layer has no drawable area.");
             // The device wraps the host's MTLDevice/queue: the host presents the
             // drawable on the same queue after this frame's command buffer.

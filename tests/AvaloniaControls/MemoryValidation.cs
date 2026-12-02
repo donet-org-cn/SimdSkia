@@ -132,6 +132,19 @@ internal static class MemoryValidation
                 Check(Bytes(reused).AsSpan().SequenceEqual(Bytes(fresh)), $"Reused {brush.GetType().Name} step {step} retained a stale stop, transform, opacity, geometry or bounds.");
             }
         }
+        var screenshotSize=new PixelSize(360,240);
+        using(var original=factory.CreateRenderTargetBitmap(screenshotSize,new(96,96)))
+        {
+            using(var draw=original.CreateDrawingContext())draw.Clear(Colors.Red);
+            using var held=((IWriteableBitmapImpl)original).Lock();
+            original.Dispose();
+            using var concurrent=factory.CreateRenderTargetBitmap(screenshotSize,new(96,96));
+            using(var draw=concurrent.CreateDrawingContext())draw.Clear(Colors.Blue);
+            Check(Marshal.ReadInt32(held.Address)==unchecked((int)0xffff0000),"A live framebuffer pin must retain its original screenshot.");
+        }
+        using(var cleared=factory.CreateRenderTargetBitmap(screenshotSize,new(96,96)))
+        using(var held=((IWriteableBitmapImpl)cleared).Lock())
+            Check(Marshal.ReadInt32(held.Address)==0 && Marshal.ReadInt32(held.Address,held.RowBytes*(held.Size.Height-1))==0,"Reused screenshot storage starts transparent.");
         var owner=factory.CreateRenderTargetBitmap(new(8,8),new(96,96));
         var first=owner.CreateDrawingContext();var overlap=owner.CreateDrawingContext();
         first.Clear(Colors.Red);first.Dispose();owner.Dispose();
@@ -261,6 +274,39 @@ internal static class MemoryValidation
                     Check(PathBoolean.Contains(widened,px,py)==inside,"Open round-capped miter path changed stroke coverage.");
             }
         }
+        // Compare the render path with the analytic union of radius-2.5 capsules.
+        // Crossings, coincident endpoints and short edges can overlap on both sides.
+        var roundPen = new Pen(Brushes.Navy, 5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        PointF[][] roundContours = [
+            [new(-6,2), new(18,20), new(-1,18), new(19,2)],
+            [new(25,8), new(38,8), new(25,8), new(37.99f,8.02f)],
+            [new(4,30), new(5,30.2f), new(4.7f,30.5f), new(4,30)],
+            [new(24,26), new(35,26), new(35,36), new(24,36), new(24,26)],
+            [new(45,30), new(45,30)]
+        ];
+        var roundSource = new SimdSkia.Avalonia.Geometry(new PathGeometry(roundContours.SelectMany(contour =>
+            contour.Select((p, i) => new PathSegment(i == 0 ? PathVerb.Move : PathVerb.Line, p)))));
+        var roundFill = roundSource.GetStrokeFill(roundPen);
+        var boundary = (SimdSkia.Avalonia.Geometry)roundSource.GetWidenedGeometry(roundPen);
+        // A requested contour remains normalized and separate from the cheap render fill.
+        Check(!ReferenceEquals(roundFill, boundary), "Drawing a round stroke must not compute its Boolean outline.");
+        for (int y = -2; y < 40; y++) for (int x = -10; x < 50; x++)
+        {
+            double px = x + .173, py = y + .317, distance = double.MaxValue;
+            foreach (var contour in roundContours)
+                for (int i = 1; i < contour.Length; i++)
+                {
+                    var a = contour[i - 1];
+                    var d = contour[i] - a;
+                    double squared = (double)d.X * d.X + (double)d.Y * d.Y;
+                    double t = squared == 0 ? 0 : Math.Clamp(((px - a.X) * d.X + (py - a.Y) * d.Y) / squared, 0, 1);
+                    distance = Math.Min(distance, Math.Sqrt(Math.Pow(px - a.X - t * d.X, 2) + Math.Pow(py - a.Y - t * d.Y, 2)));
+                }
+            if (Math.Abs(distance - 2.5) < .03) continue;
+            var sample = new Point(px, py);
+            Check(roundFill.FillContains(sample) == (distance < 2.5) &&
+                boundary.FillContains(sample) == (distance < 2.5), "Round stroke coverage changed at a cap, join or crossing.");
+        }
         var flatPen = new Pen(Brushes.Navy, 2);
         var firstLine = factory.CreateLineGeometry(new(2, 3), new(21, 12));
         var sameLine = factory.CreateLineGeometry(new(2, 3), new(21, 12));
@@ -350,35 +396,42 @@ internal static class MemoryValidation
         using (var bitmap = factory.CreateRenderTargetBitmap(new(336,248), new(96,96)))
         foreach (bool inset in new[] { false, true })
         foreach (int corner in new[] { 0, 13 })
+        foreach (var (compact,tx,ty) in new[] { (false,0,0), (true,19,21), (true,97,82), (true,-5,-7) })
         {
             const int width = 336, height = 248;
-            var rect = new RoundedRect(new Rect(24.25,21.5,280.5,200),corner);
-            var style = new BoxShadow { OffsetX=-2.5, OffsetY=3.25, Spread=2, Blur=5, Color=Color.FromArgb(173,73,124,218), IsInset=inset };
+            var rect = new RoundedRect(compact ? new Rect(3.25,5.5,28.5,20) : new Rect(24.25,21.5,280.5,200),corner);
+            var style = new BoxShadow { OffsetX=compact ? -2 : -2.5, OffsetY=compact ? 3 : 3.25, Spread=2, Blur=5, Color=Color.FromArgb(173,73,124,218), IsInset=inset };
             using (var draw = bitmap.CreateDrawingContext())
             {
                 draw.Clear(Colors.Transparent);
+                draw.Transform = Matrix.CreateTranslation(tx,ty);
                 draw.DrawRectangle(null,null,rect,new BoxShadows(style));
             }
-            // Independent full-size convolution, including the rows omitted by the strip renderer.
-            using var fullMask = PixelBuffer.Rent(width,height,SimdSkia.PixelFormat.Alpha8);
+            // Extend the reference past the window so clipped casters still
+            // contribute their blur at the edge, as the on-screen renderer does.
+            const int halo=16;
+            using var fullMask = PixelBuffer.Rent(width+2*halo,height+2*halo,SimdSkia.PixelFormat.Alpha8);
             using var maskCanvas = new Cpu.RasterCanvas(fullMask);
             var cast = inset ? rect.Deflate(2,2) : rect.Inflate(2,2);
             if (inset) maskCanvas.Execute(DrawingCommand.Clear(new(255,255,255,255)));
-            maskCanvas.Execute(new(CommandKind.FillPath,default,Matrix3.Identity with { M02=-2.5f,M12=3.25f },
+            maskCanvas.Execute(new(CommandKind.FillPath,default,Matrix3.Identity with { M02=tx+halo+(float)style.OffsetX,M12=ty+halo+(float)style.OffsetY },
                 new(new(255,255,255,255),inset?CompositeMode.Clear:CompositeMode.SourceOver,true))
                 {Path=SimdSkia.Avalonia.Geometry.Rounded(cast).Path,CurveTolerance=.015625f});
             float sigma=.288675f*5+.5f;
             using var dense = Cpu.ManagedFilters.Blur(fullMask,sigma,sigma);
-            var box = maskCanvas.CreateClip(SimdSkia.Avalonia.Geometry.Rounded(rect).Path,Matrix3.Identity);
+            var box = maskCanvas.CreateClip(SimdSkia.Avalonia.Geometry.Rounded(rect).Path,Matrix3.Identity with {M02=tx+halo,M12=ty+halo});
+            var bounds=rect.Rect.Translate(new Vector(tx,ty));
             var actual=Bytes(bitmap);
             for (int y=0;y<height;y++)
             {
-                var alpha = dense.GetRowSpan(y);
+                var alpha = dense.GetRowSpan(y+halo);
                 for (int x=0;x<width;x++)
                 {
-                    int cover=corner>0?box.At(x,y):x>=24&&x<305&&y>=22&&y<222?255:0;
+                    int cover=corner>0?box.At(x+halo,y+halo):
+                        x>=Math.Floor(bounds.X+.5)&&x<Math.Floor(bounds.Right+.5)&&
+                        y>=Math.Floor(bounds.Y+.5)&&y<Math.Floor(bounds.Bottom+.5)?255:0;
                     static byte Mul(int a,int b)=>(byte)((a*b+127)/255);
-                    byte a=Mul(Mul(alpha[x],173),inset?cover:255-cover);
+                    byte a=Mul(Mul(alpha[x+halo],173),inset?cover:255-cover);
                     int p=(y*width+x)*4;
                     if (actual[p]!=Mul(218,a)||actual[p+1]!=Mul(124,a)||actual[p+2]!=Mul(73,a)||actual[p+3]!=a)
                         throw new Exception($"Compressed box shadow differs at ({x},{y}), inset={inset}, radius={corner}.");
