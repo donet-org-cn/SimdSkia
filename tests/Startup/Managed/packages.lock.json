@@ -72,11 +72,6 @@
         "resolved": "12.1.4",
         "contentHash": "9ajC+Ff+U9S21JJKGbJgnwp9fY+zwJG+bSEC//o/vJU2M6IEMRGp+D1+AUoqTR79FAA/iDYgf4f4EF4PZKhZsg=="
       },
-      "Clipper2": {
-        "type": "Transitive",
-        "resolved": "2.0.0",
-        "contentHash": "2X23RZxJrjRjOSZc20aqXY9jpmHLekDRy4PIMfrsi2LPNzxFYlnuqzX/nLdk77fbURHUeX+gMhUn2a1z9/wMTQ=="
-      },
       "JpegLibrary": {
         "type": "Transitive",
         "resolved": "0.4.32",
@@ -96,7 +91,6 @@
         "type": "Project",
         "dependencies": {
           "Avalonia": "[12.1.4, 12.1.4]",
-          "Clipper2": "[2.0.0, 2.0.0]",
           "SimdSkia.Core": "[0.1.0-preview.6, )",
           "SimdSkia.Cpu": "[0.1.0-preview.6, )",
           "SimdSkia.Imaging": "[0.1.0-preview.6, )",

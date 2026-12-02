@@ -112,38 +112,111 @@ internal interface IDeviceFaultSource { bool IsDeviceFaulted {get;} }
 
 internal sealed class FramebufferTarget(IFramebufferRenderTarget surface,Func<PixelBuffer,ICanvasBackend>? backendFactory=null):IRenderTarget,IDeviceFaultSource
 {
+    private const int MinimumCompactBytes=256*1024,InitialIdleMs=2000,MaximumIdleMs=30000;
+    private readonly object gate=new();
     private IFramebufferRenderTarget? surface=surface;
     private PixelBuffer? buffer;
     private ICanvasBackend? backend;
-    private bool retained,active;
+    private RetainedFrame? compactFrame;
+    private WeakReference<PixelBuffer>? uncollectedFrame;
+    private Timer? idleTimer;
+    private long idleDeadline,compactedAt;
+    private int idleDelay=InitialIdleMs;
+    private bool retained,active,timerArmed;
     public bool IsDeviceFaulted=>backend?.IsFaulted==true;
     public RenderTargetProperties Properties=>new(){RetainsPreviousFrameContents=true,IsSuitableForDirectRendering=true};
     public PlatformRenderTargetState PlatformRenderTargetState=>backend?.IsFaulted==true?new(){IsCorrupted=true}:surface?.State??PlatformRenderTargetState.Disposed;
     public IDrawingContextImpl CreateDrawingContext(IRenderTarget.RenderTargetSceneInfo scene,out RenderTargetDrawingContextProperties properties)
     {
-        ObjectDisposedException.ThrowIf(surface is null,this);if(active)throw new InvalidOperationException("A framebuffer drawing context is already active.");
-        long started=SimdSkiaDiagnostics.FrameStarted();
-        var locked=surface.Lock(scene,out _);
-        try
+        lock(gate)
         {
-            var format=ConvertTo.Format(locked.Format);var alpha=ConvertTo.Alpha(locked.AlphaFormat);
-            if(buffer is null||buffer.Width!=locked.Size.Width||buffer.Height!=locked.Size.Height||buffer.Format!=format||buffer.Alpha!=alpha)
-            {backend?.Dispose();backend=null;buffer?.Dispose();buffer=new(locked.Size.Width,locked.Size.Height,format,alpha);retained=false;}
-            if(backend is null)backend=backendFactory is null?new RasterCanvas(buffer):backendFactory(buffer)??throw new InvalidOperationException("CanvasBackendFactory returned null.");
-            properties=new(){PreviousFrameIsRetained=retained};active=true;var pixels=buffer;
-            return new DrawingContext(pixels,locked.Dpi,false,success=>
+            ObjectDisposedException.ThrowIf(surface is null,this);
+            if(active)throw new InvalidOperationException("A framebuffer drawing context is already active.");
+            long started=SimdSkiaDiagnostics.FrameStarted();
+            var locked=surface.Lock(scene,out _);
+            try
             {
-                bool copied=false;
-                try{if(success){CopyTo(pixels,locked);retained=true;copied=true;}else retained=false;}
-                finally
+                int width=locked.Size.Width,height=locked.Size.Height;
+                var format=ConvertTo.Format(locked.Format);var alpha=ConvertTo.Alpha(locked.AlphaFormat);
+                if(buffer is null||buffer.Width!=width||buffer.Height!=height||buffer.Format!=format||buffer.Alpha!=alpha)
                 {
-                    active=false;try{locked.Dispose();}catch{retained=false;throw;}
-                    if(copied){SimdSkiaDiagnostics.Presented(pixels);SimdSkiaDiagnostics.FrameCompleted(started);}
+                    backend?.Dispose();backend=null;buffer?.Dispose();buffer=null;
+                    retained=compactFrame?.Matches(width,height,format,alpha)==true;
+                    PixelBuffer? pixels=null;
+                    if(retained)uncollectedFrame?.TryGetTarget(out pixels);
+                    pixels??=new PixelBuffer(width,height,format,alpha);
+                    if(retained)
+                    {
+                        compactFrame!.Restore(pixels);
+                        idleDelay=Environment.TickCount64-compactedAt<MaximumIdleMs?Math.Min(idleDelay*4,MaximumIdleMs):InitialIdleMs;
+                    }
+                    compactFrame=null;uncollectedFrame=null;buffer=pixels;
                 }
-            },backend);
+                backend??=backendFactory is null?new RasterCanvas(buffer):backendFactory(buffer)??throw new InvalidOperationException("CanvasBackendFactory returned null.");
+                properties=new(){PreviousFrameIsRetained=retained};
+                var context=new DrawingContext(buffer,locked.Dpi,false,success=>Complete(locked,started,success),backend);
+                active=true;
+                return context;
+            }
+            catch{locked.Dispose();throw;}
         }
-        catch{locked.Dispose();throw;}
     }
+    private void Complete(ILockedFramebuffer locked,long started,bool success)
+    {
+        lock(gate)
+        {
+            retained=false;
+            try
+            {
+                try{if(success)CopyTo(buffer!,locked);}
+                finally{locked.Dispose();}
+                if(!success)return;
+                retained=true;
+                SimdSkiaDiagnostics.Presented(buffer!);SimdSkiaDiagnostics.FrameCompleted(started);
+                if(backendFactory is null&&buffer!.ByteCount>=MinimumCompactBytes)
+                {
+                    idleDeadline=Environment.TickCount64+idleDelay;
+                    if(!timerArmed)
+                    {
+                        idleTimer??=CreateIdleTimer();
+                        idleTimer.Change(idleDelay,Timeout.Infinite);timerArmed=true;
+                    }
+                }
+            }
+            finally{active=false;}
+        }
+    }
+    private Timer CreateIdleTimer()
+    {
+        // A timer for this window must not retain user AsyncLocal values.
+        using var flow=ExecutionContext.IsFlowSuppressed()?default:ExecutionContext.SuppressFlow();
+        return new Timer(static state=>
+        {
+            if(((WeakReference<FramebufferTarget>)state!).TryGetTarget(out var target))target.OnIdle();
+        },new WeakReference<FramebufferTarget>(this),Timeout.Infinite,Timeout.Infinite);
+    }
+    private void OnIdle()
+    {
+        lock(gate)
+        {
+            timerArmed=false;
+            if(active||!retained||surface is null||buffer is null||buffer.ByteCount<MinimumCompactBytes)return;
+            long remaining=idleDeadline-Environment.TickCount64;
+            if(remaining>0){idleTimer!.Change((int)remaining,Timeout.Infinite);timerArmed=true;return;}
+            // If allocating the optional representation fails, keep the usable frame.
+            try
+            {
+                compactFrame=RetainedFrame.TryCapture(buffer);
+                if(compactFrame is null)return;
+                // A private view can reuse the original pixels if the window
+                // wakes before collection. The compact copy alone survives GC.
+                uncollectedFrame=new WeakReference<PixelBuffer>(buffer.Share());
+            }
+            catch(OutOfMemoryException){compactFrame=null;return;}
+            backend!.Dispose();backend=null;buffer.Dispose();buffer=null;compactedAt=Environment.TickCount64;
+        }
+    }
+    internal bool HasCompactFrame{get{lock(gate)return compactFrame is not null;}}
     private static unsafe void CopyTo(PixelBuffer pixels,ILockedFramebuffer framebuffer)
     {
         if(framebuffer.RowBytes<checked(pixels.Width*4)||framebuffer.Address==IntPtr.Zero)throw new InvalidOperationException("Invalid platform framebuffer.");
@@ -151,5 +224,13 @@ internal sealed class FramebufferTarget(IFramebufferRenderTarget surface,Func<Pi
         {pixels.GetPixelSpan().CopyTo(new Span<byte>((void*)framebuffer.Address,pixels.ByteCount));return;}
         for(int y=0;y<pixels.Height;y++)pixels.GetRowSpan(y)[..(pixels.Width*4)].CopyTo(new Span<byte>((byte*)framebuffer.Address+checked((long)y*framebuffer.RowBytes),pixels.Width*4));
     }
-    public void Dispose(){if(active)throw new InvalidOperationException("Dispose the active framebuffer context first.");Interlocked.Exchange(ref backend,null)?.Dispose();Interlocked.Exchange(ref surface,null)?.Dispose();Interlocked.Exchange(ref buffer,null)?.Dispose();}
+    public void Dispose()
+    {
+        lock(gate)
+        {
+            if(active)throw new InvalidOperationException("Dispose the active framebuffer context first.");
+            idleTimer?.Dispose();idleTimer=null;compactFrame=null;uncollectedFrame=null;
+            backend?.Dispose();backend=null;surface?.Dispose();surface=null;buffer?.Dispose();buffer=null;
+        }
+    }
 }

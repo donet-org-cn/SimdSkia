@@ -4,18 +4,18 @@
 
 SimdSkia is a .NET 2D rendering engine that runs without Google's native Skia library. In a console app or service, use `SKCanvas` to draw and save a PNG. In an Avalonia app, change the package references and startup code to switch the renderer while keeping your XAML and view models.
 
-[简体中文](README.md) · English · .NET 10 · [Release 0.1.13](docs/RELEASE-0.1.13.md) · [MIT](LICENSE)
+[简体中文](README.md) · English · .NET 10 · [Release 0.1.14](docs/RELEASE-0.1.14.md) · [MIT](LICENSE)
 
-0.1.13 adds desktop support for Avalonia 12.2 and Fluent2, expands color emoji and font fallback, and updates Sdcb.SimdCodecs 2.1.0. [Release notes and benchmarks](docs/RELEASE-0.1.13.md)
+0.1.14 reduces Avalonia font and framebuffer memory, removes Clipper2 and PdfPig, and reduces allocations in geometry, image streams, and PDF reading. [Release notes and benchmarks](docs/RELEASE-0.1.14.md)
 
 ## Choose your starting point
 
 | What you want to do | Package to install | Where to start |
 | --- | --- | --- |
-| Draw and generate a PNG in a .NET app | [SimdSkia](https://www.nuget.org/packages/SimdSkia/0.1.13) | [Run the drawing example](#generate-a-png) |
-| Switch the Avalonia renderer on Windows, Linux, or macOS | [SimdSkia.Avalonia.Desktop](https://www.nuget.org/packages/SimdSkia.Avalonia.Desktop/0.1.13) | [Migrate an existing app](#migrate-an-existing-app) · [Run the window example](#run-the-desktop-window-example) |
-| Render an Avalonia Android app on the CPU | [SimdSkia.Avalonia.Android](https://www.nuget.org/packages/SimdSkia.Avalonia.Android/0.1.13) | [Set up the Android project](#avalonia-android) |
-| Convert pages from an existing PDF to images | [SimdSkia.Pdf](https://www.nuget.org/packages/SimdSkia.Pdf/0.1.13) | [Read and render PDFs](src/SimdSkia.Pdf/README.md) |
+| Draw and generate a PNG in a .NET app | [SimdSkia](https://www.nuget.org/packages/SimdSkia/0.1.14) | [Run the drawing example](#generate-a-png) |
+| Switch the Avalonia renderer on Windows, Linux, or macOS | [SimdSkia.Avalonia.Desktop](https://www.nuget.org/packages/SimdSkia.Avalonia.Desktop/0.1.14) | [Migrate an existing app](#migrate-an-existing-app) · [Run the window example](#run-the-desktop-window-example) |
+| Render an Avalonia Android app on the CPU | [SimdSkia.Avalonia.Android](https://www.nuget.org/packages/SimdSkia.Avalonia.Android/0.1.14) | [Set up the Android project](#avalonia-android) |
+| Convert pages from an existing PDF to images | [SimdSkia.Pdf](https://www.nuget.org/packages/SimdSkia.Pdf/0.1.14) | [Read and render PDFs](src/SimdSkia.Pdf/README.md) |
 
 If your project directly references multiple `SimdSkia.*` packages, use the same version for each.
 
@@ -26,7 +26,7 @@ Install `SimdSkia` to run this example. It draws a rounded rectangle and a circl
 ```sh
 dotnet new console --framework net10.0 -o SimdSkiaDemo
 cd SimdSkiaDemo
-dotnet add package SimdSkia --version 0.1.13
+dotnet add package SimdSkia --version 0.1.14
 ```
 
 Replace `Program.cs` with the following code. SimdSkia's compatibility layer provides the `SkiaSharp` namespace.
@@ -85,7 +85,7 @@ Starting in 0.1.5, drawing falls back to the original outline if a TrueType glyp
 
 ### Migrate an existing app
 
-1. Run `dotnet add package SimdSkia.Avalonia.Desktop --version 0.1.13` in your startup project and align your Avalonia packages to the same version. The example uses `12.1.6`.
+1. Run `dotnet add package SimdSkia.Avalonia.Desktop --version 0.1.14` in your startup project and align your Avalonia packages to the same version. The example uses `12.1.6`.
 2. Remove any direct references to `Avalonia.Desktop`, `Avalonia.Skia`, and `Avalonia.Fonts.Inter`. Check whether third-party controls depend on the original Skia backend or `ISkiaSharpApiLeaseFeature`.
 3. Add `using SimdSkia.Avalonia;` and replace `.UsePlatformDetect()` with `.UseSimdSkiaDesktop()` in your startup code. Remove `.WithInterFont()` if present.
 
@@ -101,7 +101,7 @@ Create `Demo.csproj` in an empty directory.
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="SimdSkia.Avalonia.Desktop" Version="0.1.13" />
+    <PackageReference Include="SimdSkia.Avalonia.Desktop" Version="0.1.14" />
     <PackageReference Include="Avalonia" Version="[12.1.6]" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="[12.1.6]" />
   </ItemGroup>
@@ -179,7 +179,7 @@ Android uses CPU/SIMD rendering. The release record distinguishes tests of the s
 - **2026-11-10 working-tree follow-up.** Runtime effects took about 86% less time, atlas rendering 27% less, and meshes 14% less. Fixed-font Native AOT examples used about 15.6 MiB less private memory. Full-page timing, system-font workloads, and original-renderer quality are assessed separately. [Performance, CPU and memory](docs/PERFORMANCE-2026-11-10-ROUND2.md) · [Validation and remaining gaps](docs/VALIDATION-PERFORMANCE-2026-11-10-ROUND2.md)
 - **Rendering internals.** The CPU rasterizer uses SIMD acceleration. Font handling, basic text layout, and image codecs are also implemented in C#. [Architecture](docs/ARCHITECTURE.md) · [Third-party dependencies](docs/DEPENDENCIES.md)
 - **SkiaSharp source compatibility.** The signature audit matched 3,230 of 3,235 entries against SkiaSharp `3.119.4`. When migrating, rebuild code that depends on `SK*` types and check native handles, pixel output, and custom control behavior. The compatibility layer has a different assembly identity from the original `SkiaSharp.dll`. [API audit](docs/PUBLIC-API-FINAL-2026-11-07.md) · [Compatibility report](docs/COMPATIBILITY.md)
-- **Document rendering.** `SKDocument.CreatePdf` exports multipage raster PDFs. For reading PDFs and rendering their pages, add `SimdSkia.Pdf`, which uses PdfPig 0.1.16 and supports the subset described in its documentation. [PDF guide](src/SimdSkia.Pdf/README.md) · [Document examples](examples/Documents/README.md)
+- **Document rendering.** `SKDocument.CreatePdf` exports multipage raster PDFs. For reading PDFs and rendering their pages, add `SimdSkia.Pdf`, which includes a managed reader for the documented subset. [PDF guide](src/SimdSkia.Pdf/README.md) · [Document examples](examples/Documents/README.md)
 - **Rendering differences.** Some JPEG, text, and curve cases still differ from the original renderer. Timing and memory usage depend on the backend and workload. The performance reports measure GPU submission and completion separately. [Rendering quality and tests](docs/VALIDATION.md) · [Performance and memory](docs/PERFORMANCE-HOTSPOTS-2026-11-07.md)
 
 ## Run examples from source

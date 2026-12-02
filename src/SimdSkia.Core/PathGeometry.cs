@@ -22,10 +22,24 @@ public sealed class PathGeometry
     private PathSegment[] SegmentsArray => Volatile.Read(ref storedSegments) ?? ExpandRectangles();
     internal ReadOnlySpan<RectF> RectangleContours => rectangleContours;
     internal int SegmentCount => storedSegments?.Length ?? checked(rectangleContours!.Length * 5);
-    public FillRule FillRule { get; }
+    private readonly byte fillRule;
+    public FillRule FillRule => (FillRule)fillRule;
     public bool HasConics{get;}
     private sealed record BoundsBox(RectF Value);
     private BoundsBox? bounds;
+    private int contentHash;
+    internal int GetContentHash()
+    {
+        int cached = Volatile.Read(ref contentHash);
+        if (cached != 0) return cached;
+        var builder = new HashCode();
+        builder.Add(FillRule);
+        foreach (var segment in Segments) builder.Add(segment);
+        int result = builder.ToHashCode();
+        if (result == 0) result = 1;
+        Volatile.Write(ref contentHash, result);
+        return result;
+    }
     public RectF ControlBounds
     {
         get
@@ -110,13 +124,13 @@ public sealed class PathGeometry
     {
         if(!Enum.IsDefined(fillRule))throw new ArgumentOutOfRangeException(nameof(fillRule));
         storedSegments=segments.ToArray();
-        FillRule=fillRule;
+        this.fillRule=(byte)fillRule;
         HasConics=ValidateSegments(storedSegments);
     }
     // Internal producers hand over a private array. Public callers retain ownership of their input.
     private PathGeometry(PathSegment[] owned,FillRule fillRule)
-    {storedSegments=owned;FillRule=fillRule;HasConics=ValidateSegments(owned);}
-    internal static PathGeometry FromOwnedSegments(PathSegment[] segments) => new(segments, FillRule.Winding);
+    {storedSegments=owned;this.fillRule=(byte)fillRule;HasConics=ValidateSegments(owned);}
+    internal static PathGeometry FromOwnedSegments(PathSegment[] segments, FillRule fill = FillRule.Winding) => new(segments, fill);
     internal static PathGeometry FromAxisRectangles(List<RectF> rectangles)
         => rectangles.Count switch { 0 => FromOwnedSegments([]), 1 => Rectangle(rectangles[0]), _ => new(rectangles.ToArray()) };
     private PathGeometry(RectF[] rectangles)
@@ -127,7 +141,7 @@ public sealed class PathGeometry
         var last = rectangles[^1];
         bounds = new(new(Math.Min(first.Left,last.Left), Math.Min(first.Top,last.Top),
             Math.Max(first.Right,last.Right), Math.Max(first.Bottom,last.Bottom)));
-        FillRule = FillRule.Winding;
+        fillRule = (byte)FillRule.Winding;
     }
     private PathSegment[] ExpandRectangles()
     {

@@ -24,7 +24,7 @@ public partial class SKBitmap : SKObject
     public static SKBitmap Decode(ReadOnlySpan<byte> buffer)
     {var raster=DecodedRaster.Read(buffer);return new(raster.Info,raster.Pixels);}
     public static SKBitmap Decode(string filename){ArgumentNullException.ThrowIfNull(filename);return Decode(File.ReadAllBytes(filename));}
-    public static SKBitmap Decode(Stream stream){ArgumentNullException.ThrowIfNull(stream);using var copy=new MemoryStream();stream.CopyTo(copy);return Decode(copy.ToArray());}
+    public static SKBitmap Decode(Stream stream){ArgumentNullException.ThrowIfNull(stream);return Decode(EncodedStreamInput.Read(stream).Span);}
     public SKData Encode(SKEncodedImageFormat format,int quality)
     {ThrowIfDisposed();if(quality is <0 or >100)throw new ArgumentOutOfRangeException(nameof(quality));if(info.ColorSpace is {} space&&!space.IsSrgb)throw new NotSupportedException("Tagged image encoding requires ICC serialization; convert to sRGB first.");return new(ImageCodec.Encode(Buffer,CodecFormats.ToEngine(format),quality));}
     public static SKBitmap FromImage(SKImage image)

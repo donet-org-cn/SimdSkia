@@ -4,18 +4,18 @@
 
 SimdSkia 是一个 .NET 2D 渲染引擎，绘图无需加载 Google Skia 原生库。在控制台或服务端，可以用 `SKCanvas` 画图并输出 PNG。在 Avalonia 项目里，可以通过调整包引用和启动代码来切换后端，继续使用原有的 XAML 和视图模型。
 
-简体中文 · [English](README.en.md) · .NET 10 · [正式版 0.1.13](docs/RELEASE-0.1.13.md) · [MIT](LICENSE)
+简体中文 · [English](README.en.md) · .NET 10 · [正式版 0.1.14](docs/RELEASE-0.1.14.md) · [MIT](LICENSE)
 
-0.1.13 支持桌面 Avalonia 12.2 和 Fluent2，新增彩色 Emoji 与按码点字体回退，并更新到 Sdcb.SimdCodecs 2.1.0。[发行说明与实测](docs/RELEASE-0.1.13.md)
+0.1.14 降低 Avalonia 字体与窗口缓冲的内存占用，移除 Clipper2 和 PdfPig，优化路径、图像流和 PDF 读取。[发行说明与实测](docs/RELEASE-0.1.14.md)
 
 ## 按用途开始
 
 | 你要做什么 | 安装哪个包 | 从哪里开始 |
 | --- | --- | --- |
-| 在 .NET 程序里画图、生成 PNG | [SimdSkia](https://www.nuget.org/packages/SimdSkia/0.1.13) | [运行绘图示例](#生成-png) |
-| 为 Windows、Linux 或 macOS 上的 Avalonia 应用切换后端 | [SimdSkia.Avalonia.Desktop](https://www.nuget.org/packages/SimdSkia.Avalonia.Desktop/0.1.13) | [迁移现有项目](#迁移现有项目) · [运行窗口示例](#运行桌面窗口示例) |
-| 为 Avalonia Android 应用接入 CPU 渲染 | [SimdSkia.Avalonia.Android](https://www.nuget.org/packages/SimdSkia.Avalonia.Android/0.1.13) | [配置 Android 启动项目](#avalonia-android) |
-| 将现有 PDF 的页面转成图片 | [SimdSkia.Pdf](https://www.nuget.org/packages/SimdSkia.Pdf/0.1.13) | [读取和渲染 PDF](src/SimdSkia.Pdf/README.md) |
+| 在 .NET 程序里画图、生成 PNG | [SimdSkia](https://www.nuget.org/packages/SimdSkia/0.1.14) | [运行绘图示例](#生成-png) |
+| 为 Windows、Linux 或 macOS 上的 Avalonia 应用切换后端 | [SimdSkia.Avalonia.Desktop](https://www.nuget.org/packages/SimdSkia.Avalonia.Desktop/0.1.14) | [迁移现有项目](#迁移现有项目) · [运行窗口示例](#运行桌面窗口示例) |
+| 为 Avalonia Android 应用接入 CPU 渲染 | [SimdSkia.Avalonia.Android](https://www.nuget.org/packages/SimdSkia.Avalonia.Android/0.1.14) | [配置 Android 启动项目](#avalonia-android) |
+| 将现有 PDF 的页面转成图片 | [SimdSkia.Pdf](https://www.nuget.org/packages/SimdSkia.Pdf/0.1.14) | [读取和渲染 PDF](src/SimdSkia.Pdf/README.md) |
 
 同一个项目直接引用多个 `SimdSkia.*` 包时，请统一版本。
 
@@ -26,7 +26,7 @@ SimdSkia 是一个 .NET 2D 渲染引擎，绘图无需加载 Google Skia 原生�
 ```sh
 dotnet new console --framework net10.0 -o SimdSkiaDemo
 cd SimdSkiaDemo
-dotnet add package SimdSkia --version 0.1.13
+dotnet add package SimdSkia --version 0.1.14
 ```
 
 将 `Program.cs` 替换为以下代码。`SkiaSharp` 是 SimdSkia 兼容层提供的命名空间。
@@ -91,7 +91,7 @@ dotnet run --project examples/CrossPlatform -c Release -p:AvaloniaVersion=12.2.0
 
 ### 迁移现有项目
 
-1. 在启动项目中运行 `dotnet add package SimdSkia.Avalonia.Desktop --version 0.1.13`，并将 Avalonia 系列包统一为同一个版本。下方示例使用 `12.1.6`。
+1. 在启动项目中运行 `dotnet add package SimdSkia.Avalonia.Desktop --version 0.1.14`，并将 Avalonia 系列包统一为同一个版本。下方示例使用 `12.1.6`。
 2. 移除直接引用的 `Avalonia.Desktop`、`Avalonia.Skia` 和 `Avalonia.Fonts.Inter`（如有）。同时检查第三方控件是否依赖原版 Skia 后端或 `ISkiaSharpApiLeaseFeature`。
 3. 添加 `using SimdSkia.Avalonia;`，把启动链中的 `.UsePlatformDetect()` 替换为 `.UseSimdSkiaDesktop()`。如果原来调用了 `.WithInterFont()`，也一并移除。
 
@@ -107,7 +107,7 @@ dotnet run --project examples/CrossPlatform -c Release -p:AvaloniaVersion=12.2.0
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="SimdSkia.Avalonia.Desktop" Version="0.1.13" />
+    <PackageReference Include="SimdSkia.Avalonia.Desktop" Version="0.1.14" />
     <PackageReference Include="Avalonia" Version="[12.1.6]" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="[12.1.6]" />
   </ItemGroup>
@@ -186,7 +186,7 @@ Android 当前使用 CPU/SIMD 渲染。发布记录分别列出了 Android 16 AR
 - **2026-11-10 源码优化复测。** CPU、Vulkan、Direct2D、真实 AOT 窗口和长期图片内存共完成 294 个性能工作进程，另执行 82 个有效回归命令。报告逐项列出耗时、CPU、分配、内存与原版画质差异。[性能报告与图表](docs/PERFORMANCE-2026-11-10.md) · [完整测试记录](docs/VALIDATION-PERFORMANCE-2026-11-10.md)
 - **渲染实现。** CPU 光栅化支持 SIMD 加速，字体处理、基础文字排版和图像编解码也由 C# 实现。[架构](docs/ARCHITECTURE.md) · [第三方依赖](docs/DEPENDENCIES.md)
 - **SkiaSharp 源码兼容。** 以 SkiaSharp `3.119.4` 为基线，签名审计匹配了 3,235 项中的 3,230 项。迁移时应重新编译依赖 `SK*` 类型的代码，并检查原生句柄、像素输出和自定义控件的行为。兼容层与原版 `SkiaSharp.dll` 的程序集标识不同。[API 审计](docs/PUBLIC-API-FINAL-2026-11-07.md) · [兼容性报告](docs/COMPATIBILITY.md)
-- **文档处理。** `SKDocument.CreatePdf` 可导出多页栅格 PDF。需要读取和渲染 PDF 页面时，另装基于 PdfPig 0.1.16 的 `SimdSkia.Pdf`，其读取能力限于文档列出的子集。[PDF 使用说明](src/SimdSkia.Pdf/README.md) · [文档示例](examples/Documents/README.md)
+- **文档处理。** `SKDocument.CreatePdf` 可导出多页栅格 PDF。需要读取和渲染 PDF 页面时，另装使用内置托管阅读器的 `SimdSkia.Pdf`，其读取能力限于文档列出的子集。[PDF 使用说明](src/SimdSkia.Pdf/README.md) · [文档示例](examples/Documents/README.md)
 - **渲染差异。** 部分 JPEG、文字和曲线场景仍与原版有差异。CPU 与 GPU 的耗时和内存占用取决于后端和场景，报告分别记录了 GPU 提交和实际完成的耗时。[画质与测试](docs/VALIDATION.md) · [性能与内存](docs/PERFORMANCE-HOTSPOTS-2026-11-07.md)
 
 ## 从源码运行示例

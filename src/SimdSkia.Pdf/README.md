@@ -1,6 +1,6 @@
-# SimdSkia.Pdf 0.1.13
+# SimdSkia.Pdf 0.1.14
 
-0.1.13 与支持 Avalonia 12.2 和 Fluent2 的桌面包同步发布，使用 Sdcb.SimdCodecs 2.1.0。PDF 包面向 .NET 10，读取依赖 PdfPig 0.1.16。[发行说明](https://github.com/donet-org-cn/SimdSkia/blob/v0.1.13/docs/RELEASE-0.1.13.md)
+0.1.14 移除 PdfPig，使用内置托管阅读器解析 PDF。路径布尔运算由 SimdSkia.Core 实现，移除 Clipper2。PDF 包面向 .NET 10，使用 Sdcb.SimdCodecs 2.1.0 解码图像。[发行说明](https://github.com/donet-org-cn/SimdSkia/blob/v0.1.14/docs/RELEASE-0.1.14.md)
 
 ## SimdSkia 0.1.4 Android NuGet 接入
 
@@ -18,18 +18,16 @@ Avalonia接受>=12.1.0且<13.0.0，已验证宿主12.1.0–12.1.5。默认SK*解
 
 完整累计更新、性能记录、限制与升级方法见包内CHANGELOG.md和[0.1.2发行说明](https://github.com/donet-org-cn/SimdSkia/blob/main/docs/RELEASE-0.1.2.md)。原始测量按快照保留，不以正式版本号改写画质结果。
 
-## SimdSkia.Pdf 0.1.13
+## SimdSkia.Pdf 0.1.14
 
 Requires .NET 10.
 
-Optional C# PDF parsing and page rendering, using PdfPig **0.1.16** (Apache-2.0)
-for PDF structure/fonts and SimdSkia for rasterization. No Skia, PDFium, MuPDF,
-native font library is used for PDF rendering. PDF Flate streams use the managed implementation; image codecs may use the explicitly permitted .NET native compression.
+The managed reader reads PDF objects, cross-reference streams, embedded TrueType/CFF1 outlines and standard password-encrypted documents in C#. SimdSkia rasterizes the page and Sdcb.SimdCodecs handles encoded images. A reader keeps a bounded cache of decoded streams and images. File inputs of 1 MiB or larger use read-only memory mapping on desktop.
 
 The optional parser is not pulled in by ordinary Avalonia or compatibility users. Keep all direct SimdSkia package versions aligned.
 
 ```shell
-dotnet add package SimdSkia.Pdf --version 0.1.13
+dotnet add package SimdSkia.Pdf --version 0.1.14
 ```
 
 Every package includes `CHANGELOG.md` and NuGet release notes. This release is a
@@ -58,6 +56,13 @@ Supported and tested: multi-page PDF, ordered vector paths/fills, basic strokes,
 RGB/Gray images, JPEG, image soft masks, clipping, opacity, embedded TrueType/CFF
 outlines, page crop/rotation and managed compressed streams. Fonts without
 available outlines are rejected; system substitution is not automatic.
+
+The reader supports embedded TrueType and CFF1 outlines, horizontal Identity-H
+and embedded horizontal CID maps. Legacy Type 1 font programs, vertical text,
+external predefined CID maps and per-subfont CFF transforms currently require
+another renderer. Fax support covers Group 4 and common Group 3 layouts.
+Unaligned multi-row one-dimensional CCITT data without end-of-line markers
+remains unsupported.
 
 This is a subset renderer, **not a general-purpose Acrobat/PDFium replacement**.
 Annotations/form appearances, optional layers, PDF shadings/patterns, page/form

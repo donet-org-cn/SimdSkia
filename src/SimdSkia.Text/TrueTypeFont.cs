@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Buffers.Binary;
 using System.Text;
 
@@ -8,6 +9,7 @@ public sealed partial class TrueTypeFont
 {
     private readonly FontSource bytes;
     private readonly Dictionary<string,ReadOnlyMemory<byte>> tableMemory=[];
+    private Dictionary<string,WeakReference<byte[]>>? largeExports;
     private int tableMemoryBytes;
     private readonly int collectionFace;
     private readonly bool isCollection;
@@ -79,11 +81,20 @@ public sealed partial class TrueTypeFont
             {
                 if(!tableMemory.TryGetValue(tag,out table))
                 {
+                    if(largeExports is not null&&largeExports.TryGetValue(tag,out var weak)&&weak.TryGetTarget(out var live))
+                    {table=live;return true;}
                     table=bytes.Read(entry.Offset,entry.Length);
                     // Large explicit table exports should not permanently grow
                     // the installed-font cache. The caller owns returned memory.
                     if(table.Length<=1024*1024&&tableMemoryBytes+table.Length<=2*1024*1024)
                     {tableMemory.Add(tag,table);tableMemoryBytes+=table.Length;}
+                    else if(bytes.IsFileBacked&&table.Length>1024*1024&&
+                        System.Runtime.InteropServices.MemoryMarshal.TryGetArray(table,out var segment))
+                    {
+                        // A large file-backed read owns one exact array. Reuse an
+                        // outstanding export without keeping it alive for the face.
+                        (largeExports??=[])[tag]=new(segment.Array!);
+                    }
                 }
             }
             return true;
@@ -98,13 +109,21 @@ public sealed partial class TrueTypeFont
         return new(FontSource.OpenInstalled(path,file.Length,file.LastWriteTimeUtc),faceIndex);
     }
     public TrueTypeFont(ReadOnlySpan<byte> data):this(data,0) { }
-    public TrueTypeFont(ReadOnlySpan<byte> data,int faceIndex):this(FontCollection.Extract(data,faceIndex),0,true) { }
+    public TrueTypeFont(ReadOnlySpan<byte> data,int faceIndex):this(SnapshotFace(data,faceIndex),0) { }
+    private static FontSource SnapshotFace(ReadOnlySpan<byte> data,int index)
+    {
+        if(data.Length>=4&&BinaryPrimitives.ReadUInt32BigEndian(data)==0x74746366)
+            return FontSource.CaptureOwned(FontCollection.Extract(data,index));
+        int count=FontCollection.Count(data);
+        if((uint)index>=(uint)count)throw new ArgumentOutOfRangeException(nameof(index));
+        return FontSource.Capture(data);
+    }
     // The platform font manager owns one immutable file snapshot. TTC faces use
     // its original table offsets so shared outlines are not copied per face.
     internal static TrueTypeFont FromOwnedCollection(byte[] data,int faceIndex)=>new(new FontSource(data),faceIndex);
     internal static TrueTypeFont FromInstalledSource(FontSource data,int faceIndex)=>new(data,faceIndex);
-    private TrueTypeFont(byte[] data,int faceIndex,bool owned):this(new FontSource(data),faceIndex) { }
-    private TrueTypeFont(FontSource data,int faceIndex)
+    internal static TrueTypeFont FromPdf(byte[] data) => new(new FontSource(data), 0, pdfGlyphIds: true);
+    private TrueTypeFont(FontSource data,int faceIndex, bool pdfGlyphIds = false)
     {
         bytes=data;int faces=bytes.FaceCount();if(faceIndex<0||faceIndex>=faces)throw new ArgumentOutOfRangeException(nameof(faceIndex));
         isCollection=U32(0)==0x74746366;collectionFace=faceIndex;
@@ -154,8 +173,11 @@ public sealed partial class TrueTypeFont
                 previousOffset=offset;
             }
         }
+        // PDF fonts select glyphs with their own encoding, including subset fonts with no Unicode cmap.
+        if (pdfGlyphIds && !tables.ContainsKey("cmap")) return;
         var cmap=Table("cmap",4);
-        unicodeCmap=UnicodeCmap.Select(cmap.Length,(offset,length)=>data.Read(cmap.Offset+offset,length));
+        try { unicodeCmap=UnicodeCmap.Select(cmap.Length,(offset,length)=>data.Read(cmap.Offset+offset,length)); }
+        catch (NotSupportedException) when (pdfGlyphIds) { return; }
         characterMap=bytes.Read(cmap.Offset+unicodeCmap.Offset,unicodeCmap.Length);
         unicodeCmap.Validate(characterMap.Span);
 
@@ -166,6 +188,7 @@ public sealed partial class TrueTypeFont
         if(!Rune.IsValid(codepoint))throw new ArgumentOutOfRangeException(nameof(codepoint));
         int slot=codepoint&127;ulong key=(ulong)((uint)codepoint+1)<<32,value=Volatile.Read(ref glyphMapCache[slot]);
         if((value&0xffffffff00000000UL)==key)return (ushort)value;
+        if (characterMap.IsEmpty) return 0;
         ushort glyph=unicodeCmap.GetGlyph(characterMap.Span,codepoint,GlyphCount);
         Volatile.Write(ref glyphMapCache[slot],key|glyph);return glyph;
     }
@@ -173,19 +196,72 @@ public sealed partial class TrueTypeFont
     private int GlyphOffset(int index)=>longLocations
         ?checked((int)BinaryPrimitives.ReadUInt32BigEndian(glyphLocations.Span[(index*4)..]))
         :BinaryPrimitives.ReadUInt16BigEndian(glyphLocations.Span[(index*2)..])*2;
-    private ReadOnlySpan<byte> GlyphData(ushort glyph,int maxLength=int.MaxValue)
+    private ReadOnlySpan<byte> GlyphData(ushort glyph,Span<byte> scratch,int maxLength=int.MaxValue)
     {
         if(glyphLocations.IsEmpty)return [];
         int start=GlyphOffset(glyph),length=GlyphOffset(glyph+1)-start;
-        return bytes.Read(glyphTableOffset+start,Math.Min(length,maxLength)).Span;
+        return bytes.ReadGlyph(glyphTableOffset+start,Math.Min(length,maxLength),scratch);
     }
+    private ulong[]?[]? boundsBlocks;
     public RectF GetGlyphBounds(ushort glyph)
     {
         if(glyph>=GlyphCount)throw new ArgumentOutOfRangeException(nameof(glyph));
-        var header=GlyphData(glyph,10);
-        if(header.IsEmpty)return default;
+        if(glyphLocations.IsEmpty)return default;
+        ulong packed;
+        if(bytes.IsFileBacked)
+        {
+            // Cache eight bytes per queried glyph in lazily allocated blocks.
+            // Text measurement can repeatedly visit thousands of nonadjacent glyphs.
+            var blocks=Volatile.Read(ref boundsBlocks);
+            if(blocks is null)
+            {
+                var created=new ulong[]?[(GlyphCount+63)/64];
+                blocks=Interlocked.CompareExchange(ref boundsBlocks,created,null)??created;
+            }
+            ref var slot=ref blocks[glyph/64];
+            var block=Volatile.Read(ref slot);
+            if(block is null)
+            {
+                var created=ReadBoundsBlock(glyph&~63);block=Interlocked.CompareExchange(ref slot,created,null)??created;
+            }
+            ref ulong entry=ref block[glyph%64];
+            ulong saved=Volatile.Read(ref entry);
+            if(saved==0){packed=ReadBounds(glyph);Volatile.Write(ref entry,unchecked(packed+1));}
+            else packed=saved-1;
+        }
+        else packed=ReadBounds(glyph);
+        return new(unchecked((short)(packed>>48)),unchecked((short)(packed>>32)),unchecked((short)(packed>>16)),unchecked((short)packed));
+    }
+    private ulong[] ReadBoundsBlock(int first)
+    {
+        var block=new ulong[64];
+        int end=Math.Min(first+64,GlyphCount),start=GlyphOffset(first),length=GlyphOffset(end)-start;
+        // An ordinary block needs one sequential read. An unusually large
+        // group of outlines is handled one header at a time on demand.
+        if(length>64*1024)return block;
+        var scratch=ArrayPool<byte>.Shared.Rent(length);
+        try
+        {
+            bytes.CopyTo(glyphTableOffset+start,scratch.AsSpan(0,length));
+            int position=0;
+            for(int glyph=first;glyph<end;glyph++)
+            {
+                int next=GlyphOffset(glyph+1)-start;
+                if(next==position)block[glyph-first]=1;
+                else if(next-position>=10)block[glyph-first]=unchecked(BinaryPrimitives.ReadUInt64BigEndian(scratch.AsSpan(position+2))+1);
+                // Leave truncated, unrelated glyphs unparsed until requested.
+                position=next;
+            }
+        }
+        finally{ArrayPool<byte>.Shared.Return(scratch);}
+        return block;
+    }
+    private ulong ReadBounds(ushort glyph)
+    {
+        var header=GlyphData(glyph,stackalloc byte[10],10);
+        if(header.IsEmpty)return 0;
         if(header.Length<10)throw new InvalidDataException("Truncated glyph header.");
-        return new(BinaryPrimitives.ReadInt16BigEndian(header[2..]),BinaryPrimitives.ReadInt16BigEndian(header[4..]),BinaryPrimitives.ReadInt16BigEndian(header[6..]),BinaryPrimitives.ReadInt16BigEndian(header[8..]));
+        return BinaryPrimitives.ReadUInt64BigEndian(header[2..]);
     }
     public PathGeometry Outline(ushort glyph)
     {
@@ -215,7 +291,7 @@ public sealed partial class TrueTypeFont
         if(depth>32||!active.Add(glyph))throw new InvalidDataException("Cyclic/deep composite glyph.");
         try
         {
-            var data=GlyphData(glyph);if(data.IsEmpty)return new([]);
+            var data=GlyphData(glyph,stackalloc byte[768]);if(data.IsEmpty)return new([]);
             var reader=new GlyphReader(data);int contours=reader.Short();reader.Skip(8);
             var segments=new List<PathSegment>();
             if(contours>=0)
@@ -266,7 +342,7 @@ public sealed partial class TrueTypeFont
                     float dx=a,dy=b;if((flags&2048)!=0){dx=xx*a+xyScale*b;dy=yx*a+yy*b;}
                     if((flags&4)!=0){dx=MathF.Round(dx);dy=MathF.Round(dy);}
                     var transform=new Matrix3(xx,xyScale,dx,yx,yy,dy,0,0,1);
-                    segments.AddRange(ReadGlyph(child,active,depth+1).Transform(transform).Segments.ToArray());
+                    ReadGlyph(child,active,depth+1).AppendTransformedTo(segments,transform);
                 }while((flags&32)!=0);
                 if((flags&256)!=0)reader.Skip(reader.UShort());
             }

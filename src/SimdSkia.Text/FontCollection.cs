@@ -54,7 +54,11 @@ public static class FontCollection
     internal static byte[] Extract(FontSource source,int index)
     {
         int faces=source.FaceCount();if(index<0||index>=faces)throw new ArgumentOutOfRangeException(nameof(index));
-        if(source.U32(0)!=0x74746366)return source.Read(0,source.Length).ToArray();
+        if(source.U32(0)!=0x74746366)
+        {
+            var standalone=GC.AllocateUninitializedArray<byte>(source.Length);
+            source.CopyTo(0,standalone);return standalone;
+        }
         int start=checked((int)source.U32(12+index*4));int count=source.U16(start+4);
         if(count==0)throw new InvalidDataException("Truncated TTC face directory.");
         source.Check(start,12+count*16);int cursor=12+count*16;
@@ -68,12 +72,7 @@ public static class FontCollection
         for(int i=0;i<count;i++)
         {
             int entry=12+i*16,offset=(int)U32(result,entry+8),length=(int)U32(result,entry+12);
-            // Bounded page copies avoid a second large glyf allocation.
-            for(int done=0;done<length;)
-            {
-                int size=Math.Min(16384-(offset+done)%16384,length-done);
-                source.Read(offset+done,size).Span.CopyTo(result.AsSpan(cursor+done,size));done+=size;
-            }
+            source.CopyTo(offset,result.AsSpan(cursor,length));
             BinaryPrimitives.WriteInt32BigEndian(result.AsSpan(entry+8),cursor);
             if(U32(result,entry)==0x68656164){if(length<12)throw new InvalidDataException("Truncated TTC head table.");head=cursor;result.AsSpan(cursor+8,4).Clear();}
             BinaryPrimitives.WriteUInt32BigEndian(result.AsSpan(entry+4),Checksum(result.AsSpan(cursor,(length+3)&~3)));cursor+=(length+3)&~3;

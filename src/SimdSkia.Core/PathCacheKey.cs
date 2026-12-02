@@ -17,11 +17,7 @@ internal readonly struct PathCacheKey : IEquatable<PathCacheKey>
             return;
         }
 
-        var content = new HashCode();
-        content.Add(geometry.FillRule);
-        foreach (var segment in geometry.Segments)
-            content.Add(segment);
-        hash = content.ToHashCode();
+        hash = geometry.GetContentHash();
     }
 
     public bool Equals(PathCacheKey other) => hash == other.hash &&

@@ -20,6 +20,17 @@ using(var source=new PixelBuffer(13,9,PixelFormat.Bgra8888,AlphaFormat.Straight,
     foreach(var format in new[]{ImageFileFormat.Png,ImageFileFormat.Gif,ImageFileFormat.Bmp,ImageFileFormat.Ico,ImageFileFormat.Tiff,ImageFileFormat.Qoi,ImageFileFormat.Netpbm})
     {
         byte[] bytes=ImageCodec.Encode(source,format);File.WriteAllBytes(Path.Combine(output,format+".bin"),bytes);
+        var padded=new byte[bytes.Length+13];
+        bytes.CopyTo(padded,11);
+        using(var slice=new MemoryStream(padded,7,bytes.Length+4,false,true))
+        {
+            slice.Position=4;
+            using var fromStream=SKBitmap.Decode(slice);
+            using var fromBytes=SKBitmap.Decode(bytes);
+            Check(fromStream.GetPixelSpan().SequenceEqual(fromBytes.GetPixelSpan()) && slice.CanRead && slice.Position==slice.Length,
+                "Sliced stream decode changed pixels, ownership or position for "+format);
+            Check(SKBitmap.DecodeBounds(bytes.AsSpan())==SKBitmap.DecodeBounds(bytes),"Span dimensions for "+format);
+        }
         Check(ImageCodec.DetectFormat(bytes)==format,format+" signature");using var decoded=ImageCodec.Decode(bytes);
         Check(decoded.Width==source.Width&&decoded.Height==source.Height,format+" dimensions");
         for(int y=0;y<source.Height;y++)for(int x=0;x<source.Width;x++)
@@ -261,6 +272,6 @@ Check(PngStreamValidation.Run(),"Fragmented PNG IDAT, sliced input, empty chunks
 #if NATIVE_AOT
 Check(aot,"Actual Native AOT execution");
 #endif
-File.WriteAllText(Path.Combine(output,"result.json"),$"{{\"checks\":{checks},\"nativeAot\":{aot.ToString().ToLowerInvariant()},\"codec\":\"Sdcb.SimdCodecs 2.0.0\"}}");
+File.WriteAllText(Path.Combine(output,"result.json"),$"{{\"checks\":{checks},\"nativeAot\":{aot.ToString().ToLowerInvariant()},\"codec\":\"Sdcb.SimdCodecs {typeof(Facade).Assembly.GetName().Version!.ToString(3)}\"}}");
 Console.WriteLine($"PASS {checks} full codec integration assertions; NativeAot={aot}");
 static SKColor ToSkia(Rgba32 c)=>new(c.R,c.G,c.B,c.A);

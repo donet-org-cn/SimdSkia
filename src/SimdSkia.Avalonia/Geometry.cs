@@ -3,10 +3,8 @@ using Avalonia;
 using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Media.Immutable;
-using Clipper2Lib;
 using SPath=SimdSkia.PathGeometry;
 using AFill=Avalonia.Media.FillRule;
-using CFill=Clipper2Lib.FillRule;
 
 namespace SimdSkia.Avalonia;
 
@@ -21,7 +19,6 @@ internal class Geometry : IGeometryImpl
     private static readonly Dictionary<SharedStrokeKey, LinkedListNode<(SharedStrokeKey Key, Geometry Value, long Bytes)>> sharedStrokes = [];
     private static readonly LinkedList<(SharedStrokeKey Key, Geometry Value, long Bytes)> sharedStrokeOrder = [];
     private static long sharedStrokeBytes;
-    private static ClipperD? smallStrokeUnion;
     private readonly object strokeGate=new();
     private sealed class FirstStroke(StrokeKey key,Geometry geometry)
     {
@@ -76,7 +73,7 @@ internal class Geometry : IGeometryImpl
     }
     private static Geometry GetSharedStroke(SPath path, StrokeKey pen)
     {
-        if (path.Segments.Length > PathCacheKey.ContentLimit || pen.Dash?.Dashes?.Count > 32)
+        if (path.SegmentCount > PathCacheKey.ContentLimit || pen.Dash?.Dashes?.Count > 32)
             return CreateStroke(path, pen);
 
         var key = new SharedStrokeKey(new(path), pen);
@@ -91,7 +88,7 @@ internal class Geometry : IGeometryImpl
         }
 
         var stroke = CreateStroke(path, pen);
-        long bytes = ((long)path.Segments.Length + stroke.Path.SegmentCount) * 32 + 256;
+        long bytes = ((long)path.SegmentCount + stroke.Path.SegmentCount) * 32 + 256;
         if (bytes > SharedStrokeBudget / 4)
             return stroke;
 
@@ -117,55 +114,44 @@ internal class Geometry : IGeometryImpl
         if (TryCreateFlatAxisStroke(path, key) is { } aligned)
             return aligned;
 
-        var paths=new PathsD();
-        if(key.Width>0)foreach(var contour in path.Flatten(Matrix3.Identity,0.015625f))
+        if (key.Width <= 0) return new Geometry(SPath.FromOwnedSegments([]));
+        var contours = path.Flatten(Matrix3.Identity, 0.015625f);
+        if (key.Dash is { Dashes.Count: > 0 } dash)
         {
-            if(contour.Length<2)continue;
-            bool closed=contour[0]==contour[^1];
-            var input=ToPathD(contour);
-            var end=closed?EndType.Joined:key.Cap switch {PenLineCap.Flat=>EndType.Butt,PenLineCap.Round=>EndType.Round,PenLineCap.Square=>EndType.Square,_=>throw new NotSupportedException("Unknown line cap.")};
-            var join=key.Join switch {PenLineJoin.Miter=>JoinType.Miter,PenLineJoin.Round=>JoinType.Round,PenLineJoin.Bevel=>JoinType.Bevel,_=>throw new NotSupportedException("Unknown line join.")};
-            var pieces=key.Dash is {Dashes.Count:>0} dash?Dash(input,dash,key.Width,closed,key.Cap):new PathsD{input};
-            if(key.Dash is {Dashes.Count:>0})end=key.Cap switch {PenLineCap.Flat=>EndType.Butt,PenLineCap.Round=>EndType.Round,_=>EndType.Square};
-            paths.AddRange(Clipper.InflatePaths(pieces,key.Width/2,join,end,key.Miter,5,0.015625));
+            var pieces = new List<PointF[]>();
+            foreach (var contour in contours)
+                if (contour.Length >= 2) Dash(contour, dash, key.Width, key.Cap, pieces);
+            contours = pieces.ToArray();
         }
-        int vertices = 0;
-        foreach (var polygon in paths)
-        {
-            if (polygon.Count > 64 - vertices)
-                return new Geometry(FromPaths(Clipper.Union(paths,CFill.NonZero)));
-            vertices += polygon.Count;
-        }
-        // Clipper owns reusable vertex and output pools. Lend one engine to one
-        // small union at a time. Large or failed unions release their scratch.
-        var union = Interlocked.Exchange(ref smallStrokeUnion, null) ?? new ClipperD(2);
-        var solution = new PathsD();
-        union.AddSubject(paths);
-        bool succeeded = union.Execute(ClipType.Union,CFill.NonZero,solution);
-        var outline = FromPaths(solution);
-        if (succeeded && outline.SegmentCount <= 128)
-        {
-            union.Clear();
-            Interlocked.CompareExchange(ref smallStrokeUnion,union,null);
-        }
-        return new Geometry(outline);
+        var cap = key.Cap switch { PenLineCap.Flat => StrokeCap.Butt, PenLineCap.Round => StrokeCap.Round,
+            PenLineCap.Square => StrokeCap.Square, _ => throw new NotSupportedException("Unknown line cap.") };
+        var join = key.Join switch { PenLineJoin.Miter => StrokeJoin.Miter, PenLineJoin.Round => StrokeJoin.Round,
+            PenLineJoin.Bevel => StrokeJoin.Bevel, _ => throw new NotSupportedException("Unknown line join.") };
+        var outline = cap == StrokeCap.Round && join == StrokeJoin.Miter
+            ? StrokeGeometry.TryOpenRoundCappedMiter(contours, (float)key.Width, (float)key.Miter) : null;
+        outline ??= StrokeGeometry.Create(contours, (float)key.Width, (float)key.Miter, cap, join);
+        if (cap != StrokeCap.Round && contours is [{ Length: 2 } segment] && segment[0] != segment[1])
+            return new Geometry(outline);
+        return new Geometry(PathBoolean.SimplifyStroke(outline));
     }
 
     private static Geometry? TryCreateFlatAxisStroke(SPath path, StrokeKey pen)
     {
         var segments = path.Segments;
         if (pen.Cap != PenLineCap.Flat || pen.Join is not (PenLineJoin.Miter or PenLineJoin.Bevel or PenLineJoin.Round) ||
-            segments.Length != 2 ||
+            segments.Length < 2 ||
             segments[0].Verb != PathVerb.Move || segments[1].Verb != PathVerb.Line)
             return null;
 
         var start = segments[0].A;
         var end = segments[1].A;
+        for (int i = 2; i < segments.Length; i++)
+            if (segments[i].Verb != PathVerb.Line || segments[i].A != end) return null;
         bool horizontal = start.Y == end.Y;
         if (start == end || (!horizontal && start.X != end.X))
             return null;
 
-        // Match the offset precision and final union precision used by Clipper.
+        // Keep the established subpixel rounding for axis-aligned strokes.
         const double offsetScale = 100_000;
         double half = pen.Width / 2 * offsetScale;
         if (half < 1 || half != Math.Truncate(half) ||
@@ -269,56 +255,41 @@ internal class Geometry : IGeometryImpl
         }
     }
 
-    private static PathsD Dash(PathD path,IDashStyle dash,double width,bool closed,PenLineCap cap)
+    private static void Dash(PointF[] points, IDashStyle dash, double width, PenLineCap cap, List<PointF[]> output)
     {
         var cursor = new DashCursor(dash, width);
-        var result=new PathsD();PathD? piece=null;
-        for(int j=1;j<path.Count;j++)
+        var pieces = new List<List<PointF>>();
+        List<PointF>? piece = null;
+        for (int i = 1; i < points.Length; i++)
         {
-            var a=path[j-1];var b=path[j];double dx=b.x-a.x,dy=b.y-a.y,length=Math.Sqrt(dx*dx+dy*dy),at=0;
-            while(at<length)
+            var a = points[i - 1]; var b = points[i];
+            double dx = (double)b.X - a.X, dy = (double)b.Y - a.Y, length = Math.Sqrt(dx * dx + dy * dy);
+            PointF At(double t) => new((float)(a.X + dx * t / length), (float)(a.Y + dy * t / length));
+            for (double at = 0; at < length;)
             {
-                double take=Math.Min(cursor.Remaining,length-at);var start=new PointD(a.x+dx*at/length,a.y+dy*at/length);at+=take;var stop=new PointD(a.x+dx*at/length,a.y+dy*at/length);
-                if(cursor.IsOn&&(take>0||cap!=PenLineCap.Flat)){if(piece is null){piece=new PathD{start};result.Add(piece);}piece.Add(stop);}
-                if(cursor.Consume(take))piece=null;
+                double take = Math.Min(cursor.Remaining, length - at);
+                if (cursor.IsOn && (take > 0 || cap != PenLineCap.Flat))
+                {
+                    if (piece is null) { piece = [At(at)]; pieces.Add(piece); }
+                    piece.Add(At(at + take));
+                }
+                at += take;
+                if (cursor.Consume(take)) piece = null;
             }
         }
-        if(cursor.Remaining==0&&cursor.IsOn&&cap!=PenLineCap.Flat)result.Add(new PathD{path[^1]});
-        if(closed&&result.Count>1&&result[0][0]==result[^1][^1]){result[^1].AddRange(result[0].Skip(1));result.RemoveAt(0);}
-        return result;
-    }
-    private static PathD ToPathD(PointF[] contour)
-    {
-        var path=new PathD(contour.Length);
-        foreach(var point in contour)path.Add(new PointD(point.X,point.Y));
-        return path;
-    }
-    internal static PathsD Polygons(SPath path)
-    {
-        var paths=new PathsD();
-        foreach(var contour in path.Flatten(Matrix3.Identity,0.015625f))
-            if(contour.Length>=3)paths.Add(ToPathD(contour));
-        return paths;
-    }
-    internal static SPath FromPaths(PathsD paths)
-    {
-        int count = 0;
-        foreach (var p in paths) if (p.Count > 0) count = checked(count + p.Count + 1);
-        var segments = new PathSegment[count];
-        int index = 0;
-        foreach (var p in paths)
+        if (cursor.Remaining == 0 && cursor.IsOn && cap != PenLineCap.Flat)
+            pieces.Add([points[^1], points[^1]]);
+        if (points[0] == points[^1] && pieces.Count > 1 && pieces[0][0] == pieces[^1][^1])
         {
-            if (p.Count == 0) continue;
-            for (int i = 0; i < p.Count; i++)
-                segments[index++] = new(i == 0 ? PathVerb.Move : PathVerb.Line, new((float)p[i].x, (float)p[i].y));
-            segments[index++] = new(PathVerb.Close, default);
+            for (int i = 1; i < pieces[0].Count; i++) pieces[^1].Add(pieces[0][i]);
+            pieces.RemoveAt(0);
         }
-        return SPath.FromOwnedSegments(segments);
+        foreach (var p in pieces) output.Add(p.ToArray());
     }
-    private static PathsD NormalizeFill(SPath path) =>
-        Clipper.Union(Polygons(path),path.FillRule==SimdSkia.FillRule.EvenOdd?CFill.EvenOdd:CFill.NonZero);
-    internal static SPath Combine(SPath a,SPath b,GeometryCombineMode mode) =>
-        FromPaths(Clipper.BooleanOp(mode switch {GeometryCombineMode.Union=>ClipType.Union,GeometryCombineMode.Intersect=>ClipType.Intersection,GeometryCombineMode.Xor=>ClipType.Xor,GeometryCombineMode.Exclude=>ClipType.Difference,_=>throw new NotSupportedException("Unknown geometry operation.")},NormalizeFill(a),NormalizeFill(b),CFill.NonZero,5));
+
+    internal static SPath Combine(SPath a, SPath b, GeometryCombineMode mode) =>
+        PathBoolean.Combine(a, b, mode switch { GeometryCombineMode.Union => 2, GeometryCombineMode.Intersect => 1,
+            GeometryCombineMode.Xor => 3, GeometryCombineMode.Exclude => 0, _ => throw new NotSupportedException("Unknown geometry operation.") });
     public bool FillContains(Point point)
     {
         Validate();
@@ -360,15 +331,9 @@ internal class Geometry : IGeometryImpl
         if(geometry is not Geometry other)return IntersectionResult.Empty;
         Validate();
         other.Validate();
-        var left=NormalizeFill(Path);
-        var right=NormalizeFill(other.Path);
-        if(left.Count==0||right.Count==0||
-            Clipper.BooleanOp(ClipType.Intersection,left,right,CFill.NonZero,5).Count==0)
-            return IntersectionResult.Empty;
-        if(Clipper.BooleanOp(ClipType.Difference,right,left,CFill.NonZero,5).Count==0)
-            return IntersectionResult.FullyInside;
-        if(Clipper.BooleanOp(ClipType.Difference,left,right,CFill.NonZero,5).Count==0)
-            return IntersectionResult.FullyContains;
+        if (PathBoolean.Combine(Path, other.Path, 1).SegmentCount == 0) return IntersectionResult.Empty;
+        if (PathBoolean.Combine(other.Path, Path, 0).SegmentCount == 0) return IntersectionResult.FullyInside;
+        if (PathBoolean.Combine(Path, other.Path, 0).SegmentCount == 0) return IntersectionResult.FullyContains;
         return IntersectionResult.Intersects;
     }
 #endif

@@ -23,40 +23,54 @@ public static class ManagedZlib
     private sealed class OutputLimitException : Exception { }
     internal static void Decode(ReadOnlySpan<byte> encoded,Span<byte> output,bool prefix=false)
     {
-        try{DecodeInto(encoded,output,prefix,true);}
+        try{DecodeInto(encoded,output,prefix,true,false,out _);}
         catch(OutputLimitException){throw new InvalidDataException("Inflation exceeds declared image size.");}
     }
     /// <summary>Inflates an unknown-length PDF stream with a strict output budget and checksum validation.</summary>
-    public static byte[] DecodeBounded(ReadOnlySpan<byte> encoded,int maximumLength=64*1024*1024)
+    public static byte[] DecodeBounded(ReadOnlySpan<byte> encoded,int maximumLength=64*1024*1024) =>
+        DecodeBounded(encoded,maximumLength,false,out _);
+
+    internal static byte[] DecodeMember(ReadOnlySpan<byte> encoded,out int consumed) =>
+        DecodeBounded(encoded,64*1024*1024,true,out consumed);
+
+    private static byte[] DecodeBounded(ReadOnlySpan<byte> encoded,int maximumLength,bool allowTrailing,out int consumed)
     {
         if(maximumLength<0||maximumLength>256*1024*1024)throw new ArgumentOutOfRangeException(nameof(maximumLength));
-        int capacity=Math.Min(65536,maximumLength);
+        int capacity = Math.Min(maximumLength, (int)Math.Clamp((long)encoded.Length * 3, 256, 65536));
         while(true)
         {
-            var output=new byte[capacity];
-            try{int length=DecodeInto(encoded,output,false,false);return length==output.Length?output:output.AsSpan(0,length).ToArray();}
+            bool pooled = capacity <= 256 * 1024;
+            var output = pooled ? System.Buffers.ArrayPool<byte>.Shared.Rent(capacity) : GC.AllocateUninitializedArray<byte>(capacity);
+            try
+            {
+                int length = DecodeInto(encoded, output.AsSpan(0, capacity), false, false,allowTrailing,out consumed);
+                return !pooled && length == capacity ? output : output.AsSpan(0, length).ToArray();
+            }
             catch(OutputLimitException){if(capacity==maximumLength)throw new NotSupportedException("Inflated stream exceeds the output budget.");capacity=(int)Math.Min(maximumLength,Math.Max(1L,capacity*2L));}
+            finally { if (pooled) System.Buffers.ArrayPool<byte>.Shared.Return(output); }
         }
     }
-    private static int DecodeInto(ReadOnlySpan<byte> encoded,Span<byte> output,bool prefix,bool exact)
+    private static int DecodeInto(ReadOnlySpan<byte> encoded,Span<byte> output,bool prefix,bool exact,bool allowTrailing,out int consumed)
     {
         if(encoded.Length<6||(encoded[0]&15)!=8||(encoded[0]>>4)>7||((encoded[0]<<8)|encoded[1])%31!=0)throw new InvalidDataException("Invalid zlib header.");
         if((encoded[1]&32)!=0)throw new NotSupportedException("Preset DEFLATE dictionaries are not supported for PNG.");
         int window=1<<((encoded[0]>>4)+8);
-        int position=Inflate(encoded[2..^4],output,prefix,exact,window);
-        if(!(prefix&&position==output.Length)&&Adler(output[..position])!=BinaryPrimitives.ReadUInt32BigEndian(encoded[^4..]))
+        int position=Inflate(encoded[2..^4],output,prefix,exact,window,allowTrailing,out int payload);
+        consumed=payload+6;
+        if(!(prefix&&position==output.Length)&&Adler(output[..position])!=BinaryPrimitives.ReadUInt32BigEndian(encoded[(2+payload)..]))
             throw new InvalidDataException("zlib Adler-32 mismatch.");
         return position;
     }
 
     internal static void DecodeRaw(ReadOnlySpan<byte> encoded,Span<byte> output)
     {
-        try { Inflate(encoded,output,false,true,32768); }
+        try { Inflate(encoded,output,false,true,32768,false,out _); }
         catch(OutputLimitException) { throw new InvalidDataException("Inflation exceeds declared image size."); }
     }
 
-    private static int Inflate(ReadOnlySpan<byte> encoded,Span<byte> output,bool prefix,bool exact,int window)
+    private static int Inflate(ReadOnlySpan<byte> encoded,Span<byte> output,bool prefix,bool exact,int window,bool allowTrailing,out int consumed)
     {
+        consumed=0;
         var reader=new Bits(encoded);int position=0;bool final;
         do
         {
@@ -110,7 +124,8 @@ public static class ManagedZlib
                 position+=length;if(prefix&&position==output.Length)return position;
             }
         }while(!final);
-        reader.Align();if(reader.BytePosition!=encoded.Length||(exact&&position!=output.Length))throw new InvalidDataException("Unexpected DEFLATE length or trailing payload.");
+        reader.Align();consumed=reader.BytePosition;
+        if((!allowTrailing && consumed!=encoded.Length)||(exact&&position!=output.Length))throw new InvalidDataException("Unexpected DEFLATE length or trailing payload.");
         return position;
     }
     public static byte[] EncodeStored(ReadOnlySpan<byte> data)

@@ -13,7 +13,8 @@
     <ProjectReference Include="../../src/SimdSkia.Gpu.Direct2D/SimdSkia.Gpu.Direct2D.csproj" Condition="'$(FootprintBackend)' == 'Direct2D'" />
   </ItemGroup>
   <ItemGroup Condition="'$(FrozenEngineDirectory)' != ''">
-    <Reference Include="$(FrozenEngineDirectory)/SimdSkia.Core.dll;$(FrozenEngineDirectory)/SimdSkia.Cpu.dll;$(FrozenEngineDirectory)/Clipper2Lib.dll" />
+    <Reference Include="$(FrozenEngineDirectory)/SimdSkia.Core.dll;$(FrozenEngineDirectory)/SimdSkia.Cpu.dll" />
+    <Reference Include="$(FrozenEngineDirectory)/Clipper2Lib.dll" Condition="Exists('$(FrozenEngineDirectory)/Clipper2Lib.dll')" />
     <Reference Include="$(FrozenEngineDirectory)/SimdSkia.Gpu.dll" Condition="'$(FootprintBackend)' == 'Vulkan' or '$(FootprintBackend)' == 'Direct2D'" />
     <Reference Include="$(FrozenEngineDirectory)/SimdSkia.Gpu.Direct2D.dll" Condition="'$(FootprintBackend)' == 'Direct2D'" />
   </ItemGroup>

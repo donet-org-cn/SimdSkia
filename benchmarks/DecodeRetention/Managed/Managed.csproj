@@ -2,7 +2,9 @@
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../../src/SimdSkia.Compatibility/SimdSkia.Compatibility.csproj" Condition="'$(FrozenEngineDirectory)' == ''" />
-    <Reference Include="$(FrozenEngineDirectory)/SimdSkia*.dll;$(FrozenEngineDirectory)/Sdcb*.dll;$(FrozenEngineDirectory)/Clipper2Lib.dll" Condition="'$(FrozenEngineDirectory)' != ''" />
+    <Reference Include="$(FrozenEngineDirectory)/SimdSkia*.dll;$(FrozenEngineDirectory)/Sdcb*.dll" Condition="'$(FrozenEngineDirectory)' != ''" />
+    <!-- Older frozen releases ship this assembly alongside the engine. -->
+    <Reference Include="$(FrozenEngineDirectory)/Clipper2Lib.dll" Condition="'$(FrozenEngineDirectory)' != '' and Exists('$(FrozenEngineDirectory)/Clipper2Lib.dll')" />
     <Compile Include="../Program.cs" />
   </ItemGroup>
 </Project>

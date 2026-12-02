@@ -1,5 +1,14 @@
 # SimdSkia 更新日志 / Release notes
 
+## 0.1.14 正式版 · 内存、路径和 PDF（2026-12-02）
+
+- 大字体按页读取，减少存活的大对象。空闲软件窗口无损压缩上一帧，CPU 透明图层按实际绘制范围分配。
+- 移除 Clipper2 和 PdfPig。由 SimdSkia 实现路径布尔运算、PDF 读取及有界页面资源缓存。
+- 图像解码尽量直接读取内存流底层缓冲，减少编码数据复制。编解码器使用 Sdcb.SimdCodecs 2.1.0。
+- 本机 Direct2D 控件较 0.1.13 的 GC 后托管堆从 20.21 MiB 降至 9.58 MiB，存活 LOH 从 17.39 MiB 降至 6.23 MiB。Win64 Native AOT 的 PDF、几何和图像示例 EXE 减少 7.46 MiB。
+
+[与 0.1.13 的完整更新说明和性能记录](https://github.com/donet-org-cn/SimdSkia/blob/v0.1.14/docs/RELEASE-0.1.14.md)
+
 ## 0.1.13 正式版 · Avalonia 12.2、字体与渲染（2026-11-28）
 
 - 支持 Avalonia 12.2.0 的几何构建和命中测试。桌面包按应用解析的 Avalonia 版本选择适配器和配套宿主，覆盖现有 12.1.x 应用与 12.2.0 Fluent2 应用。[Issue #13](https://github.com/donet-org-cn/SimdSkia/issues/13)

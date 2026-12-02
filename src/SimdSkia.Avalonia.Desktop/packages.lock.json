@@ -29,11 +29,6 @@
         "resolved": "12.1.0",
         "contentHash": "p6OKt6O7vOub4TS2pAjaeW0Y13oxrPs4uixeVZpJByiSQKKk+LyApN5yRy2JerpfTMtI86Y5pNwugyKTHZJnAw=="
       },
-      "Clipper2": {
-        "type": "Transitive",
-        "resolved": "2.0.0",
-        "contentHash": "2X23RZxJrjRjOSZc20aqXY9jpmHLekDRy4PIMfrsi2LPNzxFYlnuqzX/nLdk77fbURHUeX+gMhUn2a1z9/wMTQ=="
-      },
       "MicroCom.Runtime": {
         "type": "Transitive",
         "resolved": "0.11.6",
@@ -180,7 +175,6 @@
         "type": "Project",
         "dependencies": {
           "Avalonia": "[12.1.0, )",
-          "Clipper2": "[2.0.0, 2.0.0]",
           "SimdSkia.Core": "[0.1.12, )",
           "SimdSkia.Cpu": "[0.1.12, )",
           "SimdSkia.Imaging": "[0.1.12, )",
@@ -197,10 +191,7 @@
         }
       },
       "simdskia.core": {
-        "type": "Project",
-        "dependencies": {
-          "Clipper2": "[2.0.0, 2.0.0]"
-        }
+        "type": "Project"
       },
       "simdskia.cpu": {
         "type": "Project",

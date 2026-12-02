@@ -1,0 +1,3789 @@
+{
+  "machine": "Intel Core i7-12700 / Windows x64 / 20 logical CPUs",
+  "baseline": "SimdSkia NuGet 0.1.13",
+  "sdk": "10.0.403",
+  "avalonia": "12.1.5",
+  "nativeReferenceBackends": {
+    "gpuTiming": "Avalonia.Skia / Vulkan",
+    "pacedTiming": "Avalonia.Skia / Vulkan",
+    "gpuHeapCapture": "Avalonia.Skia / ANGLE D3D11"
+  },
+  "orders": [
+    [
+      "public",
+      "previous",
+      "current"
+    ],
+    [
+      "previous",
+      "current",
+      "public"
+    ],
+    [
+      "current",
+      "public",
+      "previous"
+    ]
+  ],
+  "gpuOrders": [
+    [
+      "public",
+      "current",
+      "native"
+    ],
+    [
+      "current",
+      "native",
+      "public"
+    ],
+    [
+      "native",
+      "public",
+      "current"
+    ]
+  ],
+  "micro": {
+    "public": [
+      [
+        {
+          "name": "rectangle-intersect",
+          "round": 0,
+          "count": 261149,
+          "us": 1.34023297044982,
+          "cpuUs": 1.6154570762285132,
+          "bytes": 4112.07882090301
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 1,
+          "count": 346394,
+          "us": 1.0104115544726526,
+          "cpuUs": 0.9923670733326789,
+          "bytes": 4112.078038303204
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 2,
+          "count": 367365,
+          "us": 0.9527317517999809,
+          "cpuUs": 0.9357178827596532,
+          "bytes": 4112.078309038695
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 3,
+          "count": 357853,
+          "us": 0.9780571910812541,
+          "cpuUs": 0.9605899629177344,
+          "bytes": 4112.078311485442
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 4,
+          "count": 352941,
+          "us": 0.991669145834573,
+          "cpuUs": 0.9739588203127435,
+          "bytes": 4112.078698706016
+        },
+        {
+          "name": "curve-intersect",
+          "round": 0,
+          "count": 13042,
+          "us": 26.83772427541788,
+          "cpuUs": 27.555206256709095,
+          "bytes": 94665.8064714001
+        },
+        {
+          "name": "curve-intersect",
+          "round": 1,
+          "count": 13316,
+          "us": 26.284394713127064,
+          "cpuUs": 24.641408831480927,
+          "bytes": 94665.80654851306
+        },
+        {
+          "name": "curve-intersect",
+          "round": 2,
+          "count": 13099,
+          "us": 26.720329796167643,
+          "cpuUs": 27.435300404611038,
+          "bytes": 94665.79861058095
+        },
+        {
+          "name": "curve-intersect",
+          "round": 3,
+          "count": 12937,
+          "us": 27.055430161552135,
+          "cpuUs": 24.155522918760145,
+          "bytes": 94665.80196336091
+        },
+        {
+          "name": "curve-intersect",
+          "round": 4,
+          "count": 8664,
+          "us": 40.398822714681444,
+          "cpuUs": 39.67566943674977,
+          "bytes": 94665.80332409972
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 0,
+          "count": 71998,
+          "us": 4.8612600350009725,
+          "cpuUs": 4.991458096058224,
+          "bytes": 18560.35478763299
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 1,
+          "count": 70160,
+          "us": 4.988635974914481,
+          "cpuUs": 4.899515393386545,
+          "bytes": 18560.353477765108
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 2,
+          "count": 76222,
+          "us": 4.591860617669439,
+          "cpuUs": 4.919839416441447,
+          "bytes": 18560.35464826428
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 3,
+          "count": 77051,
+          "us": 4.5424718692813855,
+          "cpuUs": 4.258543042919625,
+          "bytes": 18560.354051212835
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 4,
+          "count": 75036,
+          "us": 4.66443307212538,
+          "cpuUs": 4.997601151447305,
+          "bytes": 18560.353643584414
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 0,
+          "count": 42613,
+          "us": 8.213585056203506,
+          "cpuUs": 8.066787130687818,
+          "bytes": 21437.08933893413
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 1,
+          "count": 39939,
+          "us": 8.763484313578207,
+          "cpuUs": 8.215653872155036,
+          "bytes": 21437.909011242144
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 2,
+          "count": 44997,
+          "us": 7.778391892792853,
+          "cpuUs": 7.639398182101029,
+          "bytes": 21437.40338244772
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 3,
+          "count": 35204,
+          "us": 9.942242358822861,
+          "cpuUs": 9.76451539597773,
+          "bytes": 21438.203385978864
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 4,
+          "count": 41430,
+          "us": 8.448040067583877,
+          "cpuUs": 8.297127685252233,
+          "bytes": 21436.68279024861
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 0,
+          "count": 151,
+          "us": 2318.558278145695,
+          "cpuUs": 2483.4437086092717,
+          "bytes": 417897.4834437086
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 1,
+          "count": 158,
+          "us": 2225.909493670886,
+          "cpuUs": 2966.772151898734,
+          "bytes": 417811.746835443
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 2,
+          "count": 167,
+          "us": 2104.3892215568862,
+          "cpuUs": 2058.3832335329344,
+          "bytes": 417747.3053892216
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 3,
+          "count": 167,
+          "us": 2098.851497005988,
+          "cpuUs": 2245.508982035928,
+          "bytes": 417871.90419161675
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 4,
+          "count": 166,
+          "us": 2114.5548192771084,
+          "cpuUs": 2164.909638554217,
+          "bytes": 417779.5180722892
+        },
+        {
+          "name": "pdf-open",
+          "round": 0,
+          "count": 2153,
+          "us": 162.59572689270783,
+          "cpuUs": 174.17556897352532,
+          "bytes": 64649.52345564329
+        },
+        {
+          "name": "pdf-open",
+          "round": 1,
+          "count": 2155,
+          "us": 162.4523897911833,
+          "cpuUs": 195.76566125290023,
+          "bytes": 64649.52204176334
+        },
+        {
+          "name": "pdf-open",
+          "round": 2,
+          "count": 2309,
+          "us": 151.60822867042012,
+          "cpuUs": 175.94196621914247,
+          "bytes": 64649.420528367256
+        },
+        {
+          "name": "pdf-open",
+          "round": 3,
+          "count": 9511,
+          "us": 36.79990537272632,
+          "cpuUs": 68.99905372726317,
+          "bytes": 64562.850594049
+        },
+        {
+          "name": "pdf-open",
+          "round": 4,
+          "count": 12805,
+          "us": 27.334908238969152,
+          "cpuUs": 31.725888324873097,
+          "bytes": 64512.25614994143
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 0,
+          "count": 270,
+          "us": 1298.1062962962963,
+          "cpuUs": 1331.0185185185185,
+          "bytes": 952685.0666666667
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 1,
+          "count": 296,
+          "us": 1186.5891891891893,
+          "cpuUs": 1741.9763513513512,
+          "bytes": 952571.1351351351
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 2,
+          "count": 501,
+          "us": 698.7211576846307,
+          "cpuUs": 1497.005988023952,
+          "bytes": 951071.6806387226
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 3,
+          "count": 594,
+          "us": 589.3715488215488,
+          "cpuUs": 762.8367003367003,
+          "bytes": 950806.6936026936
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 4,
+          "count": 604,
+          "us": 579.4836092715232,
+          "cpuUs": 620.8609271523179,
+          "bytes": 950861.3642384106
+        }
+      ],
+      [
+        {
+          "name": "rectangle-intersect",
+          "round": 0,
+          "count": 291422,
+          "us": 1.2010085031329139,
+          "cpuUs": 1.2867937218192176,
+          "bytes": 4112.078291961486
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 1,
+          "count": 350440,
+          "us": 0.9987529962333067,
+          "cpuUs": 1.025496518662253,
+          "bytes": 4112.078552676635
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 2,
+          "count": 313311,
+          "us": 1.1171050489768952,
+          "cpuUs": 0.997411517629448,
+          "bytes": 4112.0783630322585
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 3,
+          "count": 299797,
+          "us": 1.1674566456635658,
+          "cpuUs": 1.2508464060681062,
+          "bytes": 4112.078586510205
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 4,
+          "count": 301689,
+          "us": 1.1601390836258532,
+          "cpuUs": 1.1394184076979936,
+          "bytes": 4112.078093665994
+        },
+        {
+          "name": "curve-intersect",
+          "round": 0,
+          "count": 13309,
+          "us": 26.299196032759788,
+          "cpuUs": 25.828386805920804,
+          "bytes": 94665.8074986851
+        },
+        {
+          "name": "curve-intersect",
+          "round": 1,
+          "count": 13128,
+          "us": 26.66196678854357,
+          "cpuUs": 27.374695307739184,
+          "bytes": 94665.81352833638
+        },
+        {
+          "name": "curve-intersect",
+          "round": 2,
+          "count": 13229,
+          "us": 26.458122307052687,
+          "cpuUs": 23.622344848439035,
+          "bytes": 94665.79968251569
+        },
+        {
+          "name": "curve-intersect",
+          "round": 3,
+          "count": 12216,
+          "us": 28.65132612966601,
+          "cpuUs": 28.139325474787164,
+          "bytes": 94665.80681074002
+        },
+        {
+          "name": "curve-intersect",
+          "round": 4,
+          "count": 12078,
+          "us": 28.979044543798643,
+          "cpuUs": 28.460837887067395,
+          "bytes": 94665.80692167577
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 0,
+          "count": 74259,
+          "us": 4.713256305632988,
+          "cpuUs": 4.6290685304138215,
+          "bytes": 18560.354004228444
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 1,
+          "count": 70160,
+          "us": 4.988620296465222,
+          "cpuUs": 5.344925883694413,
+          "bytes": 18560.353477765108
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 2,
+          "count": 70610,
+          "us": 4.956854553179436,
+          "cpuUs": 4.868290610395128,
+          "bytes": 18560.354737289337
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 3,
+          "count": 74279,
+          "us": 4.711964350623998,
+          "cpuUs": 4.838177681444284,
+          "bytes": 18560.353908910998
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 4,
+          "count": 74388,
+          "us": 4.705109695112115,
+          "cpuUs": 4.621041028122815,
+          "bytes": 18560.353390331773
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 0,
+          "count": 42675,
+          "us": 8.213722319859402,
+          "cpuUs": 6.590509666080844,
+          "bytes": 21437.048951376684
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 1,
+          "count": 38190,
+          "us": 9.164726368159204,
+          "cpuUs": 9.001047394605918,
+          "bytes": 21437.556218905473
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 2,
+          "count": 39902,
+          "us": 8.77152273069019,
+          "cpuUs": 8.61485639817553,
+          "bytes": 21435.874692997844
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 3,
+          "count": 43460,
+          "us": 8.053541187298666,
+          "cpuUs": 7.909572020248504,
+          "bytes": 21438.705016106764
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 4,
+          "count": 44672,
+          "us": 7.834952542979942,
+          "cpuUs": 7.345205050143266,
+          "bytes": 21436.987285100287
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 0,
+          "count": 160,
+          "us": 2191.2181250000003,
+          "cpuUs": 2636.71875,
+          "bytes": 417868.95
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 1,
+          "count": 166,
+          "us": 2115.5530120481926,
+          "cpuUs": 2164.909638554217,
+          "bytes": 417876.9638554217
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 2,
+          "count": 166,
+          "us": 2111.996385542169,
+          "cpuUs": 2070.7831325301204,
+          "bytes": 417876.9638554217
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 3,
+          "count": 165,
+          "us": 2130.9672727272728,
+          "cpuUs": 1988.6363636363637,
+          "bytes": 417841.06666666665
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 4,
+          "count": 166,
+          "us": 2118.4427710843374,
+          "cpuUs": 2070.7831325301204,
+          "bytes": 417809.4939759036
+        },
+        {
+          "name": "pdf-open",
+          "round": 0,
+          "count": 2075,
+          "us": 168.68510843373494,
+          "cpuUs": 195.78313253012047,
+          "bytes": 64649.580722891566
+        },
+        {
+          "name": "pdf-open",
+          "round": 1,
+          "count": 1934,
+          "us": 181.02854188210964,
+          "cpuUs": 218.13598759048605,
+          "bytes": 64649.695966907966
+        },
+        {
+          "name": "pdf-open",
+          "round": 2,
+          "count": 1909,
+          "us": 183.40193818753272,
+          "cpuUs": 180.06809848088005,
+          "bytes": 64649.71817705605
+        },
+        {
+          "name": "pdf-open",
+          "round": 3,
+          "count": 7983,
+          "us": 43.84331704872855,
+          "cpuUs": 82.20593761743706,
+          "bytes": 64573.604910434675
+        },
+        {
+          "name": "pdf-open",
+          "round": 4,
+          "count": 13003,
+          "us": 26.91694993463047,
+          "cpuUs": 31.242790125355686,
+          "bytes": 64512.25224948089
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 0,
+          "count": 299,
+          "us": 1171.2314381270903,
+          "cpuUs": 1829.0133779264213,
+          "bytes": 952410.4080267559
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 1,
+          "count": 538,
+          "us": 650.5598513011153,
+          "cpuUs": 1365.0092936802973,
+          "bytes": 951055.0780669145
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 2,
+          "count": 610,
+          "us": 573.9070491803278,
+          "cpuUs": 665.983606557377,
+          "bytes": 950825.0885245901
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 3,
+          "count": 612,
+          "us": 572.6650326797386,
+          "cpuUs": 587.2140522875817,
+          "bytes": 950818.4444444445
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 4,
+          "count": 614,
+          "us": 570.2096091205212,
+          "cpuUs": 661.6449511400651,
+          "bytes": 950827.4136807817
+        }
+      ],
+      [
+        {
+          "name": "rectangle-intersect",
+          "round": 0,
+          "count": 299157,
+          "us": 1.169959252165251,
+          "cpuUs": 1.2012922980241145,
+          "bytes": 4112.078754633854
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 1,
+          "count": 350290,
+          "us": 0.9991726854891662,
+          "cpuUs": 0.9813297553455708,
+          "bytes": 4112.078586314196
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 2,
+          "count": 346323,
+          "us": 1.0106189886319996,
+          "cpuUs": 1.0376873612205946,
+          "bytes": 4112.078054301909
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 3,
+          "count": 355954,
+          "us": 0.9832742433011008,
+          "cpuUs": 0.9657146709968142,
+          "bytes": 4112.078729274007
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 4,
+          "count": 359253,
+          "us": 0.9742460049046215,
+          "cpuUs": 1.0003395935454957,
+          "bytes": 4112.078696628838
+        },
+        {
+          "name": "curve-intersect",
+          "round": 0,
+          "count": 13606,
+          "us": 25.725481405262386,
+          "cpuUs": 26.41297956783772,
+          "bytes": 94665.80449801558
+        },
+        {
+          "name": "curve-intersect",
+          "round": 1,
+          "count": 13314,
+          "us": 26.289019077662612,
+          "cpuUs": 22.297957037704673,
+          "bytes": 94665.80681988884
+        },
+        {
+          "name": "curve-intersect",
+          "round": 2,
+          "count": 13524,
+          "us": 25.88348121857439,
+          "cpuUs": 25.417775805974564,
+          "bytes": 94665.79710144928
+        },
+        {
+          "name": "curve-intersect",
+          "round": 3,
+          "count": 13059,
+          "us": 26.802036909411132,
+          "cpuUs": 26.322842484110573,
+          "bytes": 94665.80411976414
+        },
+        {
+          "name": "curve-intersect",
+          "round": 4,
+          "count": 12602,
+          "us": 27.77414696079987,
+          "cpuUs": 28.517298841453737,
+          "bytes": 94665.81050626884
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 0,
+          "count": 71883,
+          "us": 4.869038576575824,
+          "cpuUs": 4.347342208867187,
+          "bytes": 18560.355355230025
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 1,
+          "count": 71240,
+          "us": 4.913008141493543,
+          "cpuUs": 4.38658057271196,
+          "bytes": 18560.355081414935
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 2,
+          "count": 71559,
+          "us": 4.891144370379687,
+          "cpuUs": 4.367025810869353,
+          "bytes": 18560.35349851172
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 3,
+          "count": 72577,
+          "us": 4.822523664521818,
+          "cpuUs": 4.95163757113135,
+          "bytes": 18560.355374292132
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 4,
+          "count": 75518,
+          "us": 4.634699012156043,
+          "cpuUs": 4.551894912471199,
+          "bytes": 18560.354670409703
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 0,
+          "count": 40626,
+          "us": 8.615652537783685,
+          "cpuUs": 7.692118347856053,
+          "bytes": 21436.122680057106
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 1,
+          "count": 41274,
+          "us": 8.479924407617387,
+          "cpuUs": 7.94992004651839,
+          "bytes": 21438.90294131899
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 2,
+          "count": 41946,
+          "us": 8.344152004958756,
+          "cpuUs": 8.195060315643923,
+          "bytes": 21437.349353931244
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 3,
+          "count": 42062,
+          "us": 8.34056630688032,
+          "cpuUs": 7.800984261328515,
+          "bytes": 21438.55261280966
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 4,
+          "count": 43679,
+          "us": 8.013024565580714,
+          "cpuUs": 8.227637995375352,
+          "bytes": 21436.659081022917
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 0,
+          "count": 161,
+          "us": 2176.3658385093167,
+          "cpuUs": 2620.341614906832,
+          "bytes": 417851.52795031056
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 1,
+          "count": 165,
+          "us": 2124.9151515151516,
+          "cpuUs": 2083.3333333333335,
+          "bytes": 417881.79393939395
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 2,
+          "count": 162,
+          "us": 2173.0234567901234,
+          "cpuUs": 2314.814814814815,
+          "bytes": 417941.3827160494
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 3,
+          "count": 163,
+          "us": 2155.2576687116566,
+          "cpuUs": 2204.754601226994,
+          "bytes": 417847.509202454
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 4,
+          "count": 165,
+          "us": 2129.378787878788,
+          "cpuUs": 2178.030303030303,
+          "bytes": 417833.79393939395
+        },
+        {
+          "name": "pdf-open",
+          "round": 0,
+          "count": 2149,
+          "us": 162.90223359702188,
+          "cpuUs": 189.04141461144718,
+          "bytes": 64649.52629129828
+        },
+        {
+          "name": "pdf-open",
+          "round": 1,
+          "count": 2162,
+          "us": 161.90740055504162,
+          "cpuUs": 173.4505087881591,
+          "bytes": 64649.517113783535
+        },
+        {
+          "name": "pdf-open",
+          "round": 2,
+          "count": 2284,
+          "us": 153.2408931698774,
+          "cpuUs": 177.8677758318739,
+          "bytes": 64649.43607705779
+        },
+        {
+          "name": "pdf-open",
+          "round": 3,
+          "count": 9446,
+          "us": 37.05443573999577,
+          "cpuUs": 69.47385136565742,
+          "bytes": 64564.4818970993
+        },
+        {
+          "name": "pdf-open",
+          "round": 4,
+          "count": 12888,
+          "us": 27.15715394165115,
+          "cpuUs": 30.309202358783363,
+          "bytes": 64512.254500310366
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 0,
+          "count": 271,
+          "us": 1291.5774907749078,
+          "cpuUs": 1556.7343173431734,
+          "bytes": 952575.2915129152
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 1,
+          "count": 379,
+          "us": 924.3274406332454,
+          "cpuUs": 1690.3034300791558,
+          "bytes": 951913.3931398417
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 2,
+          "count": 555,
+          "us": 631.0365765765765,
+          "cpuUs": 1069.8198198198197,
+          "bytes": 950862.7171171171
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 3,
+          "count": 591,
+          "us": 592.9404399323181,
+          "cpuUs": 687.3942470389171,
+          "bytes": 950813.7258883249
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 4,
+          "count": 597,
+          "us": 587.0462311557789,
+          "cpuUs": 680.4857621440536,
+          "bytes": 950822.6331658291
+        }
+      ]
+    ],
+    "previous": [
+      [
+        {
+          "name": "rectangle-intersect",
+          "round": 0,
+          "count": 3619277,
+          "us": 0.09670439703841402,
+          "cpuUs": 0.10361185396972931,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 1,
+          "count": 4514494,
+          "us": 0.0775280684834225,
+          "cpuUs": 0.07614363868907567,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 2,
+          "count": 3807240,
+          "us": 0.09193019089944421,
+          "cpuUs": 0.09439252581922863,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 3,
+          "count": 5117623,
+          "us": 0.06839112611460438,
+          "cpuUs": 0.06716985600541502,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 4,
+          "count": 4996998,
+          "us": 0.07004207326078576,
+          "cpuUs": 0.07191817967507691,
+          "bytes": 216
+        },
+        {
+          "name": "curve-intersect",
+          "round": 0,
+          "count": 87556,
+          "us": 3.9974633377495548,
+          "cpuUs": 4.104515966924025,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 1,
+          "count": 86490,
+          "us": 4.046742976066597,
+          "cpuUs": 3.9744479130535324,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 2,
+          "count": 90031,
+          "us": 3.887565394142018,
+          "cpuUs": 3.471026646377359,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 3,
+          "count": 90752,
+          "us": 3.8566797425952046,
+          "cpuUs": 3.959967824400564,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 4,
+          "count": 80724,
+          "us": 4.335783657896041,
+          "cpuUs": 4.064776274713839,
+          "bytes": 6432
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 0,
+          "count": 56112,
+          "us": 6.237624750499002,
+          "cpuUs": 6.126140575990876,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 1,
+          "count": 51361,
+          "us": 6.814612254434298,
+          "cpuUs": 6.388602246840988,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 2,
+          "count": 50067,
+          "us": 6.990758383765754,
+          "cpuUs": 6.8657998282301715,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 3,
+          "count": 52638,
+          "us": 6.649291386450853,
+          "cpuUs": 6.827292070367415,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 4,
+          "count": 54547,
+          "us": 6.416512365482978,
+          "cpuUs": 6.301904779364585,
+          "bytes": 1520
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 0,
+          "count": 45524,
+          "us": 7.688392935594412,
+          "cpuUs": 7.550962129865566,
+          "bytes": 1965.9611633424129
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 1,
+          "count": 45228,
+          "us": 7.738670734942955,
+          "cpuUs": 6.909436632174759,
+          "bytes": 1966.2301229326965
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 2,
+          "count": 42625,
+          "us": 8.211270381231673,
+          "cpuUs": 8.064516129032258,
+          "bytes": 1969.2816891495602
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 3,
+          "count": 45898,
+          "us": 7.625702644995425,
+          "cpuUs": 7.829861867619504,
+          "bytes": 1965.5624210205237
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 4,
+          "count": 45262,
+          "us": 7.732881887676196,
+          "cpuUs": 7.939883345853033,
+          "bytes": 1966.2107728337237
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 0,
+          "count": 162,
+          "us": 2169.7623456790125,
+          "cpuUs": 2797.067901234568,
+          "bytes": 2699.5555555555557
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 1,
+          "count": 168,
+          "us": 2094.9089285714285,
+          "cpuUs": 2139.1369047619046,
+          "bytes": 2698.9523809523807
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 2,
+          "count": 168,
+          "us": 2089.7011904761903,
+          "cpuUs": 1953.125,
+          "bytes": 2698.9523809523807
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 3,
+          "count": 168,
+          "us": 2087.6321428571428,
+          "cpuUs": 2139.1369047619046,
+          "bytes": 2698.9523809523807
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 4,
+          "count": 169,
+          "us": 2082.6846153846154,
+          "cpuUs": 1941.5680473372781,
+          "bytes": 2698.9349112426034
+        },
+        {
+          "name": "pdf-open",
+          "round": 0,
+          "count": 69301,
+          "us": 5.050452374424612,
+          "cpuUs": 4.960245883897779,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 1,
+          "count": 70580,
+          "us": 4.958931708699349,
+          "cpuUs": 4.427599886653443,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 2,
+          "count": 71195,
+          "us": 4.916138773790294,
+          "cpuUs": 4.828288503406138,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 3,
+          "count": 68978,
+          "us": 5.074096088607962,
+          "cpuUs": 5.209994490997129,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 4,
+          "count": 67305,
+          "us": 5.200239209568382,
+          "cpuUs": 5.107347151028899,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 0,
+          "count": 367,
+          "us": 954.9149863760217,
+          "cpuUs": 1021.7983651226158,
+          "bytes": 678753.8746594005
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 1,
+          "count": 605,
+          "us": 578.7555371900826,
+          "cpuUs": 981.404958677686,
+          "bytes": 678773.7785123967
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 2,
+          "count": 736,
+          "us": 475.95054347826084,
+          "cpuUs": 488.28125,
+          "bytes": 678753.7608695652
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 3,
+          "count": 730,
+          "us": 479.77041095890416,
+          "cpuUs": 492.2945205479452,
+          "bytes": 678742.7835616438
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 4,
+          "count": 730,
+          "us": 479.5156164383562,
+          "cpuUs": 470.8904109589041,
+          "bytes": 678772.5260273973
+        }
+      ],
+      [
+        {
+          "name": "rectangle-intersect",
+          "round": 0,
+          "count": 3985377,
+          "us": 0.08782105181015497,
+          "cpuUs": 0.08233223607202028,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 1,
+          "count": 5007426,
+          "us": 0.06989619017834713,
+          "cpuUs": 0.06864804392516236,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 2,
+          "count": 5173485,
+          "us": 0.06765265580165014,
+          "cpuUs": 0.06644457266233496,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 3,
+          "count": 5216594,
+          "us": 0.0670935863515543,
+          "cpuUs": 0.06889073598597092,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 4,
+          "count": 5271720,
+          "us": 0.06639199350496612,
+          "cpuUs": 0.062242493910905736,
+          "bytes": 216
+        },
+        {
+          "name": "curve-intersect",
+          "round": 0,
+          "count": 91738,
+          "us": 3.8152455907039613,
+          "cpuUs": 3.5767620833242493,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 1,
+          "count": 90891,
+          "us": 3.850771803588914,
+          "cpuUs": 3.7820026185210858,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 2,
+          "count": 89601,
+          "us": 3.9062298411848078,
+          "cpuUs": 3.8364527181616275,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 3,
+          "count": 91542,
+          "us": 3.8234100194446263,
+          "cpuUs": 3.755106945445806,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 4,
+          "count": 90823,
+          "us": 3.8536582143289695,
+          "cpuUs": 3.9568721579335633,
+          "bytes": 6432
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 0,
+          "count": 57290,
+          "us": 6.109341944492931,
+          "cpuUs": 6.000174550532379,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 1,
+          "count": 56745,
+          "us": 6.16802537668517,
+          "cpuUs": 5.782447792757071,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 2,
+          "count": 55532,
+          "us": 6.302729957501981,
+          "cpuUs": 6.47149391341929,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 3,
+          "count": 57356,
+          "us": 6.102325824673966,
+          "cpuUs": 5.993270102517609,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 4,
+          "count": 55793,
+          "us": 6.27322603193949,
+          "cpuUs": 6.16116717150897,
+          "bytes": 1520
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 0,
+          "count": 43141,
+          "us": 8.112932013629726,
+          "cpuUs": 7.968058227672052,
+          "bytes": 1968.7170904707818
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 1,
+          "count": 44989,
+          "us": 7.779797283780479,
+          "cpuUs": 7.988063748916402,
+          "bytes": 1966.421125163929
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 2,
+          "count": 43482,
+          "us": 8.049328457752633,
+          "cpuUs": 8.264914217377305,
+          "bytes": 1968.385078883216
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 3,
+          "count": 44622,
+          "us": 7.843756443010174,
+          "cpuUs": 8.053762717941822,
+          "bytes": 1966.9366680112948
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 4,
+          "count": 47083,
+          "us": 7.433810504853131,
+          "cpuUs": 7.300936643799248,
+          "bytes": 1964.2255591190026
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 0,
+          "count": 165,
+          "us": 2128.029696969697,
+          "cpuUs": 2367.4242424242425,
+          "bytes": 2699.0060606060606
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 1,
+          "count": 164,
+          "us": 2142.4798780487804,
+          "cpuUs": 2096.0365853658536,
+          "bytes": 2699.0243902439024
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 2,
+          "count": 168,
+          "us": 2092.3,
+          "cpuUs": 2139.1369047619046,
+          "bytes": 2698.9523809523807
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 3,
+          "count": 170,
+          "us": 2065.0164705882353,
+          "cpuUs": 2022.0588235294117,
+          "bytes": 2698.9176470588236
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 4,
+          "count": 171,
+          "us": 2053.347953216374,
+          "cpuUs": 2010.233918128655,
+          "bytes": 2698.9005847953217
+        },
+        {
+          "name": "pdf-open",
+          "round": 0,
+          "count": 68254,
+          "us": 5.127913382365868,
+          "cpuUs": 5.265259178949219,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 1,
+          "count": 68849,
+          "us": 5.083642463942832,
+          "cpuUs": 4.992810353091548,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 2,
+          "count": 68332,
+          "us": 5.12395071123339,
+          "cpuUs": 4.801922964350524,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 3,
+          "count": 69069,
+          "us": 5.067441254397775,
+          "cpuUs": 4.976907150820194,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 4,
+          "count": 69304,
+          "us": 5.0502784832044325,
+          "cpuUs": 5.185487129170033,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 0,
+          "count": 585,
+          "us": 598.4348717948718,
+          "cpuUs": 1121.7948717948718,
+          "bytes": 678763.323076923
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 1,
+          "count": 737,
+          "us": 475.2336499321574,
+          "cpuUs": 445.2170963364993,
+          "bytes": 678754.9633649932
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 2,
+          "count": 739,
+          "us": 474.15575101488497,
+          "cpuUs": 507.4424898511502,
+          "bytes": 678737.8078484439
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 3,
+          "count": 737,
+          "us": 475.4313432835821,
+          "cpuUs": 466.4179104477612,
+          "bytes": 678765.8833107192
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 4,
+          "count": 745,
+          "us": 470.25771812080535,
+          "cpuUs": 503.3557046979866,
+          "bytes": 678759.7208053691
+        }
+      ],
+      [
+        {
+          "name": "rectangle-intersect",
+          "round": 0,
+          "count": 4096719,
+          "us": 0.0854342218736506,
+          "cpuUs": 0.08772263853098053,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 1,
+          "count": 5250111,
+          "us": 0.06666573335306625,
+          "cpuUs": 0.06249867859936676,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 2,
+          "count": 5141099,
+          "us": 0.0680788874129831,
+          "cpuUs": 0.06686313568363496,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 3,
+          "count": 5329329,
+          "us": 0.06567430909219528,
+          "cpuUs": 0.06743344237145052,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 4,
+          "count": 5474932,
+          "us": 0.06392773462757163,
+          "cpuUs": 0.06278616793779357,
+          "bytes": 216
+        },
+        {
+          "name": "curve-intersect",
+          "round": 0,
+          "count": 91455,
+          "us": 3.827029686731179,
+          "cpuUs": 3.75867913181346,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 1,
+          "count": 91246,
+          "us": 3.835827323937488,
+          "cpuUs": 3.424807662801657,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 2,
+          "count": 91675,
+          "us": 3.8178576493046084,
+          "cpuUs": 3.5792200709026454,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 3,
+          "count": 92595,
+          "us": 3.7799373616285976,
+          "cpuUs": 3.712403477509585,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 4,
+          "count": 91819,
+          "us": 3.8118635576514666,
+          "cpuUs": 3.743778520785458,
+          "bytes": 6432
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 0,
+          "count": 55693,
+          "us": 6.284502540714272,
+          "cpuUs": 6.452785807911227,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 1,
+          "count": 55751,
+          "us": 6.2782568922530535,
+          "cpuUs": 6.1658086850460085,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 2,
+          "count": 56798,
+          "us": 6.162276840733829,
+          "cpuUs": 6.3272474382900805,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 3,
+          "count": 56385,
+          "us": 6.207400904495876,
+          "cpuUs": 6.096479560166711,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 4,
+          "count": 56523,
+          "us": 6.192224404224828,
+          "cpuUs": 6.081595102878474,
+          "bytes": 1520
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 0,
+          "count": 44381,
+          "us": 7.886341001780041,
+          "cpuUs": 8.097496676505711,
+          "bytes": 1967.2829363916992
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 1,
+          "count": 47053,
+          "us": 7.43847576137547,
+          "cpuUs": 7.30559156695641,
+          "bytes": 1964.2932012836588
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 2,
+          "count": 46036,
+          "us": 7.60284994352246,
+          "cpuUs": 7.466982361630029,
+          "bytes": 1965.33704057694
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 3,
+          "count": 46197,
+          "us": 7.576299326796112,
+          "cpuUs": 7.102733943762582,
+          "bytes": 1965.1489057731021
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 4,
+          "count": 46108,
+          "us": 7.590901795783812,
+          "cpuUs": 7.4553222868048925,
+          "bytes": 1965.2520170035568
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 0,
+          "count": 166,
+          "us": 2112.409638554217,
+          "cpuUs": 2353.1626506024095,
+          "bytes": 2698.987951807229
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 1,
+          "count": 169,
+          "us": 2084.787573964497,
+          "cpuUs": 1941.5680473372781,
+          "bytes": 2698.9349112426034
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 2,
+          "count": 170,
+          "us": 2067.073529411765,
+          "cpuUs": 2113.970588235294,
+          "bytes": 2698.9176470588236
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 3,
+          "count": 166,
+          "us": 2115.9481927710845,
+          "cpuUs": 2070.7831325301204,
+          "bytes": 2698.987951807229
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 4,
+          "count": 166,
+          "us": 2118.4656626506026,
+          "cpuUs": 2070.7831325301204,
+          "bytes": 2698.987951807229
+        },
+        {
+          "name": "pdf-open",
+          "round": 0,
+          "count": 66353,
+          "us": 5.274854188959052,
+          "cpuUs": 5.651590734405377,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 1,
+          "count": 68756,
+          "us": 5.090488102856478,
+          "cpuUs": 4.772310780150096,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 2,
+          "count": 69174,
+          "us": 5.0597420996328095,
+          "cpuUs": 5.195232312718652,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 3,
+          "count": 69104,
+          "us": 5.064838504283399,
+          "cpuUs": 4.974386432044454,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 4,
+          "count": 70169,
+          "us": 4.987979022075275,
+          "cpuUs": 5.121563653465206,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 0,
+          "count": 570,
+          "us": 614.6319298245614,
+          "cpuUs": 1069.078947368421,
+          "bytes": 678770.9614035088
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 1,
+          "count": 710,
+          "us": 493.4312676056338,
+          "cpuUs": 506.1619718309859,
+          "bytes": 678774.5352112676
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 2,
+          "count": 716,
+          "us": 489.3744413407821,
+          "cpuUs": 501.9203910614525,
+          "bytes": 678749.1620111732
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 3,
+          "count": 715,
+          "us": 489.85720279720283,
+          "cpuUs": 480.7692307692308,
+          "bytes": 678765.3482517482
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 4,
+          "count": 734,
+          "us": 477.4982288828338,
+          "cpuUs": 489.6117166212534,
+          "bytes": 678734.2888283379
+        }
+      ]
+    ],
+    "current": [
+      [
+        {
+          "name": "rectangle-intersect",
+          "round": 0,
+          "count": 3800693,
+          "us": 0.09208846912918249,
+          "cpuUs": 0.0904440321804471,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 1,
+          "count": 5274161,
+          "us": 0.0663612658013284,
+          "cpuUs": 0.06221368668874538,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 2,
+          "count": 5288695,
+          "us": 0.06617889668434274,
+          "cpuUs": 0.06499713067212233,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 3,
+          "count": 5115175,
+          "us": 0.06842385646629881,
+          "cpuUs": 0.0702566383359318,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 4,
+          "count": 5183873,
+          "us": 0.0675170861631834,
+          "cpuUs": 0.06329726827798443,
+          "bytes": 216
+        },
+        {
+          "name": "curve-intersect",
+          "round": 0,
+          "count": 86884,
+          "us": 4.028390727867041,
+          "cpuUs": 3.596749689240827,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 1,
+          "count": 89538,
+          "us": 3.9089894793272126,
+          "cpuUs": 3.8391520918492708,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 2,
+          "count": 88991,
+          "us": 3.933001089997865,
+          "cpuUs": 3.862750165747098,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 3,
+          "count": 89956,
+          "us": 3.8908221797323135,
+          "cpuUs": 3.995008670905776,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 4,
+          "count": 89785,
+          "us": 3.8982023723339085,
+          "cpuUs": 3.8285905218020826,
+          "bytes": 6432
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 0,
+          "count": 134869,
+          "us": 2.595118967294189,
+          "cpuUs": 2.54876954674536,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 1,
+          "count": 136328,
+          "us": 2.567337597558829,
+          "cpuUs": 2.521492283316707,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 2,
+          "count": 133137,
+          "us": 2.628875519202025,
+          "cpuUs": 2.6992872004025927,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 3,
+          "count": 135100,
+          "us": 2.5906757957068836,
+          "cpuUs": 2.428756476683938,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 4,
+          "count": 136459,
+          "us": 2.5648751639686647,
+          "cpuUs": 2.6335749199393224,
+          "bytes": 1520
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 0,
+          "count": 98313,
+          "us": 3.560086661987733,
+          "cpuUs": 3.496485713995097,
+          "bytes": 1965.5272446166834
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 1,
+          "count": 92453,
+          "us": 3.7857246384649494,
+          "cpuUs": 3.5491006241008947,
+          "bytes": 1965.1369668912853
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 2,
+          "count": 87851,
+          "us": 3.984024086236924,
+          "cpuUs": 3.7350172451081947,
+          "bytes": 1964.0166190481611
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 3,
+          "count": 101822,
+          "us": 3.4458280135923474,
+          "cpuUs": 3.5294435387244407,
+          "bytes": 1963.7930506177447
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 4,
+          "count": 92939,
+          "us": 3.765916353737398,
+          "cpuUs": 3.6986625636169963,
+          "bytes": 1964.9173759132334
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 0,
+          "count": 169,
+          "us": 2071.668047337278,
+          "cpuUs": 2126.4792899408285,
+          "bytes": 2698.9349112426034
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 1,
+          "count": 171,
+          "us": 2056.9391812865497,
+          "cpuUs": 1918.859649122807,
+          "bytes": 2698.9005847953217
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 2,
+          "count": 167,
+          "us": 2100.4293413173655,
+          "cpuUs": 2151.946107784431,
+          "bytes": 2698.9700598802397
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 3,
+          "count": 168,
+          "us": 2093.1964285714284,
+          "cpuUs": 2046.1309523809523,
+          "bytes": 2698.9523809523807
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 4,
+          "count": 170,
+          "us": 2069.4529411764706,
+          "cpuUs": 2113.970588235294,
+          "bytes": 2698.9176470588236
+        },
+        {
+          "name": "pdf-open",
+          "round": 0,
+          "count": 67809,
+          "us": 5.161624563111091,
+          "cpuUs": 4.838959430164137,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 1,
+          "count": 67010,
+          "us": 5.223126399044919,
+          "cpuUs": 4.896657215340994,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 2,
+          "count": 67465,
+          "us": 5.187897428296154,
+          "cpuUs": 5.326836137256355,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 3,
+          "count": 66942,
+          "us": 5.2284081742403865,
+          "cpuUs": 5.135042275402587,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 4,
+          "count": 68149,
+          "us": 5.135991724016494,
+          "cpuUs": 5.273371582855214,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 0,
+          "count": 595,
+          "us": 588.5964705882353,
+          "cpuUs": 1024.1596638655462,
+          "bytes": 678771.8453781513
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 1,
+          "count": 730,
+          "us": 479.74013698630137,
+          "cpuUs": 492.2945205479452,
+          "bytes": 678738.4328767123
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 2,
+          "count": 752,
+          "us": 465.84215425531914,
+          "cpuUs": 498.67021276595744,
+          "bytes": 678736.3297872341
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 3,
+          "count": 735,
+          "us": 476.4421768707483,
+          "cpuUs": 488.94557823129253,
+          "bytes": 678775.619047619
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 4,
+          "count": 738,
+          "us": 474.8262872628726,
+          "cpuUs": 486.9579945799458,
+          "bytes": 678770.6233062331
+        }
+      ],
+      [
+        {
+          "name": "rectangle-intersect",
+          "round": 0,
+          "count": 3626224,
+          "us": 0.09651913395311487,
+          "cpuUs": 0.09910446789828758,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 1,
+          "count": 4986252,
+          "us": 0.0701930026801694,
+          "cpuUs": 0.06580594001265881,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 2,
+          "count": 5419302,
+          "us": 0.06458396302697285,
+          "cpuUs": 0.06631389060805247,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 3,
+          "count": 5175006,
+          "us": 0.06763277182673798,
+          "cpuUs": 0.060386403416730336,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 4,
+          "count": 5196515,
+          "us": 0.06735283165737037,
+          "cpuUs": 0.06915692536247851,
+          "bytes": 216
+        },
+        {
+          "name": "curve-intersect",
+          "round": 0,
+          "count": 88320,
+          "us": 3.9628894927536233,
+          "cpuUs": 3.892096920289855,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 1,
+          "count": 81476,
+          "us": 4.295769306298787,
+          "cpuUs": 4.219033825911925,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 2,
+          "count": 86203,
+          "us": 4.060214841710845,
+          "cpuUs": 4.168938436017308,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 3,
+          "count": 80430,
+          "us": 4.351620042272784,
+          "cpuUs": 4.079634464751958,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 4,
+          "count": 86277,
+          "us": 4.056708045017792,
+          "cpuUs": 3.9842599997681885,
+          "bytes": 6432
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 0,
+          "count": 129257,
+          "us": 2.707801511716967,
+          "cpuUs": 2.659430437036292,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 1,
+          "count": 134084,
+          "us": 2.6103203961695653,
+          "cpuUs": 2.0975657050803975,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 2,
+          "count": 137004,
+          "us": 2.5546699366441854,
+          "cpuUs": 2.5090508306326824,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 3,
+          "count": 131176,
+          "us": 2.6681885405866925,
+          "cpuUs": 2.739639873147527,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 4,
+          "count": 133142,
+          "us": 2.628780550089378,
+          "cpuUs": 2.581829925943729,
+          "bytes": 1520
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 0,
+          "count": 93001,
+          "us": 3.763427274975538,
+          "cpuUs": 3.864205761228374,
+          "bytes": 1964.816034236191
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 1,
+          "count": 101814,
+          "us": 3.4539699844815055,
+          "cpuUs": 3.3762547390339246,
+          "bytes": 1963.8401791502151
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 2,
+          "count": 82752,
+          "us": 4.2295400715390565,
+          "cpuUs": 4.342795340293891,
+          "bytes": 1963.0409899458623
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 3,
+          "count": 94620,
+          "us": 3.6990128936799826,
+          "cpuUs": 3.9632213062777426,
+          "bytes": 1964.002451912915
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 4,
+          "count": 90921,
+          "us": 3.849512213899979,
+          "cpuUs": 3.7807547211315318,
+          "bytes": 1966.0003739510123
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 0,
+          "count": 170,
+          "us": 2066.6205882352942,
+          "cpuUs": 2022.0588235294117,
+          "bytes": 2698.9176470588236
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 1,
+          "count": 170,
+          "us": 2062.188823529412,
+          "cpuUs": 2022.0588235294117,
+          "bytes": 2698.9176470588236
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 2,
+          "count": 169,
+          "us": 2080.171597633136,
+          "cpuUs": 1941.5680473372781,
+          "bytes": 2698.9349112426034
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 3,
+          "count": 166,
+          "us": 2117.1126506024098,
+          "cpuUs": 1976.6566265060242,
+          "bytes": 2698.987951807229
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 4,
+          "count": 161,
+          "us": 2178.4304347826087,
+          "cpuUs": 2232.1428571428573,
+          "bytes": 2699.080745341615
+        },
+        {
+          "name": "pdf-open",
+          "round": 0,
+          "count": 68686,
+          "us": 5.0956701511224995,
+          "cpuUs": 5.232143377107416,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 1,
+          "count": 61548,
+          "us": 5.686631572106323,
+          "cpuUs": 5.585071813868851,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 2,
+          "count": 64387,
+          "us": 5.43590631649246,
+          "cpuUs": 5.581483839905571,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 3,
+          "count": 71269,
+          "us": 4.911037056784857,
+          "cpuUs": 4.604035415117372,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 4,
+          "count": 69866,
+          "us": 5.009635588125841,
+          "cpuUs": 4.9201328256949015,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 0,
+          "count": 540,
+          "us": 648.9872222222222,
+          "cpuUs": 954.8611111111111,
+          "bytes": 678720.8444444444
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 1,
+          "count": 717,
+          "us": 488.4665271966527,
+          "cpuUs": 697.350069735007,
+          "bytes": 678767.6652719665
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 2,
+          "count": 750,
+          "us": 466.7486666666667,
+          "cpuUs": 479.1666666666667,
+          "bytes": 678774.8906666667
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 3,
+          "count": 732,
+          "us": 478.38374316939894,
+          "cpuUs": 469.60382513661204,
+          "bytes": 678726.2732240437
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 4,
+          "count": 733,
+          "us": 477.5676671214188,
+          "cpuUs": 468.9631650750341,
+          "bytes": 678759.1814461119
+        }
+      ],
+      [
+        {
+          "name": "rectangle-intersect",
+          "round": 0,
+          "count": 4216753,
+          "us": 0.08300225315544923,
+          "cpuUs": 0.08152007006338763,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 1,
+          "count": 5539389,
+          "us": 0.0631838637799223,
+          "cpuUs": 0.062055580498137974,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 2,
+          "count": 5500500,
+          "us": 0.06363057903826924,
+          "cpuUs": 0.062494318698300154,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 3,
+          "count": 5576090,
+          "us": 0.06276799692974827,
+          "cpuUs": 0.0644492825617951,
+          "bytes": 216
+        },
+        {
+          "name": "rectangle-intersect",
+          "round": 4,
+          "count": 5540256,
+          "us": 0.06317413852356281,
+          "cpuUs": 0.062045869360549406,
+          "bytes": 216
+        },
+        {
+          "name": "curve-intersect",
+          "round": 0,
+          "count": 93575,
+          "us": 3.740447769169116,
+          "cpuUs": 3.6735239113010953,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 1,
+          "count": 95117,
+          "us": 3.6796881735126217,
+          "cpuUs": 3.6139701630623335,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 2,
+          "count": 95205,
+          "us": 3.676294312273515,
+          "cpuUs": 3.610629693818602,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 3,
+          "count": 95429,
+          "us": 3.6676754445713566,
+          "cpuUs": 3.6021544813421498,
+          "bytes": 6432
+        },
+        {
+          "name": "curve-intersect",
+          "round": 4,
+          "count": 95897,
+          "us": 3.649752338446458,
+          "cpuUs": 3.0957694192727616,
+          "bytes": 6432
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 0,
+          "count": 139580,
+          "us": 2.507541195013612,
+          "cpuUs": 2.5746883507665856,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 1,
+          "count": 136778,
+          "us": 2.558891780841948,
+          "cpuUs": 2.513196566699323,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 2,
+          "count": 134485,
+          "us": 2.602536342343012,
+          "cpuUs": 2.672231103840577,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 3,
+          "count": 133499,
+          "us": 2.6217544700709365,
+          "cpuUs": 2.457883579652282,
+          "bytes": 1520
+        },
+        {
+          "name": "self-crossing-xor",
+          "round": 4,
+          "count": 122999,
+          "us": 2.8455524028650636,
+          "cpuUs": 2.921771721721315,
+          "bytes": 1520
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 0,
+          "count": 101470,
+          "us": 3.4493111264413123,
+          "cpuUs": 3.387700798265497,
+          "bytes": 1963.9690943135902
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 1,
+          "count": 91111,
+          "us": 3.841496635971507,
+          "cpuUs": 4.115858677876436,
+          "bytes": 1965.8180461195684
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 2,
+          "count": 88242,
+          "us": 4.038912309331158,
+          "cpuUs": 3.8955372725006234,
+          "bytes": 1963.87534280728
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 3,
+          "count": 94508,
+          "us": 3.7034092351970203,
+          "cpuUs": 3.4719283023659373,
+          "bytes": 1964.047741990096
+        },
+        {
+          "name": "fresh-crossing-mixed",
+          "round": 4,
+          "count": 102106,
+          "us": 3.427835778504691,
+          "cpuUs": 3.2135721700977418,
+          "bytes": 1963.6885589485437
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 0,
+          "count": 151,
+          "us": 2329.582781456954,
+          "cpuUs": 2069.53642384106,
+          "bytes": 2699.2847682119204
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 1,
+          "count": 167,
+          "us": 2098.6670658682638,
+          "cpuUs": 2058.3832335329344,
+          "bytes": 2698.9700598802397
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 2,
+          "count": 166,
+          "us": 2118.879518072289,
+          "cpuUs": 2070.7831325301204,
+          "bytes": 2698.987951807229
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 3,
+          "count": 166,
+          "us": 2120.717469879518,
+          "cpuUs": 1976.6566265060242,
+          "bytes": 2698.987951807229
+        },
+        {
+          "name": "png-stream-decode",
+          "round": 4,
+          "count": 161,
+          "us": 2182.8919254658385,
+          "cpuUs": 2135.0931677018634,
+          "bytes": 2699.080745341615
+        },
+        {
+          "name": "pdf-open",
+          "round": 0,
+          "count": 68606,
+          "us": 5.101642713465295,
+          "cpuUs": 5.238244468413841,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 1,
+          "count": 69796,
+          "us": 5.014646971173133,
+          "cpuUs": 4.477333944638661,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 2,
+          "count": 69411,
+          "us": 5.0424471625534855,
+          "cpuUs": 4.50216824422642,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 3,
+          "count": 68282,
+          "us": 5.125815002489675,
+          "cpuUs": 4.805439207990393,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-open",
+          "round": 4,
+          "count": 64737,
+          "us": 5.406527951557842,
+          "cpuUs": 5.068585198572686,
+          "bytes": 11288
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 0,
+          "count": 558,
+          "us": 627.241935483871,
+          "cpuUs": 1064.068100358423,
+          "bytes": 678753.0179211469
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 1,
+          "count": 714,
+          "us": 490.7373949579832,
+          "cpuUs": 481.44257703081234,
+          "bytes": 678772.593837535
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 2,
+          "count": 699,
+          "us": 500.92846924177394,
+          "cpuUs": 514.1273247496423,
+          "bytes": 678757.0357653791
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 3,
+          "count": 716,
+          "us": 488.8877094972067,
+          "cpuUs": 545.5656424581006,
+          "bytes": 678736.1340782123
+        },
+        {
+          "name": "pdf-render-144dpi",
+          "round": 4,
+          "count": 742,
+          "us": 471.8575471698113,
+          "cpuUs": 442.2169811320755,
+          "bytes": 678759.3315363881
+        }
+      ]
+    ]
+  },
+  "jit": {
+    "controls": {
+      "public": [
+        {
+          "frames": 600,
+          "millisecondsPerFrame": 0.43558600000000003,
+          "cpuMillisecondsPerFrame": 0.4427083333333333,
+          "allocatedBytesPerFrame": 3361.8933333333334,
+          "workingSetMiB": 98.15625,
+          "privateMiB": 56.6640625,
+          "managedRetainedAfterGcMiB": 19.575294494628906,
+          "p95Ms": 0.5725,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 600,
+          "millisecondsPerFrame": 0.42988716666666665,
+          "cpuMillisecondsPerFrame": 0.4427083333333333,
+          "allocatedBytesPerFrame": 3361.8933333333334,
+          "workingSetMiB": 98.72265625,
+          "privateMiB": 56.18359375,
+          "managedRetainedAfterGcMiB": 19.575294494628906,
+          "p95Ms": 0.5424,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 600,
+          "millisecondsPerFrame": 0.42579083333333334,
+          "cpuMillisecondsPerFrame": 0.4166666666666667,
+          "allocatedBytesPerFrame": 3361.8933333333334,
+          "workingSetMiB": 98.39453125,
+          "privateMiB": 56.8671875,
+          "managedRetainedAfterGcMiB": 19.575294494628906,
+          "p95Ms": 0.5149,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        }
+      ],
+      "previous": [
+        {
+          "frames": 600,
+          "millisecondsPerFrame": 0.42846366666666663,
+          "cpuMillisecondsPerFrame": 0.4166666666666667,
+          "allocatedBytesPerFrame": 3361.8933333333334,
+          "workingSetMiB": 101.75390625,
+          "privateMiB": 59.296875,
+          "managedRetainedAfterGcMiB": 19.796127319335938,
+          "p95Ms": 0.5442,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 600,
+          "millisecondsPerFrame": 0.4151613333333333,
+          "cpuMillisecondsPerFrame": 0.390625,
+          "allocatedBytesPerFrame": 3361.8933333333334,
+          "workingSetMiB": 101.8125,
+          "privateMiB": 59.5078125,
+          "managedRetainedAfterGcMiB": 19.796127319335938,
+          "p95Ms": 0.5516,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 600,
+          "millisecondsPerFrame": 0.4140588333333334,
+          "cpuMillisecondsPerFrame": 0.4166666666666667,
+          "allocatedBytesPerFrame": 3361.8933333333334,
+          "workingSetMiB": 101.859375,
+          "privateMiB": 59.52734375,
+          "managedRetainedAfterGcMiB": 19.796127319335938,
+          "p95Ms": 0.533,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        }
+      ],
+      "current": [
+        {
+          "frames": 600,
+          "millisecondsPerFrame": 0.37933083333333334,
+          "cpuMillisecondsPerFrame": 0.4166666666666667,
+          "allocatedBytesPerFrame": 3361.8933333333334,
+          "workingSetMiB": 95.86328125,
+          "privateMiB": 53.60546875,
+          "managedRetainedAfterGcMiB": 16.972442626953125,
+          "p95Ms": 0.4705,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 600,
+          "millisecondsPerFrame": 0.3786121666666667,
+          "cpuMillisecondsPerFrame": 0.390625,
+          "allocatedBytesPerFrame": 3361.8933333333334,
+          "workingSetMiB": 95.77734375,
+          "privateMiB": 54.62109375,
+          "managedRetainedAfterGcMiB": 16.972442626953125,
+          "p95Ms": 0.4963,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 600,
+          "millisecondsPerFrame": 0.3558098333333333,
+          "cpuMillisecondsPerFrame": 0.3645833333333333,
+          "allocatedBytesPerFrame": 3361.8933333333334,
+          "workingSetMiB": 96.4453125,
+          "privateMiB": 55.34375,
+          "managedRetainedAfterGcMiB": 16.93341064453125,
+          "p95Ms": 0.4506,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        }
+      ]
+    },
+    "scroll": {
+      "public": [
+        {
+          "frames": 600,
+          "millisecondsPerFrame": 0.2848928333333333,
+          "cpuMillisecondsPerFrame": 0.2864583333333333,
+          "allocatedBytesPerFrame": 3151.1866666666665,
+          "workingSetMiB": 85.59765625,
+          "privateMiB": 50.76953125,
+          "managedRetainedAfterGcMiB": 15.642364501953125,
+          "p95Ms": 0.3318,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 600,
+          "millisecondsPerFrame": 0.2720166666666667,
+          "cpuMillisecondsPerFrame": 0.2864583333333333,
+          "allocatedBytesPerFrame": 3151.1866666666665,
+          "workingSetMiB": 85.5859375,
+          "privateMiB": 50.65234375,
+          "managedRetainedAfterGcMiB": 15.665802001953125,
+          "p95Ms": 0.355,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 600,
+          "millisecondsPerFrame": 0.2632988333333333,
+          "cpuMillisecondsPerFrame": 0.2604166666666667,
+          "allocatedBytesPerFrame": 3151.1866666666665,
+          "workingSetMiB": 85.63671875,
+          "privateMiB": 50.765625,
+          "managedRetainedAfterGcMiB": 15.642364501953125,
+          "p95Ms": 0.3081,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        }
+      ],
+      "previous": [
+        {
+          "frames": 600,
+          "millisecondsPerFrame": 0.271326,
+          "cpuMillisecondsPerFrame": 0.2604166666666667,
+          "allocatedBytesPerFrame": 3151.1866666666665,
+          "workingSetMiB": 85.43359375,
+          "privateMiB": 50.6484375,
+          "managedRetainedAfterGcMiB": 15.639610290527344,
+          "p95Ms": 0.3467,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 600,
+          "millisecondsPerFrame": 0.2665241666666667,
+          "cpuMillisecondsPerFrame": 0.2604166666666667,
+          "allocatedBytesPerFrame": 3151.1866666666665,
+          "workingSetMiB": 85.6171875,
+          "privateMiB": 50.71875,
+          "managedRetainedAfterGcMiB": 15.639610290527344,
+          "p95Ms": 0.3091,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 600,
+          "millisecondsPerFrame": 0.2649191666666667,
+          "cpuMillisecondsPerFrame": 0.2604166666666667,
+          "allocatedBytesPerFrame": 3151.1866666666665,
+          "workingSetMiB": 85.42578125,
+          "privateMiB": 50.65625,
+          "managedRetainedAfterGcMiB": 15.639610290527344,
+          "p95Ms": 0.3271,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        }
+      ],
+      "current": [
+        {
+          "frames": 600,
+          "millisecondsPerFrame": 0.26652349999999997,
+          "cpuMillisecondsPerFrame": 0.234375,
+          "allocatedBytesPerFrame": 3151.1866666666665,
+          "workingSetMiB": 85.49609375,
+          "privateMiB": 50.71484375,
+          "managedRetainedAfterGcMiB": 15.638420104980469,
+          "p95Ms": 0.3311,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 600,
+          "millisecondsPerFrame": 0.2719305,
+          "cpuMillisecondsPerFrame": 0.2864583333333333,
+          "allocatedBytesPerFrame": 3151.1866666666665,
+          "workingSetMiB": 85.7421875,
+          "privateMiB": 50.9921875,
+          "managedRetainedAfterGcMiB": 15.638420104980469,
+          "p95Ms": 0.3009,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 600,
+          "millisecondsPerFrame": 0.26419016666666667,
+          "cpuMillisecondsPerFrame": 0.2604166666666667,
+          "allocatedBytesPerFrame": 3151.1866666666665,
+          "workingSetMiB": 85.71875,
+          "privateMiB": 50.984375,
+          "managedRetainedAfterGcMiB": 15.661857604980469,
+          "p95Ms": 0.3147,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        }
+      ]
+    }
+  },
+  "win": {
+    "controls": {
+      "public": [
+        {
+          "frames": 900,
+          "framesPerSecond": 59.95950774549925,
+          "drawMsPerFrame": 1.6939886666666664,
+          "cpuMsPerFrame": 2.9340277777777777,
+          "allocatedBytesPerFrame": 4006.56,
+          "workingSetMiB": 64.10546875,
+          "privateMiB": 43.25,
+          "managedRetainedMiB": 18.32447052001953,
+          "p95Ms": 3.0226,
+          "missedDeadlines": 32,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 900,
+          "framesPerSecond": 59.94426621904019,
+          "drawMsPerFrame": 1.7211575555555538,
+          "cpuMsPerFrame": 3.454861111111111,
+          "allocatedBytesPerFrame": 4019.0222222222224,
+          "workingSetMiB": 64.22265625,
+          "privateMiB": 43.3984375,
+          "managedRetainedMiB": 18.32447052001953,
+          "p95Ms": 3.1714,
+          "missedDeadlines": 14,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 901,
+          "framesPerSecond": 59.94188723845271,
+          "drawMsPerFrame": 1.7914863485016663,
+          "cpuMsPerFrame": 1.4393729189789124,
+          "allocatedBytesPerFrame": 4003.6936736958933,
+          "workingSetMiB": 64.24609375,
+          "privateMiB": 43.40625,
+          "managedRetainedMiB": 18.32447052001953,
+          "p95Ms": 3.0723,
+          "missedDeadlines": 38,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        }
+      ],
+      "previous": [
+        {
+          "frames": 900,
+          "framesPerSecond": 59.994135773208626,
+          "drawMsPerFrame": 2.0153965555555544,
+          "cpuMsPerFrame": 2.1180555555555554,
+          "allocatedBytesPerFrame": 3996.32,
+          "workingSetMiB": 66.6015625,
+          "privateMiB": 44.6328125,
+          "managedRetainedMiB": 18.59801483154297,
+          "p95Ms": 3.4729,
+          "missedDeadlines": 47,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 900,
+          "framesPerSecond": 59.96129218769921,
+          "drawMsPerFrame": 1.701875111111112,
+          "cpuMsPerFrame": 3.142361111111111,
+          "allocatedBytesPerFrame": 4005.1022222222223,
+          "workingSetMiB": 66.6328125,
+          "privateMiB": 44.65625,
+          "managedRetainedMiB": 18.59801483154297,
+          "p95Ms": 3.1026,
+          "missedDeadlines": 26,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 900,
+          "framesPerSecond": 59.99151520003355,
+          "drawMsPerFrame": 1.6579717777777778,
+          "cpuMsPerFrame": 0.9375,
+          "allocatedBytesPerFrame": 4003.6444444444446,
+          "workingSetMiB": 66.6015625,
+          "privateMiB": 44.66015625,
+          "managedRetainedMiB": 18.59801483154297,
+          "p95Ms": 3.1129,
+          "missedDeadlines": 33,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        }
+      ],
+      "current": [
+        {
+          "frames": 901,
+          "framesPerSecond": 59.9444351678047,
+          "drawMsPerFrame": 1.7411600443951165,
+          "cpuMsPerFrame": 1.6821587125416204,
+          "allocatedBytesPerFrame": 3996.341842397336,
+          "workingSetMiB": 61.96484375,
+          "privateMiB": 39.94140625,
+          "managedRetainedMiB": 15.586418151855469,
+          "p95Ms": 3.1381,
+          "missedDeadlines": 48,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 900,
+          "framesPerSecond": 59.97856965706153,
+          "drawMsPerFrame": 1.6711157777777768,
+          "cpuMsPerFrame": 2.03125,
+          "allocatedBytesPerFrame": 4011.0044444444443,
+          "workingSetMiB": 61.49609375,
+          "privateMiB": 40.76953125,
+          "managedRetainedMiB": 15.586418151855469,
+          "p95Ms": 3.0309,
+          "missedDeadlines": 29,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 900,
+          "framesPerSecond": 59.99439652336472,
+          "drawMsPerFrame": 1.7130298888888882,
+          "cpuMsPerFrame": 2.6909722222222223,
+          "allocatedBytesPerFrame": 4005.9733333333334,
+          "workingSetMiB": 61.609375,
+          "privateMiB": 40.88671875,
+          "managedRetainedMiB": 15.586418151855469,
+          "p95Ms": 3.1485,
+          "missedDeadlines": 30,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        }
+      ]
+    },
+    "scroll": {
+      "public": [
+        {
+          "frames": 900,
+          "framesPerSecond": 59.988492207578176,
+          "drawMsPerFrame": 1.1995344444444451,
+          "cpuMsPerFrame": 3.107638888888889,
+          "allocatedBytesPerFrame": 5371.582222222222,
+          "workingSetMiB": 57.08984375,
+          "privateMiB": 38.5625,
+          "managedRetainedMiB": 14.241912841796875,
+          "p95Ms": 2.0672,
+          "missedDeadlines": 21,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 900,
+          "framesPerSecond": 59.94487908515109,
+          "drawMsPerFrame": 1.128786333333333,
+          "cpuMsPerFrame": 3.576388888888889,
+          "allocatedBytesPerFrame": 5400.595555555556,
+          "workingSetMiB": 57.27734375,
+          "privateMiB": 38.7734375,
+          "managedRetainedMiB": 14.255081176757812,
+          "p95Ms": 1.9223,
+          "missedDeadlines": 27,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 900,
+          "framesPerSecond": 59.99072943261168,
+          "drawMsPerFrame": 1.2064463333333335,
+          "cpuMsPerFrame": 4.149305555555555,
+          "allocatedBytesPerFrame": 5399.102222222222,
+          "workingSetMiB": 57.328125,
+          "privateMiB": 38.73046875,
+          "managedRetainedMiB": 14.241912841796875,
+          "p95Ms": 2.0319,
+          "missedDeadlines": 29,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        }
+      ],
+      "previous": [
+        {
+          "frames": 901,
+          "framesPerSecond": 60.00371157253425,
+          "drawMsPerFrame": 1.0656037735849055,
+          "cpuMsPerFrame": 2.3931742508324083,
+          "allocatedBytesPerFrame": 5438.26859045505,
+          "workingSetMiB": 57.19921875,
+          "privateMiB": 38.67578125,
+          "managedRetainedMiB": 14.254890441894531,
+          "p95Ms": 1.9012,
+          "missedDeadlines": 14,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 900,
+          "framesPerSecond": 59.975090345809704,
+          "drawMsPerFrame": 1.019138666666667,
+          "cpuMsPerFrame": 3.0729166666666665,
+          "allocatedBytesPerFrame": 5534.88,
+          "workingSetMiB": 57.0859375,
+          "privateMiB": 38.578125,
+          "managedRetainedMiB": 14.25494384765625,
+          "p95Ms": 1.7522,
+          "missedDeadlines": 22,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 900,
+          "framesPerSecond": 59.9785960382178,
+          "drawMsPerFrame": 1.229689666666667,
+          "cpuMsPerFrame": 4.010416666666667,
+          "allocatedBytesPerFrame": 5410.16,
+          "workingSetMiB": 57.2890625,
+          "privateMiB": 38.77734375,
+          "managedRetainedMiB": 14.255325317382812,
+          "p95Ms": 1.9818,
+          "missedDeadlines": 25,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        }
+      ],
+      "current": [
+        {
+          "frames": 900,
+          "framesPerSecond": 59.94639513418574,
+          "drawMsPerFrame": 1.0498806666666656,
+          "cpuMsPerFrame": 2.0833333333333335,
+          "allocatedBytesPerFrame": 5496.933333333333,
+          "workingSetMiB": 57.20703125,
+          "privateMiB": 38.62890625,
+          "managedRetainedMiB": 14.254646301269531,
+          "p95Ms": 1.973,
+          "missedDeadlines": 15,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 900,
+          "framesPerSecond": 59.99158398065531,
+          "drawMsPerFrame": 1.1531499999999995,
+          "cpuMsPerFrame": 3.142361111111111,
+          "allocatedBytesPerFrame": 5502.7555555555555,
+          "workingSetMiB": 57.2734375,
+          "privateMiB": 38.78515625,
+          "managedRetainedMiB": 14.254646301269531,
+          "p95Ms": 1.9403,
+          "missedDeadlines": 19,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        },
+        {
+          "frames": 900,
+          "framesPerSecond": 59.99830124809733,
+          "drawMsPerFrame": 1.0454673333333337,
+          "cpuMsPerFrame": 3.0729166666666665,
+          "allocatedBytesPerFrame": 5464.586666666667,
+          "workingSetMiB": 57.23046875,
+          "privateMiB": 38.7109375,
+          "managedRetainedMiB": 14.267837524414062,
+          "p95Ms": 1.8548,
+          "missedDeadlines": 26,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0
+        }
+      ]
+    }
+  },
+  "gpu": {
+    "controls": {
+      "public": [
+        {
+          "frames": 8642,
+          "seconds": 8.0001516,
+          "meanMs": 0.9251985188613747,
+          "cpuMsPerFrame": 1.3307104836843324,
+          "allocatedBytesPerFrame": 3720.4989585744042,
+          "allocatedMiBPerSecond": 3.832810249410324,
+          "workingSetMiB": 153.921875,
+          "privateMiB": 134.91796875,
+          "managedRetainedMiB": 24.829208374023438,
+          "liveLohMiB": 21.963165283203125,
+          "p95Ms": 1.2582,
+          "gc0": 2,
+          "gc1": 0,
+          "gc2": 0,
+          "device": "Direct2D: NVIDIA GeForce RTX 3060",
+          "gpuCommands": 544446,
+          "cpuFallbackCommands": 0,
+          "completedBatches": 8642
+        },
+        {
+          "frames": 8078,
+          "seconds": 8.0004379,
+          "meanMs": 0.9898411611785095,
+          "cpuMsPerFrame": 1.383000123793018,
+          "allocatedBytesPerFrame": 3720.533795493934,
+          "allocatedMiBPerSecond": 3.582576153681636,
+          "workingSetMiB": 144.546875,
+          "privateMiB": 131.9765625,
+          "managedRetainedMiB": 24.828857421875,
+          "liveLohMiB": 21.963165283203125,
+          "p95Ms": 1.4793,
+          "gc0": 2,
+          "gc1": 0,
+          "gc2": 0,
+          "device": "Direct2D: NVIDIA GeForce RTX 3060",
+          "gpuCommands": 508914,
+          "cpuFallbackCommands": 0,
+          "completedBatches": 8078
+        },
+        {
+          "frames": 8464,
+          "seconds": 8.0003109,
+          "meanMs": 0.9447568998109641,
+          "cpuMsPerFrame": 1.3753101370510397,
+          "allocatedBytesPerFrame": 3720.5094517958414,
+          "allocatedMiBPerSecond": 3.7538013758896347,
+          "workingSetMiB": 148.59765625,
+          "privateMiB": 134.92578125,
+          "managedRetainedMiB": 24.787841796875,
+          "liveLohMiB": 21.869369506835938,
+          "p95Ms": 1.3459,
+          "gc0": 2,
+          "gc1": 0,
+          "gc2": 0,
+          "device": "Direct2D: NVIDIA GeForce RTX 3060",
+          "gpuCommands": 533232,
+          "cpuFallbackCommands": 0,
+          "completedBatches": 8464
+        }
+      ],
+      "current": [
+        {
+          "frames": 9197,
+          "seconds": 8.0004217,
+          "meanMs": 0.8693185712732413,
+          "cpuMsPerFrame": 1.2809883657714471,
+          "allocatedBytesPerFrame": 3616.4688485375664,
+          "allocatedMiBPerSecond": 3.9647711324289276,
+          "workingSetMiB": 147.32421875,
+          "privateMiB": 132.08203125,
+          "managedRetainedMiB": 22.08838653564453,
+          "liveLohMiB": 19.21656036376953,
+          "p95Ms": 1.2491,
+          "gc0": 2,
+          "gc1": 0,
+          "gc2": 0,
+          "device": "Direct2D: NVIDIA GeForce RTX 3060",
+          "gpuCommands": 579411,
+          "cpuFallbackCommands": 0,
+          "completedBatches": 9197
+        },
+        {
+          "frames": 9437,
+          "seconds": 8.0011513,
+          "meanMs": 0.846190484264067,
+          "cpuMsPerFrame": 1.2169518914909399,
+          "allocatedBytesPerFrame": 3616.4730316837977,
+          "allocatedMiBPerSecond": 4.067867418113199,
+          "workingSetMiB": 142.40625,
+          "privateMiB": 129.12890625,
+          "managedRetainedMiB": 22.085052490234375,
+          "liveLohMiB": 19.21656036376953,
+          "p95Ms": 1.1759,
+          "gc0": 2,
+          "gc1": 0,
+          "gc2": 0,
+          "device": "Direct2D: NVIDIA GeForce RTX 3060",
+          "gpuCommands": 594531,
+          "cpuFallbackCommands": 0,
+          "completedBatches": 9437
+        },
+        {
+          "frames": 8947,
+          "seconds": 8.0001528,
+          "meanMs": 0.8937116351849782,
+          "cpuMsPerFrame": 1.3063037889795461,
+          "allocatedBytesPerFrame": 3616.481949256734,
+          "allocatedMiBPerSecond": 3.857141256275345,
+          "workingSetMiB": 145.94140625,
+          "privateMiB": 132.6328125,
+          "managedRetainedMiB": 22.088035583496094,
+          "liveLohMiB": 19.21656036376953,
+          "p95Ms": 1.2857,
+          "gc0": 2,
+          "gc1": 0,
+          "gc2": 0,
+          "device": "Direct2D: NVIDIA GeForce RTX 3060",
+          "gpuCommands": 563661,
+          "cpuFallbackCommands": 0,
+          "completedBatches": 8947
+        }
+      ],
+      "native": [
+        {
+          "frames": 2945,
+          "seconds": 8.0011957,
+          "meanMs": 2.7158495415959254,
+          "cpuMsPerFrame": 2.0002122241086586,
+          "allocatedBytesPerFrame": 5432.013582342955,
+          "allocatedMiBPerSecond": 1.9067393975077218,
+          "workingSetMiB": 190.546875,
+          "privateMiB": 148.33984375,
+          "managedRetainedMiB": 9.626380920410156,
+          "liveLohMiB": 7.543128967285156,
+          "p95Ms": 4.4545,
+          "gc0": 1,
+          "gc1": 0,
+          "gc2": 0,
+          "device": "NVIDIA GeForce RTX 3060",
+          "nativeReadbacks": 2945
+        },
+        {
+          "frames": 3080,
+          "seconds": 8.0014239,
+          "meanMs": 2.596918896103896,
+          "cpuMsPerFrame": 1.9328327922077921,
+          "allocatedBytesPerFrame": 5432.012987012987,
+          "allocatedMiBPerSecond": 1.9940880170173718,
+          "workingSetMiB": 167.44140625,
+          "privateMiB": 143.66015625,
+          "managedRetainedMiB": 9.625946044921875,
+          "liveLohMiB": 7.543128967285156,
+          "p95Ms": 3.8836,
+          "gc0": 1,
+          "gc1": 0,
+          "gc2": 0,
+          "device": "NVIDIA GeForce RTX 3060",
+          "nativeReadbacks": 3080
+        },
+        {
+          "frames": 2943,
+          "seconds": 8.0025669,
+          "meanMs": 2.718176214746857,
+          "cpuMsPerFrame": 1.9378610261637785,
+          "allocatedBytesPerFrame": 5432.013591573224,
+          "allocatedMiBPerSecond": 1.9051180128948297,
+          "workingSetMiB": 167.53515625,
+          "privateMiB": 144.75,
+          "managedRetainedMiB": 9.579002380371094,
+          "liveLohMiB": 7.449333190917969,
+          "p95Ms": 3.9872,
+          "gc0": 1,
+          "gc1": 0,
+          "gc2": 0,
+          "device": "NVIDIA GeForce RTX 3060",
+          "nativeReadbacks": 2943
+        }
+      ]
+    }
+  },
+  "aot": {
+    "public": {
+      "pdfGeometryImageExeBytes": 18731008,
+      "avaloniaExeBytes": 26561536,
+      "pdfGeometryImagePublishBytes": 18731008,
+      "avaloniaPublishBytes": 33034342
+    },
+    "previous": {
+      "pdfGeometryImageExeBytes": 10893312,
+      "avaloniaExeBytes": 26444288,
+      "pdfGeometryImagePublishBytes": 10910043,
+      "avaloniaPublishBytes": 32932715
+    },
+    "current": {
+      "pdfGeometryImageExeBytes": 10900480,
+      "avaloniaExeBytes": 26458112,
+      "pdfGeometryImagePublishBytes": 10917211,
+      "avaloniaPublishBytes": 32946539
+    }
+  },
+  "gpuPaced": {
+    "public": {
+      "frames": 960,
+      "seconds": 60.0147959,
+      "meanMs": 5.456585625,
+      "cpuMsPerFrame": 7.698567708333333,
+      "allocatedBytesPerFrame": 3721.675,
+      "allocatedMiBPerSecond": 0.05677425334792784,
+      "workingSetMiB": 139.9375,
+      "privateMiB": 125.30078125,
+      "managedRetainedMiB": 20.2115478515625,
+      "liveLohMiB": 17.385459899902344,
+      "p95Ms": 8.1984,
+      "gc0": 0,
+      "gc1": 0,
+      "gc2": 0,
+      "device": "Direct2D: NVIDIA GeForce RTX 3060",
+      "targetFps": 16
+    },
+    "native": {
+      "frames": 960,
+      "seconds": 60.000583,
+      "meanMs": 7.106389270833334,
+      "cpuMsPerFrame": 5.208333333333333,
+      "allocatedBytesPerFrame": 5432.741666666667,
+      "allocatedMiBPerSecond": 0.08289625364745674,
+      "workingSetMiB": 159.2578125,
+      "privateMiB": 131.06640625,
+      "managedRetainedMiB": 4.941741943359375,
+      "liveLohMiB": 2.8404006958007812,
+      "p95Ms": 11.2377,
+      "gc0": 0,
+      "gc1": 0,
+      "gc2": 0,
+      "device": "NVIDIA GeForce RTX 3060",
+      "targetFps": 16
+    },
+    "current": {
+      "frames": 960,
+      "seconds": 60.007975,
+      "meanMs": 5.095840833333333,
+      "cpuMsPerFrame": 6.998697916666667,
+      "allocatedBytesPerFrame": 3617.675,
+      "allocatedMiBPerSecond": 0.05519400351871199,
+      "workingSetMiB": 137.109375,
+      "privateMiB": 122.53515625,
+      "managedRetainedMiB": 17.427833557128906,
+      "liveLohMiB": 14.545059204101562,
+      "p95Ms": 7.7264,
+      "gc0": 0,
+      "gc1": 0,
+      "gc2": 0,
+      "device": "Direct2D: NVIDIA GeForce RTX 3060",
+      "targetFps": 16
+    }
+  },
+  "winScrollSynchronous": {
+    "public": [
+      {
+        "frames": 10416,
+        "framesPerSecond": 3471.7869480076242,
+        "drawMsPerFrame": 0.2879303283410128,
+        "cpuMsPerFrame": 0.2805179531490015,
+        "allocatedBytesPerFrame": 2434.3970814132103,
+        "workingSetMiB": 59.91796875,
+        "privateMiB": 40.484375,
+        "managedRetainedMiB": 13.325393676757812,
+        "p95Ms": 0.3553,
+        "missedDeadlines": 0,
+        "gc0": 1,
+        "gc1": 0,
+        "gc2": 0
+      },
+      {
+        "frames": 10364,
+        "framesPerSecond": 3454.4641199204357,
+        "drawMsPerFrame": 0.28936373986877534,
+        "cpuMsPerFrame": 0.27891016981860284,
+        "allocatedBytesPerFrame": 2434.409108452335,
+        "workingSetMiB": 60.109375,
+        "privateMiB": 40.74609375,
+        "managedRetainedMiB": 13.325393676757812,
+        "p95Ms": 0.3534,
+        "missedDeadlines": 0,
+        "gc0": 1,
+        "gc1": 0,
+        "gc2": 0
+      },
+      {
+        "frames": 10457,
+        "framesPerSecond": 3485.3676221246883,
+        "drawMsPerFrame": 0.2867984221095909,
+        "cpuMsPerFrame": 0.27792387874151286,
+        "allocatedBytesPerFrame": 2434.387682891843,
+        "workingSetMiB": 60.0625,
+        "privateMiB": 40.62890625,
+        "managedRetainedMiB": 13.325393676757812,
+        "p95Ms": 0.3502,
+        "missedDeadlines": 0,
+        "gc0": 1,
+        "gc1": 0,
+        "gc2": 0
+      }
+    ],
+    "previous": [
+      {
+        "frames": 10373,
+        "framesPerSecond": 3457.572505442102,
+        "drawMsPerFrame": 0.2891131302419746,
+        "cpuMsPerFrame": 0.2831871204087535,
+        "allocatedBytesPerFrame": 2434.40701822038,
+        "workingSetMiB": 60.015625,
+        "privateMiB": 40.61328125,
+        "managedRetainedMiB": 13.338615417480469,
+        "p95Ms": 0.3559,
+        "missedDeadlines": 0,
+        "gc0": 1,
+        "gc1": 0,
+        "gc2": 0
+      },
+      {
+        "frames": 10393,
+        "framesPerSecond": 3464.151811778396,
+        "drawMsPerFrame": 0.2885569229288946,
+        "cpuMsPerFrame": 0.2841455787549312,
+        "allocatedBytesPerFrame": 2434.4023862214954,
+        "workingSetMiB": 60.015625,
+        "privateMiB": 40.640625,
+        "managedRetainedMiB": 13.338615417480469,
+        "p95Ms": 0.3661,
+        "missedDeadlines": 0,
+        "gc0": 1,
+        "gc1": 0,
+        "gc2": 0
+      },
+      {
+        "frames": 10400,
+        "framesPerSecond": 3466.6407824154912,
+        "drawMsPerFrame": 0.2883515769230772,
+        "cpuMsPerFrame": 0.2854567307692308,
+        "allocatedBytesPerFrame": 2434.400769230769,
+        "workingSetMiB": 60.01171875,
+        "privateMiB": 40.640625,
+        "managedRetainedMiB": 13.346458435058594,
+        "p95Ms": 0.3454,
+        "missedDeadlines": 0,
+        "gc0": 1,
+        "gc1": 0,
+        "gc2": 0
+      }
+    ],
+    "current": [
+      {
+        "frames": 10428,
+        "framesPerSecond": 3475.7082722190185,
+        "drawMsPerFrame": 0.2875946777905636,
+        "cpuMsPerFrame": 0.2846902570003836,
+        "allocatedBytesPerFrame": 2434.3943229766014,
+        "workingSetMiB": 60.0078125,
+        "privateMiB": 40.63671875,
+        "managedRetainedMiB": 13.338371276855469,
+        "p95Ms": 0.3514,
+        "missedDeadlines": 0,
+        "gc0": 1,
+        "gc1": 0,
+        "gc2": 0
+      },
+      {
+        "frames": 10273,
+        "framesPerSecond": 3424.066370291996,
+        "drawMsPerFrame": 0.29193682468606963,
+        "cpuMsPerFrame": 0.2859437360070087,
+        "allocatedBytesPerFrame": 2434.430448749148,
+        "workingSetMiB": 59.99609375,
+        "privateMiB": 40.6328125,
+        "managedRetainedMiB": 13.338371276855469,
+        "p95Ms": 0.3505,
+        "missedDeadlines": 0,
+        "gc0": 1,
+        "gc1": 0,
+        "gc2": 0
+      },
+      {
+        "frames": 10071,
+        "framesPerSecond": 3356.9601640727196,
+        "drawMsPerFrame": 0.29777722172574433,
+        "cpuMsPerFrame": 0.29012759408201766,
+        "allocatedBytesPerFrame": 2434.479197696356,
+        "workingSetMiB": 59.96484375,
+        "privateMiB": 40.62109375,
+        "managedRetainedMiB": 13.346214294433594,
+        "p95Ms": 0.3609,
+        "missedDeadlines": 0,
+        "gc0": 1,
+        "gc1": 0,
+        "gc2": 0
+      }
+    ]
+  },
+  "headlessHeapSnapshots": {
+    "public": {
+      "bytes": 20882810,
+      "objects": 32442,
+      "largeByteArrays": [
+        {
+          "size": 2880024,
+          "parents": {
+            "SimdSkia.PixelBuffer": 2
+          }
+        },
+        {
+          "size": 2880024,
+          "parents": {
+            "SimdSkia.PixelBuffer": 1
+          }
+        },
+        {
+          "size": 2880024,
+          "parents": {
+            "System.Byte[][]": 1
+          }
+        },
+        {
+          "size": 2880024,
+          "parents": {
+            "SimdSkia.PixelBuffer": 1
+          }
+        },
+        {
+          "size": 6313832,
+          "parents": {
+            "[local vars]": 3,
+            "SimdSkia.Text.TrueTypeFont": 3,
+            "SimdSkia.Text.FontSource": 1,
+            "SimdSkia.Text.PairPositioning": 1,
+            "Entry<System.String,System.ReadOnlyMemory<System.Byte>>[]": 9,
+            "Avalonia.Media.Fonts.Tables.Metrics.HorizontalMetricsTable": 1,
+            "Avalonia.Media.Fonts.Tables.Cmap.CmapFormat4Table": 6,
+            "Avalonia.Media.Fonts.Tables.Name.NameRecord[] (Bytes > 1K)": 36
+          }
+        }
+      ],
+      "largestPathSegmentArrayBytes": 3888
+    },
+    "previous": {
+      "bytes": 21117188,
+      "objects": 32577,
+      "largeByteArrays": [
+        {
+          "size": 2880024,
+          "parents": {
+            "System.Byte[][]": 1
+          }
+        },
+        {
+          "size": 2880024,
+          "parents": {
+            "SimdSkia.PixelBuffer": 1
+          }
+        },
+        {
+          "size": 2880024,
+          "parents": {
+            "SimdSkia.PixelBuffer": 2
+          }
+        },
+        {
+          "size": 2880024,
+          "parents": {
+            "SimdSkia.PixelBuffer": 1
+          }
+        },
+        {
+          "size": 6313832,
+          "parents": {
+            "[local vars]": 3,
+            "SimdSkia.Text.TrueTypeFont": 3,
+            "SimdSkia.Text.FontSource": 1,
+            "SimdSkia.Text.PairPositioning": 1,
+            "Entry<System.String,System.ReadOnlyMemory<System.Byte>>[]": 9,
+            "Avalonia.Media.Fonts.Tables.Metrics.HorizontalMetricsTable": 1,
+            "Avalonia.Media.Fonts.Tables.Cmap.CmapFormat4Table": 6,
+            "Avalonia.Media.Fonts.Tables.Name.NameRecord[] (Bytes > 1K)": 36
+          }
+        }
+      ],
+      "largestPathSegmentArrayBytes": 30124
+    },
+    "current": {
+      "bytes": 18153358,
+      "objects": 32454,
+      "largeByteArrays": [
+        {
+          "size": 2880024,
+          "parents": {
+            "SimdSkia.PixelBuffer": 1
+          }
+        },
+        {
+          "size": 2880024,
+          "parents": {
+            "SimdSkia.PixelBuffer": 2
+          }
+        },
+        {
+          "size": 2880024,
+          "parents": {
+            "SimdSkia.PixelBuffer": 1
+          }
+        },
+        {
+          "size": 6313832,
+          "parents": {
+            "[local vars]": 3,
+            "SimdSkia.Text.TrueTypeFont": 3,
+            "SimdSkia.Text.FontSource": 1,
+            "SimdSkia.Text.PairPositioning": 1,
+            "Entry<System.String,System.ReadOnlyMemory<System.Byte>>[]": 9,
+            "Avalonia.Media.Fonts.Tables.Metrics.HorizontalMetricsTable": 1,
+            "Avalonia.Media.Fonts.Tables.Cmap.CmapFormat4Table": 6,
+            "Avalonia.Media.Fonts.Tables.Name.NameRecord[] (Bytes > 1K)": 36
+          }
+        }
+      ],
+      "largestPathSegmentArrayBytes": 10468
+    }
+  },
+  "previousFrameArrayPoolRoot": "[.NET Roots] > [static vars] > [static var System.Collections.Generic.List<System.Byte[]>.Available] > System.Collections.Generic.List<System.Byte[]> > System.Byte[][] > System.Byte[] (Bytes > 1M)",
+  "gpuDiagnosticHeaps": {
+    "gpu-heap-native": {
+      "bytes": 5439677,
+      "largeByteArrays": [
+        {
+          "size": 2880024,
+          "parents": {
+            "[]c__DisplayClass0_0": 1,
+            "[pinning Handles]": 1
+          }
+        }
+      ]
+    },
+    "gpu-heap-current": {
+      "bytes": 18509146,
+      "largeByteArrays": [
+        {
+          "size": 2880024,
+          "parents": {
+            "SimdSkia.PixelBuffer": 1
+          }
+        },
+        {
+          "size": 2880024,
+          "parents": {
+            "SimdSkia.PixelBuffer": 1
+          }
+        },
+        {
+          "size": 2880024,
+          "parents": {
+            "SimdSkia.PixelBuffer": 3
+          }
+        },
+        {
+          "size": 6313832,
+          "parents": {
+            "SimdSkia.Text.TrueTypeFont": 3,
+            "SimdSkia.Text.FontSource": 1,
+            "SimdSkia.Text.PairPositioning": 1,
+            "Entry<System.String,System.ReadOnlyMemory<System.Byte>>[]": 9,
+            "Avalonia.Media.Fonts.Tables.Metrics.HorizontalMetricsTable": 1,
+            "Avalonia.Media.Fonts.Tables.Cmap.CmapFormat4Table": 6,
+            "Avalonia.Media.Fonts.Tables.Name.NameRecord[] (Bytes > 1K)": 36
+          }
+        }
+      ]
+    }
+  },
+  "validation": {
+    "pathCases": 160,
+    "pathTopologyEntries": 184,
+    "pathAssertions": 28081,
+    "pathPixelsSha256": "eca4badb09affe50ec977da063d9af09e00e3856d5e4ba869f48f50f2748ebf5",
+    "pathValuesSha256": "8e4b5cbfb99192cb7b62242f28b026d9244a8f97a526f406993fbc1cc832c81e",
+    "samePublicPathPixels": true,
+    "samePublicPathValues": true,
+    "controlsAssertions": {
+      "12.1.5": 24472,
+      "12.2.0": 24472
+    },
+    "apiPackages": [
+      "Avalonia",
+      "Compatibility",
+      "Core",
+      "Cpu",
+      "Gpu",
+      "Gpu.Direct2D",
+      "Imaging",
+      "Pdf",
+      "Text"
+    ],
+    "avalonia122SeparateApiCheck": true,
+    "binaryConsumer": {
+      "unchangedApplicationSha256": "7be0955eba4f29b717577080097024ad8cb0d8a8278c0685b1811a2ae974705c",
+      "operations": [
+        "self-crossing-xor",
+        "png-stream-decode",
+        "pdf-open-and-render-144dpi"
+      ]
+    },
+    "coreTests": 36,
+    "codecChecks": 204434,
+    "pdfChecks": 42,
+    "direct2dHardwareChecks": 246438,
+    "controlsCurrentVsPublic": {
+      "differentPixels": 137,
+      "totalPixels": 720000,
+      "maxRgba": [
+        3,
+        3,
+        1,
+        0
+      ]
+    },
+    "controlsCurrentVsPrevious": {
+      "differentPixels": 0,
+      "totalPixels": 720000,
+      "maxRgba": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "scrollCurrentVsPublic": {
+      "differentPixels": 0,
+      "totalPixels": 720000,
+      "maxRgba": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "scrollCurrentVsPrevious": {
+      "differentPixels": 0,
+      "totalPixels": 720000,
+      "maxRgba": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

@@ -14,9 +14,9 @@ public partial class SKPath : SKObject
     private void Invalidate(bool preserveShape=false){snapshot=null;cachedPointCount=-1;tightBounds=null;cachedSegmentMasks=-1;if(!preserveShape){ovalTag=false;roundRectTag=null;}}
     private SKPathFillType fillType;
     public SKPath(){ }
-    internal SKPath(PathGeometry geometry){segments.AddRange(geometry.Segments.ToArray());fillType=(SKPathFillType)geometry.FillRule;snapshot=geometry;}
+    internal SKPath(PathGeometry geometry){segments.AddRange(geometry.Segments);fillType=(SKPathFillType)geometry.FillRule;snapshot=geometry;}
     public SKPath(SKPath path){ArgumentNullException.ThrowIfNull(path);path.ThrowIfDisposed();segments.AddRange(path.segments);fillType=path.fillType;ovalTag=path.ovalTag;roundRectTag=path.roundRectTag;}
-    public SKPathFillType FillType {get{ThrowIfDisposed();return fillType;}set{ThrowIfDisposed();if(!Enum.IsDefined(value))throw new ArgumentOutOfRangeException(nameof(value));fillType=value;Invalidate(true);}}
+    public SKPathFillType FillType {get{ThrowIfDisposed();return fillType;}set{ThrowIfDisposed();if(fillType==value)return;if(!Enum.IsDefined(value))throw new ArgumentOutOfRangeException(nameof(value));fillType=value;Invalidate(true);}}
     public bool IsEmpty {get{ThrowIfDisposed();return segments.Count==0;}}
     public SKRect Bounds { get { ThrowIfDisposed();var b=ToCore().ControlBounds;return new(b.Left,b.Top,b.Right,b.Bottom); } }
     private void Add(PathSegment s){ThrowIfDisposed();if(!float.IsFinite(s.A.X)||!float.IsFinite(s.A.Y)||!float.IsFinite(s.B.X)||!float.IsFinite(s.B.Y)||!float.IsFinite(s.C.X)||!float.IsFinite(s.C.Y))throw new ArgumentException("Path coordinates must be finite.");if(s.Verb==PathVerb.Close&&(segments.Count==0||segments[^1].Verb==PathVerb.Close))return;

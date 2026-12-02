@@ -38,7 +38,9 @@ public sealed class PixelBuffer : IDisposable
         => new(width, height, format, alpha, 0, true, clearPooled: true);
     // GPU windows need a CPU-visible buffer only for fallback and readback.
     internal static PixelBuffer RentDeferred(int width, int height)
-        => new(width, height, PixelFormat.Bgra8888, AlphaFormat.Premultiplied, 0, true, deferred: true);
+        => RentDeferred(width,height,PixelFormat.Bgra8888);
+    internal static PixelBuffer RentDeferred(int width,int height,PixelFormat format)
+        => new(width, height, format, AlphaFormat.Premultiplied, 0, true, deferred: true);
     internal bool HasDeferredStorage => data is null && storage is { IsAllocated: false };
     private byte[] ManagedData => data ??= storage!.Bytes;
 

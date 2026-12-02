@@ -53,6 +53,8 @@ internal static class Bench
         double scale=double.Parse(Value("--scale","1"),System.Globalization.CultureInfo.InvariantCulture);
         double seconds=double.Parse(Value("--seconds","5"),System.Globalization.CultureInfo.InvariantCulture);
         double warmup=double.Parse(Value("--warmup","2"),System.Globalization.CultureInfo.InvariantCulture);
+        int targetFps=int.Parse(Value("--fps","0"),System.Globalization.CultureInfo.InvariantCulture);
+        if (targetFps is < 0 or > 240) throw new ArgumentOutOfRangeException(nameof(targetFps));
         if(sceneName is not ("controls" or "scroll")||scale is not (1 or 1.5)||seconds is < .1 or > 60||warmup is < 0 or > 30)throw new ArgumentException("Invalid workload.");
         string output=Path.GetFullPath(Value("--output","artifacts/gpu-parity/manual"));Directory.CreateDirectory(output);
         string font=Path.GetFullPath(Value("--font","baseline/fonts/ZCOOLXiaoWei-Regular.ttf"));
@@ -127,10 +129,12 @@ internal static class Bench
         {
             var warm=Stopwatch.StartNew();do{Frame();}while(warm.Elapsed.TotalSeconds<warmup);
             Console.WriteLine("READY");Console.Out.Flush();
-            var times=new long[200000];var recording=new long[times.Length];var completion=new long[times.Length];
+            int capacity=targetFps>0 ? checked((int)Math.Ceiling(seconds*targetFps)+2) : 200000;
+            var times=new long[capacity];var recording=new long[times.Length];var completion=new long[times.Length];
             GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();
             using var process=Process.GetCurrentProcess();process.Refresh();
             long allocation=GC.GetTotalAllocatedBytes(true);double cpu=process.TotalProcessorTime.TotalMilliseconds;
+            int gen0=GC.CollectionCount(0),gen1=GC.CollectionCount(1),gen2=GC.CollectionCount(2);
 #if MANAGED
             var countersBefore=SimdSkiaGpuDiagnostics.GetStatistics();
 #endif
@@ -138,12 +142,22 @@ internal static class Bench
             var watch=Stopwatch.StartNew();int frames=0;
             while(watch.Elapsed.TotalSeconds<seconds)
             {
+                if (targetFps > 0)
+                {
+                    double delay=(double)frames/targetFps-watch.Elapsed.TotalSeconds;
+                    if (delay>0) Thread.Sleep(TimeSpan.FromSeconds(delay));
+                    if (watch.Elapsed.TotalSeconds>=seconds) break;
+                }
                 if(frames==times.Length)throw new InvalidOperationException("Timing capacity exhausted.");
                 var t=Frame();recording[frames]=t.Recording;completion[frames]=t.Completion;times[frames++]=t.Recording+t.Completion;
             }
             watch.Stop();double cpuMs=process.TotalProcessorTime.TotalMilliseconds-cpu;
             long bytes=GC.GetTotalAllocatedBytes(true)-allocation;
+            gen0=GC.CollectionCount(0)-gen0;gen1=GC.CollectionCount(1)-gen1;gen2=GC.CollectionCount(2)-gen2;
             Console.WriteLine("MEASURE_END");Console.Out.Flush();process.Refresh();
+            long workingSet=process.WorkingSet64,privateBytes=process.PrivateMemorySize64;
+            long retained=GC.GetTotalMemory(true);
+            var loh=GC.GetGCMemoryInfo().GenerationInfo[3];
             Array.Sort(times,0,frames);
             double Ms(long ticks)=>ticks*1000d/Stopwatch.Frequency;
             double Mean(long[] ticks){long total=0;for(int i=0;i<frames;i++)total+=ticks[i];return Ms(total)/frames;}
@@ -158,11 +172,13 @@ internal static class Bench
             if(!modules.Any(n=>n.Equals("libSkiaSharp.dll",StringComparison.OrdinalIgnoreCase)))throw new InvalidOperationException("Original native renderer not loaded.");
             object diagnostics=new{nativeReadbacks=gpu is null?0:frames};
 #endif
-            var result=new{backend,device,scene=sceneName,scale,width,height,frames,seconds=watch.Elapsed.TotalSeconds,
+            var result=new{backend,device,scene=sceneName,scale,width,height,frames,targetFps,seconds=watch.Elapsed.TotalSeconds,
                 runtime=Environment.Version.ToString(),mode=backend=="cpu"||backend.StartsWith("original-cpu",StringComparison.Ordinal)?"JIT CPU complete-frame":"JIT GPU complete-frame readback",nativeAot=false,wallMs=watch.Elapsed.TotalMilliseconds,fullOpacity=args.Contains("--full-opacity"),
                 meanMs=Mean(times),recordingMs=Mean(recording),completionMs=Mean(completion),p95Ms=Ms(times[(int)Math.Ceiling(frames*.95)-1]),
                 cpuMsPerFrame=cpuMs/frames,cpuPercentMachine=cpuMs/watch.Elapsed.TotalMilliseconds/Environment.ProcessorCount*100,
-                workingSetMiB=process.WorkingSet64/1048576d,privateMiB=process.PrivateMemorySize64/1048576d,allocatedBytesPerFrame=(double)bytes/frames,
+                workingSetMiB=workingSet/1048576d,privateMiB=privateBytes/1048576d,allocatedBytesPerFrame=(double)bytes/frames,
+                allocatedMiBPerSecond=bytes/1048576d/watch.Elapsed.TotalSeconds,gc0=gen0,gc1=gen1,gc2=gen2,
+                managedRetainedMiB=retained/1048576d,liveLohMiB=(loh.SizeAfterBytes-loh.FragmentationAfterBytes)/1048576d,
                 diagnostics,loadedModules=modules,fontSha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(font)))};
             File.WriteAllText(Path.Combine(output,"metrics.json"),JsonSerializer.Serialize(result,new JsonSerializerOptions{WriteIndented=true}));
             Frame(true);var raw=capture();for(int i=0;i<raw.Length;i+=4)(raw[i],raw[i+2])=(raw[i+2],raw[i]);

@@ -7,6 +7,23 @@ if(args is ["--footprint",var fontFile])
     FootprintBench.Run(fontFile);
     return;
 }
+if(args is [var fontMode,var registeredFile]&&fontMode is "--registered-font-memory" or "--span-font-memory")
+{
+    FootprintBench.Registered(registeredFile,fontMode=="--span-font-memory");
+    return;
+}
+if(args is ["--retained-frame",var rawFrame,var width,var height])
+{
+    FootprintBench.IdleFrame(rawFrame,int.Parse(width),int.Parse(height));
+    return;
+}
+if(args is ["--frame-wake-memory"])
+{
+    var warm=SimdSkia.FramebufferMemoryValidation.WakeAllocation(false);
+    var cold=SimdSkia.FramebufferMemoryValidation.WakeAllocation(true);
+    Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new{warmBytes=warm.Bytes,warmCollected=warm.Collected,coldBytes=cold.Bytes}));
+    return;
+}
 if(args is ["--installed-fallback"])
 {
     FootprintBench.Installed();
@@ -128,6 +145,7 @@ try
         stream.Dispose();Throws<ObjectDisposedException>(()=>stream.ReadByte());
     }
     Check(pagedFont.TryGetTable("glyf",out var exported)&&font.TryGetTable("glyf",out var original)&&exported.Span.SequenceEqual(original.Span),"Large explicit table exports are exact.");
+    Check(pagedFont.TryGetTable("glyf",out var exportedAgain)&&exportedAgain.Equals(exported),"A live large table export was copied twice.");
     if(OperatingSystem.IsWindows())Throws<IOException>(()=>File.WriteAllBytes(valid,bytes));
     string corrupt=Path.Combine(temp,"invalid-offset.ttf");var badBytes=(byte[])bytes.Clone();
     BinaryPrimitives.WriteUInt32BigEndian(badBytes.AsSpan(20),uint.MaxValue);File.WriteAllBytes(corrupt,badBytes);
@@ -137,6 +155,24 @@ try
     File.Move(renamed,valid);
     var eager=new SimdSkia.Avalonia.FontManager([valid,boldFile],found.DefaultFamily);
     Check(eager.LoadedFaceCount==2,"Explicit font files keep eager validation semantics.");
+    string editable=Path.Combine(temp,"explicit.ttf");File.WriteAllBytes(editable,bytes);
+    var explicitManager=new SimdSkia.Avalonia.FontManager([editable]);
+    using var explicitFace=Select(explicitManager,global::Avalonia.Media.FontWeight.Normal);
+    var explicitFont=((PlatformTypeface)explicitFace).Data.Font;
+    Check(explicitFont.TryGetTable("head",out var savedHead),"Cannot export the explicit font's head table.");
+    using var savedStream=explicitFont.OpenStream();
+    File.WriteAllBytes(editable,[0,1,2,3]);File.Delete(editable);
+    explicitFace.Dispose();
+    GC.Collect();GC.WaitForPendingFinalizers();
+    Check(savedStream.Length==bytes.Length&&System.Security.Cryptography.SHA256.HashData(savedStream).AsSpan().SequenceEqual(System.Security.Cryptography.SHA256.HashData(bytes)),
+        "An exported font stream did not survive rewriting/deleting the original and disposing the face.");
+    Check(font.TryGetTable("head",out var originalHead)&&originalHead.Span.SequenceEqual(savedHead.Span),"Escaped table data changed with the original file.");
+    Parallel.For(0,128,i=>
+    {
+        ushort glyph=(ushort)(i*(font.GlyphCount-1)/127);
+        if(!explicitFont.Outline(glyph).Segments.SequenceEqual(font.Outline(glyph).Segments)||explicitFont.GetGlyphBounds(glyph)!=font.GetGlyphBounds(glyph))
+            throw new InvalidOperationException("Private font snapshot changed a glyph outline or bounds.");
+    });
     string mutableFile=Path.Combine(temp,"mutable.ttf");File.WriteAllBytes(mutableFile,boldBytes);
     var changedFile=new SimdSkia.Avalonia.FontManager([mutableFile],found.DefaultFamily,supportedFacesOnly:true);
     File.WriteAllBytes(mutableFile,bytes);
@@ -158,6 +194,7 @@ using(var target=new SimdSkia.Avalonia.FramebufferTarget(framebuffer,_=>failing)
 }
 Check(failing.Disposed,"GPU resources must be disposed after a failed frame.");
 Console.WriteLine("PASS framebuffer failure cleanup and completion accounting");
+SimdSkia.FramebufferMemoryValidation.Run();
 
 long presentedBeforePreparation=SimdSkiaDiagnostics.FramesPresented;
 StartupPreparation.Start();var preparation=StartupPreparation.Pending;

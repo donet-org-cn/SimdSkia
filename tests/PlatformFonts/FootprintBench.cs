@@ -11,6 +11,107 @@ using FontManager = SimdSkia.Avalonia.FontManager;
 
 internal static class FootprintBench
 {
+    internal static void IdleFrame(string path,int width,int height)
+    {
+        using var original=new PixelBuffer(width,height,PixelFormat.Bgra8888,AlphaFormat.Premultiplied);
+        using(var file=File.OpenRead(path))file.ReadExactly(original.GetPixelSpan());
+        for(int i=0;i<11;i++)
+        {
+            long start=Stopwatch.GetTimestamp();
+            var frame=RetainedFrame.TryCapture(original)??throw new InvalidOperationException("Frame did not compact.");
+            double captureMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            start=Stopwatch.GetTimestamp();
+            using var restored=new PixelBuffer(width,height,original.Format,original.Alpha);
+            frame.Restore(restored);
+            double restoreMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            if(!restored.GetPixelSpan().SequenceEqual(original.GetPixelSpan()))throw new InvalidOperationException("Frame differs after restore.");
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new{i,captureMs,restoreMs,savedBytes=frame.ByteCount,rawBytes=original.ByteCount}));
+        }
+    }
+
+    internal static void Registered(string fontPath,bool fromSpan)
+    {
+        using var process=Process.GetCurrentProcess();
+        long initial=GC.GetTotalMemory(true);
+        long allocated=GC.GetAllocatedBytesForCurrentThread(),start=Stopwatch.GetTimestamp();
+        FontManager? manager=null;
+        IPlatformTypeface? face=null;
+        TrueTypeFont font;
+        if(fromSpan)font=ReadStandalone(fontPath);
+        else
+        {
+            manager=new FontManager([fontPath]);
+            if(!manager.TryCreateGlyphTypeface(manager.GetDefaultFontFamilyName(),FontStyle.Normal,FontWeight.Normal,FontStretch.Normal,out face))
+                throw new InvalidOperationException("Cannot select the registered font.");
+            font=((PlatformTypeface)face).Data.Font;
+        }
+        double registerMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        long registerBytes=GC.GetAllocatedBytesForCurrentThread()-allocated;
+        static int Bounds(TrueTypeFont font,int passes)
+        {
+            int checksum=0;
+            for(int pass=0;pass<passes;pass++)
+            for(int i=0;i<font.GlyphCount;i++)
+                checksum=unchecked(checksum*31+(int)font.GetGlyphBounds((ushort)((long)i*7919%font.GlyphCount)).Right);
+            return checksum;
+        }
+        long before=GC.GetAllocatedBytesForCurrentThread(),boundsStart=Stopwatch.GetTimestamp();
+        int boundsChecksum=Bounds(font,1);
+        double coldBoundsMs=Stopwatch.GetElapsedTime(boundsStart).TotalMilliseconds;
+        long coldBoundsBytes=GC.GetAllocatedBytesForCurrentThread()-before;
+        var warmup=Stopwatch.StartNew();
+        do{Bounds(font,8);}while(warmup.ElapsedMilliseconds<500);
+        before=GC.GetAllocatedBytesForCurrentThread();boundsStart=Stopwatch.GetTimestamp();
+        int warmChecksum=Bounds(font,80);
+        double warmBoundsNs=Stopwatch.GetElapsedTime(boundsStart).TotalNanoseconds/(80*font.GlyphCount);
+        long warmBoundsBytes=GC.GetAllocatedBytesForCurrentThread()-before;
+        int checksum=0;
+        for(int i=0;i<128;i++)
+        {
+            ushort glyph=(ushort)(i*(font.GlyphCount-1)/127);
+            checksum=unchecked(checksum*31+font.Outline(glyph).Segments.Length);
+        }
+        long retained=GC.GetTotalMemory(true)-initial;
+        process.Refresh();
+        using var exported=font.OpenStream();
+        long sequentialBytes=0;double sequentialMs=0;
+        if(manager is not null)
+        {
+            // Warm the registered face's content digest outside the one-way stream measurement.
+            using var input=File.OpenRead(fontPath);
+            if(!manager.TryCreateGlyphTypeface(input,FontSimulations.None,out var match))throw new InvalidOperationException();
+            match.Dispose();input.Position=0;
+            using var sequential=new Sequential(input);
+            before=GC.GetAllocatedBytesForCurrentThread();start=Stopwatch.GetTimestamp();
+            if(!manager.TryCreateGlyphTypeface(sequential,FontSimulations.None,out match)||!ReferenceEquals(((PlatformTypeface)match).Data.Font,font))
+                throw new InvalidOperationException("Sequential font stream failed to reuse the registered face.");
+            sequentialMs=Stopwatch.GetElapsedTime(start).TotalMilliseconds;sequentialBytes=GC.GetAllocatedBytesForCurrentThread()-before;
+            match.Dispose();
+        }
+        var result=new{registerMs,registerBytes,retained,checksum,boundsChecksum,warmChecksum,coldBoundsMs,coldBoundsBytes,warmBoundsNs,warmBoundsBytes,sequentialMs,sequentialBytes,
+            workingSet=process.WorkingSet64,privateBytes=process.PrivateMemorySize64,
+            exportedSha256=Convert.ToHexString(SHA256.HashData(exported))};
+        Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(result));
+        GC.KeepAlive(manager);face?.Dispose();
+    }
+    // The caller drops the input array before measuring the library's retained heap.
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static TrueTypeFont ReadStandalone(string path)=>new(File.ReadAllBytes(path));
+    private sealed class Sequential(Stream stream):Stream
+    {
+        public override bool CanRead=>true;
+        public override bool CanSeek=>false;
+        public override bool CanWrite=>false;
+        public override long Length=>throw new NotSupportedException();
+        public override long Position{get=>throw new NotSupportedException();set=>throw new NotSupportedException();}
+        public override int Read(byte[] buffer,int offset,int count)=>stream.Read(buffer,offset,Math.Min(count,701));
+        public override int Read(Span<byte> buffer)=>stream.Read(buffer[..Math.Min(buffer.Length,701)]);
+        public override void Flush()=>throw new NotSupportedException();
+        public override long Seek(long offset,SeekOrigin origin)=>throw new NotSupportedException();
+        public override void SetLength(long value)=>throw new NotSupportedException();
+        public override void Write(byte[] buffer,int offset,int count)=>throw new NotSupportedException();
+    }
+
     internal static void Installed()
     {
         var installed=SimdSkiaSystemFonts.Discover();

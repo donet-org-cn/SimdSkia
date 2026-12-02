@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <PropertyGroup Condition="'$(ExtraGeometryBenchmarks)' == 'true'">
+    <DefineConstants>$(DefineConstants);EXTRA_GEOMETRY</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PublishedBaseline)' == 'true'">
+    <PackageReference Include="SimdSkia.Pdf" Version="[0.1.13]" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PublishedBaseline)' != 'true'">
+    <ProjectReference Include="../../src/SimdSkia.Pdf/SimdSkia.Pdf.csproj" />
+  </ItemGroup>
+</Project>

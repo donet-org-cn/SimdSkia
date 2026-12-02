@@ -30,13 +30,11 @@ internal sealed partial class DrawingContext:IDrawingContextImplWithEffects
     private Stack<RenderOptions> renderStack=>scratch.RenderOptions;
     private Stack<TextOptions> textStack=>scratch.TextOptions;
     private Stack<Group> groups=>scratch.Groups;
-    private Stack<GroupScope> groupScopes=>scratch.GroupScopes;
     private RectF? dirty;
-    private int activeLayers;
+    private int opaqueDepth;
     private int originX,originY;
     private enum GroupKind {Opacity,Layer,Mask,Effect}
-    private readonly record struct GroupScope(GroupKind Kind,bool HasLayer);
-    private readonly record struct Group(PixelBuffer Parent,ICanvasBackend Canvas,RectF? Clip,CoverageClip? Coverage,byte Opacity,IBrush? Mask,Rect Bounds,RectF? ParentDirty,Matrix3 Matrix,FilterSpec? Filter=null,int OffsetX=0,int OffsetY=0);
+    private readonly record struct Group(GroupKind Kind,int ParentOpaqueDepth,PixelBuffer Parent,ICanvasBackend Canvas,RectF? Clip,CoverageClip? Coverage,byte Opacity,IBrush? Mask,Rect Bounds,RectF? ParentDirty,Matrix3 Matrix,FilterSpec? Filter=null,int OffsetX=0,int OffsetY=0);
     // Reuse only empty internal storage. Public context wrappers are never
     // recycled, so a disposed context cannot become valid in a later frame.
     private sealed class FrameScratch
@@ -45,14 +43,14 @@ internal sealed partial class DrawingContext:IDrawingContextImplWithEffects
         internal readonly Stack<RenderOptions> RenderOptions=[];
         internal readonly Stack<TextOptions> TextOptions=[];
         internal readonly Stack<Group> Groups=[];
-        internal readonly Stack<GroupScope> GroupScopes=[];
+        internal CpuOpacityLayer? IdleOpacityLayer;
         private static readonly object gate=new();
         private static readonly Stack<FrameScratch> pool=new(8);
         internal static FrameScratch Rent(){lock(gate)return pool.TryPop(out var value)?value:new();}
         internal static void Return(FrameScratch value)
         {
-            value.Clips.Clear();value.RenderOptions.Clear();value.TextOptions.Clear();value.Groups.Clear();value.GroupScopes.Clear();
-            if(value.Clips.EnsureCapacity(0)>64||value.RenderOptions.EnsureCapacity(0)>64||value.TextOptions.EnsureCapacity(0)>64||value.Groups.EnsureCapacity(0)>16||value.GroupScopes.EnsureCapacity(0)>64)return;
+            value.Clips.Clear();value.RenderOptions.Clear();value.TextOptions.Clear();value.Groups.Clear();
+            if(value.Clips.EnsureCapacity(0)>64||value.RenderOptions.EnsureCapacity(0)>64||value.TextOptions.EnsureCapacity(0)>64||value.Groups.EnsureCapacity(0)>16)return;
             lock(gate)if(pool.Count<8)pool.Push(value);
         }
     }
@@ -87,14 +85,28 @@ internal sealed partial class DrawingContext:IDrawingContextImplWithEffects
     private void Execute(DrawingCommand command)
     {
         using var measurement=SimdSkiaDiagnostics.Measure(command.Kind==CommandKind.DrawGlyphRun?"glyph-run":command.Kind==CommandKind.FillPath?command.Paint.Shader is null?"path-solid":"path-gradient":command.Kind==CommandKind.DrawImage?"image":"rectangle");
-        Check();if(rootBackend is not null and not RasterCanvas&&canvas is RasterCanvas)SimdSkiaDiagnostics.SoftwareLayerCommand();
-        canvas.Execute(command with {Clip=clip,CoverageClip=coverageClip,CurveTolerance=0.015625f});
-        if(activeLayers==0)return;
-        var bounds=command.GlyphRun?.Bounds??command.Path?.ControlBounds??command.Rectangle;var m=command.Transform;
-        var a=m.Map(bounds.Left,bounds.Top);var b=m.Map(bounds.Right,bounds.Top);var c=m.Map(bounds.Left,bounds.Bottom);var d=m.Map(bounds.Right,bounds.Bottom);
-        var area=Intersect(clip,new RectF(Math.Min(Math.Min(a.X,b.X),Math.Min(c.X,d.X))-1,Math.Min(Math.Min(a.Y,b.Y),Math.Min(c.Y,d.Y))-1,Math.Max(Math.Max(a.X,b.X),Math.Max(c.X,d.X))+1,Math.Max(Math.Max(a.Y,b.Y),Math.Max(c.Y,d.Y))+1));
-        area=Intersect(area,new(0,0,target.Width,target.Height));if(area.IsEmpty)return;
+        Check();if(rootBackend is not null and not RasterCanvas && canvas is (RasterCanvas or CpuOpacityLayer))SimdSkiaDiagnostics.SoftwareLayerCommand();
+        var drawing=command with {Clip=clip,CoverageClip=coverageClip,CurveTolerance=0.015625f};
+        if(groups.Count==0){canvas.Execute(drawing);return;}
+        var area=GroupDrawBounds(command);
+        if(canvas is CpuOpacityLayer compact)compact.Draw(drawing,area);
+        else canvas.Execute(drawing);
+        if(area.IsEmpty)return;
         dirty=dirty is {} old?new(Math.Min(area.Left,old.Left),Math.Min(area.Top,old.Top),Math.Max(area.Right,old.Right),Math.Max(area.Bottom,old.Bottom)):area;
+    }
+
+    private RectF GroupDrawBounds(in DrawingCommand command)
+    {
+        var extent=Intersect(clip,new(0,0,target.Width,target.Height));
+        if (coverageClip is not null) extent=Intersect(extent,coverageClip.Bounds);
+        if (command.Path?.FillRule is FillRule.InverseEvenOdd or FillRule.InverseWinding) return extent;
+        var bounds=command.GlyphRun?.Bounds??command.Path?.ControlBounds??command.Rectangle;
+        var m=command.Transform;
+        var a=m.Map(bounds.Left,bounds.Top);var b=m.Map(bounds.Right,bounds.Top);
+        var c=m.Map(bounds.Left,bounds.Bottom);var d=m.Map(bounds.Right,bounds.Bottom);
+        var area=new RectF(Math.Min(Math.Min(a.X,b.X),Math.Min(c.X,d.X))-1,Math.Min(Math.Min(a.Y,b.Y),Math.Min(c.Y,d.Y))-1,
+            Math.Max(Math.Max(a.X,b.X),Math.Max(c.X,d.X))+1,Math.Max(Math.Max(a.Y,b.Y),Math.Max(c.Y,d.Y))+1);
+        return !float.IsFinite(area.Left+area.Top+area.Right+area.Bottom) ? extent : Intersect(extent,area);
     }
     private static Geometry Shape(RoundedRect rect,ShapeKind kind=ShapeKind.Rounded)
     {
@@ -119,7 +131,7 @@ internal sealed partial class DrawingContext:IDrawingContextImplWithEffects
         }
     }
     public void Clear(Color color)
-    {Check();if(clip is null&&coverageClip is null&&activeLayers==0)canvas.Execute(DrawingCommand.Clear(ConvertTo.Color(color)));else Execute(DrawingCommand.FillRectangle(new(0,0,target.Width,target.Height),Matrix3.Identity,new(ConvertTo.Color(color),CompositeMode.Source)));}
+    {Check();if(clip is null&&coverageClip is null&&groups.Count==0)canvas.Execute(DrawingCommand.Clear(ConvertTo.Color(color)));else Execute(DrawingCommand.FillRectangle(new(0,0,target.Width,target.Height),Matrix3.Identity,new(ConvertTo.Color(color),CompositeMode.Source)));}
     public void DrawGeometry(IBrush? brush,IPen? pen,IGeometryImpl geometry)=>DrawGeometry(brush,pen,geometry,null,null);
     private void DrawGeometry(IBrush? brush,IPen? pen,IGeometryImpl geometry,AnalyticShape? fillShape,AnalyticShape? strokeShape)
     {
@@ -327,10 +339,11 @@ internal sealed partial class DrawingContext:IDrawingContextImplWithEffects
     private void BeginGroup(GroupKind kind,byte opacity,IBrush? mask,Rect bounds,FilterSpec? filter=null)
     {
         using var measurement=SimdSkiaDiagnostics.Measure("push-group");
-        Check();using var validation=mask is not null?CreatePaint(mask,bounds,Antialias):default;
+        Check();
         // Avalonia pushes opacity 1 for ordinary visuals. Retain the balanced
         // scope, but no saved state or dirty bounds are needed without a layer.
-        if(opacity==255&&mask is null&&kind==GroupKind.Opacity){groupScopes.Push(new(kind,false));return;}
+        if(opacity==255&&mask is null&&kind==GroupKind.Opacity){opaqueDepth++;return;}
+        using var validation=mask is not null?CreatePaint(mask,bounds,Antialias):default;
         // Only pixels that can reach the restore clip are needed. Layer bounds
         // are hints and do NOT crop arbitrary opacity/layer content. A mask is
         // zero outside its actual bounds; filters additionally need their halo.
@@ -348,22 +361,48 @@ internal sealed partial class DrawingContext:IDrawingContextImplWithEffects
         // A device backend keeps the layer on its device; otherwise a CPU layer.
         PixelBuffer buffer;ICanvasBackend next;
         if(canvas is ILayerBackendProvider provider&&provider.TryCreateLayer(width,height,target.Format,out var devicePixels,out var deviceCanvas)){buffer=devicePixels;next=deviceCanvas;}
+        else if(kind==GroupKind.Opacity && (long)width*height>=65536)
+        {
+            // While drawing a compact layer only the dimensions and format of
+            // its logical surface are used. Reuse the parent's descriptor if it fits.
+            buffer=width==target.Width && height==target.Height ? target : PixelBuffer.RentDeferred(width,height,target.Format);
+            var compact=scratch.IdleOpacityLayer??new CpuOpacityLayer();
+            scratch.IdleOpacityLayer=null;
+            compact.Open(buffer);
+            next=compact;
+        }
         else{buffer=PixelBuffer.Rent(width,height,target.Format,AlphaFormat.Premultiplied);next=new RasterCanvas(buffer);}
-        groups.Push(new(target,canvas,clip,coverageClip,opacity,mask,bounds,dirty,DeviceMatrix,filter,x,y));groupScopes.Push(new(kind,true));activeLayers++;target=buffer;canvas=next;dirty=null;originX+=x;originY+=y;
+        groups.Push(new(kind,opaqueDepth,target,canvas,clip,coverageClip,opacity,mask,bounds,dirty,DeviceMatrix,filter,x,y));opaqueDepth=0;target=buffer;canvas=next;dirty=null;originX+=x;originY+=y;
         // Apply the existing clip exactly once when restoring this group.
         coverageClip=null;clip=null;
     }
     private void EndGroup(GroupKind kind)
     {
         using var measurement=SimdSkiaDiagnostics.Measure("pop-group");
-        Check();if(!groupScopes.TryPeek(out var scope)||scope.Kind!=kind)throw new InvalidOperationException($"Unbalanced {kind} stack.");groupScopes.Pop();if(!scope.HasLayer)return;
-        var state=groups.Pop();
-        activeLayers--;
+        Check();
+        if(opaqueDepth>0)
+        {
+            if(kind!=GroupKind.Opacity)throw new InvalidOperationException($"Unbalanced {kind} stack.");
+            opaqueDepth--;return;
+        }
+        if(!groups.TryPeek(out var state)||state.Kind!=kind)throw new InvalidOperationException($"Unbalanced {kind} stack.");
+        groups.Pop();opaqueDepth=state.ParentOpaqueDepth;
         var layer=target;var region=dirty;var layerCanvas=canvas;
+        int contentX=0,contentY=0;
+        if(layerCanvas is CpuOpacityLayer compact && compact.TakePixels(out contentX,out contentY) is { } actual)
+        {
+            if(!ReferenceEquals(layer,state.Parent))layer.Dispose();
+            layer=actual;
+            if(region is { } r)region=CpuOpacityLayer.Offset(r,-contentX,-contentY);
+        }
         // A CPU layer is complete once disposed. A device layer stays alive until
         // its effect was encoded; its pixels are then sampled in place.
         var device=layerCanvas as IFilterBackend;
-        if(device is null)layerCanvas.Dispose();
+        if(device is null)
+        {
+            layerCanvas.Dispose();
+            if(layerCanvas is CpuOpacityLayer finished)scratch.IdleOpacityLayer??=finished;
+        }
         target=state.Parent;canvas=state.Canvas!;clip=state.Clip;coverageClip=state.Coverage;dirty=state.ParentDirty;originX-=state.OffsetX;originY-=state.OffsetY;
         PixelBuffer? filtered=null;
         try
@@ -386,14 +425,14 @@ internal sealed partial class DrawingContext:IDrawingContextImplWithEffects
                 renderer.Execute(DrawingCommand.FillRectangle(ConvertTo.Rect(state.Bounds),maskMatrix,maskPaint.Paint) with {CurveTolerance=0.015625f,Clip=area});
                 for(int y=(int)area.Top;y<(int)area.Bottom;y++){var row=image.GetRowSpan(y);var alpha=mask.GetRowSpan(y);for(int x=(int)area.Left;x<(int)area.Right;x++)for(int c=0;c<4;c++)row[x*4+c]=PixelBuffer.Multiply(row[x*4+c],alpha[x*4+3]);}
             }
-            var destination=new RectF(area.Left+state.OffsetX,area.Top+state.OffsetY,area.Right+state.OffsetX,area.Bottom+state.OffsetY);
+            var destination=CpuOpacityLayer.Offset(area,state.OffsetX+contentX,state.OffsetY+contentY);
             Execute(new(CommandKind.DrawImage,destination,Matrix3.Identity,new(new(255,255,255,state.Opacity),CompositeMode.SourceOver))
             {Image=image,ImageSource=area,Sampling=ImageSampling.Nearest});
         }
         finally
         {
             try{if(device is not null)layerCanvas.Dispose();}
-            finally{filtered?.Dispose();layer.Dispose();}
+            finally{filtered?.Dispose();if(!ReferenceEquals(layer,state.Parent))layer.Dispose();}
         }
     }
     public void PushLayer(Rect bounds)=>BeginGroup(GroupKind.Layer,255,null,bounds);
@@ -410,7 +449,7 @@ internal sealed partial class DrawingContext:IDrawingContextImplWithEffects
     public void Dispose()
     {
         if(disposed)return;disposed=true;
-        bool unbalanced=groupScopes.Count>0||clips.Count>0||renderStack.Count>0||textStack.Count>0;
+        bool unbalanced=opaqueDepth>0||groups.Count>0||clips.Count>0||renderStack.Count>0||textStack.Count>0;
         bool success=false;
         try
         {

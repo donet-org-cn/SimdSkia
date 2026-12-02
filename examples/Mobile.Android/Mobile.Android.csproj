@@ -23,7 +23,6 @@
     <AndroidAsset Include="../../LICENSE" Link="Licenses/SimdSkia-MIT.txt" />
     <AndroidAsset Include="../../docs/licenses/Avalonia-MIT.txt" Link="Licenses/Avalonia-MIT.txt" />
     <AndroidAsset Include="../../docs/licenses/Apache-2.0.txt" Link="Licenses/AndroidX-Apache-2.0.txt" />
-    <AndroidAsset Include="../../docs/licenses/Clipper2-BSL-1.0.txt" Link="Licenses/Clipper2-BSL-1.0.txt" />
     <AndroidAsset Include="../../docs/licenses/Sdcb.SimdCodecs-MIT.txt" Link="Licenses/Sdcb.SimdCodecs-MIT.txt" />
   </ItemGroup>
   <Import Project="../../src/SimdSkia.Avalonia.Android/buildTransitive/SimdSkia.Avalonia.Android.targets" Condition="'$(UsePackedSimdSkia)' != 'true'" />

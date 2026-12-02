@@ -19,7 +19,7 @@ public partial class SKBitmap
     public static SKBitmap Decode(string filename,SKImageInfo bitmapInfo){ArgumentNullException.ThrowIfNull(filename);using var stream=File.OpenRead(filename);return Decode(stream,bitmapInfo);}
     public static SKBitmap Decode(Stream stream,SKImageInfo bitmapInfo){ArgumentNullException.ThrowIfNull(stream);using var codec=SKCodec.Create(stream);return codec is null?null!:Decode(codec,bitmapInfo);}
     public static SKImageInfo DecodeBounds(byte[] buffer){ArgumentNullException.ThrowIfNull(buffer);return DecodeBounds(buffer.AsSpan());}
-    public static SKImageInfo DecodeBounds(ReadOnlySpan<byte> buffer){using var data=SKData.CreateCopy(buffer);return DecodeBounds(data);}
+    public static SKImageInfo DecodeBounds(ReadOnlySpan<byte> buffer){using var codec=SKCodec.Create(buffer);return codec?.Info??default;}
     public static SKImageInfo DecodeBounds(SKData data){ArgumentNullException.ThrowIfNull(data);using var codec=SKCodec.Create(data);return codec?.Info??default;}
     public static SKImageInfo DecodeBounds(string filename){ArgumentNullException.ThrowIfNull(filename);using var stream=File.OpenRead(filename);return DecodeBounds(stream);}
     public static SKImageInfo DecodeBounds(Stream stream){ArgumentNullException.ThrowIfNull(stream);using var codec=SKCodec.Create(stream);return codec?.Info??default;}

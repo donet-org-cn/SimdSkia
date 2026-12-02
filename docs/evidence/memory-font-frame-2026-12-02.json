@@ -1,0 +1,1457 @@
+{
+  "date": "2026-12-02",
+  "machine": {
+    "cpu": "Intel Core i7-12700",
+    "logicalProcessors": 20,
+    "gpu": "NVIDIA GeForce RTX 3060",
+    "os": "Windows x64",
+    "sdk": "10.0.403",
+    "jitRuntime": "10.0.15",
+    "aotRuntime": "10.0.14"
+  },
+  "baseline": {
+    "public": "SimdSkia NuGet 0.1.13",
+    "previous": "local rendering follow-up on 2026-12-02",
+    "native": "Avalonia.Skia 12.1.5 / ANGLE D3D11"
+  },
+  "measurement": {
+    "gpu": "1000x720, complete readback, full opacity groups, 2 s warmup, 16 FPS for 60 s",
+    "referenceOrder": [
+      [
+        "previous",
+        "pre-reuse candidate",
+        "native",
+        "public"
+      ],
+      [
+        "native",
+        "pre-reuse candidate",
+        "previous"
+      ],
+      [
+        "pre-reuse candidate",
+        "previous",
+        "native"
+      ]
+    ],
+    "finalDirect2DOrder": [
+      [
+        "previous",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "previous"
+      ],
+      [
+        "candidate",
+        "previous"
+      ]
+    ],
+    "cpu": "600 headless JIT frames, Win32 AOT hidden window, 15 s paced at 60 FPS after 2 s warmup",
+    "cpuOrder": [
+      [
+        "previous",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "previous"
+      ],
+      [
+        "previous",
+        "candidate"
+      ]
+    ],
+    "processMemory": "Working set and private bytes sampled before the final forced collection. Retained heap and live LOH sampled after collection. GC counters exclude the forced collections.",
+    "font": "Five fresh processes per engine. One 6,313,808 B ZCOOL font, 7,019 distinct glyphs, 128 outline reads, 80 warm passes. Standalone span entry includes reading the input file."
+  },
+  "paced": {
+    "previous": [
+      {
+        "backend": "direct2d",
+        "device": "Direct2D: NVIDIA GeForce RTX 3060",
+        "frames": 960,
+        "seconds": 60.009706,
+        "meanMs": 4.210182083333334,
+        "cpuMsPerFrame": 6.217447916666667,
+        "allocatedBytesPerFrame": 3617.675,
+        "allocatedMiBPerSecond": 0.05519241142925748,
+        "workingSetMiB": 137,
+        "privateMiB": 123.22265625,
+        "managedRetainedMiB": 17.420005798339844,
+        "liveLohMiB": 14.545059204101562,
+        "gc0": 0,
+        "gc1": 0,
+        "gc2": 0,
+        "imageSha256": "ac05ff9c61d349dbb8d696f41a2c04d78a93882a7635b73ad95d8d18bd71af52",
+        "diagnostics": {
+          "gpuCommands": 60480,
+          "cpuFallbackCommands": 0,
+          "completedBatches": 960
+        }
+      },
+      {
+        "backend": "direct2d",
+        "device": "Direct2D: NVIDIA GeForce RTX 3060",
+        "frames": 960,
+        "seconds": 60.0005938,
+        "meanMs": 4.076667916666667,
+        "cpuMsPerFrame": 4.768880208333333,
+        "allocatedBytesPerFrame": 3617.675,
+        "allocatedMiBPerSecond": 0.0552007934178275,
+        "workingSetMiB": 137.0546875,
+        "privateMiB": 123.29296875,
+        "managedRetainedMiB": 17.466880798339844,
+        "liveLohMiB": 14.63885498046875,
+        "gc0": 0,
+        "gc1": 0,
+        "gc2": 0,
+        "imageSha256": "ac05ff9c61d349dbb8d696f41a2c04d78a93882a7635b73ad95d8d18bd71af52",
+        "diagnostics": {
+          "gpuCommands": 60480,
+          "cpuFallbackCommands": 0,
+          "completedBatches": 960
+        }
+      },
+      {
+        "backend": "direct2d",
+        "device": "Direct2D: NVIDIA GeForce RTX 3060",
+        "frames": 960,
+        "seconds": 60.0029986,
+        "meanMs": 4.477054270833333,
+        "cpuMsPerFrame": 5.729166666666667,
+        "allocatedBytesPerFrame": 3617.675,
+        "allocatedMiBPerSecond": 0.05519858108059255,
+        "workingSetMiB": 136.9140625,
+        "privateMiB": 122.8359375,
+        "managedRetainedMiB": 17.419944763183594,
+        "liveLohMiB": 14.545059204101562,
+        "gc0": 0,
+        "gc1": 0,
+        "gc2": 0,
+        "imageSha256": "ac05ff9c61d349dbb8d696f41a2c04d78a93882a7635b73ad95d8d18bd71af52",
+        "diagnostics": {
+          "gpuCommands": 60480,
+          "cpuFallbackCommands": 0,
+          "completedBatches": 960
+        }
+      }
+    ],
+    "candidate": [
+      {
+        "backend": "direct2d",
+        "device": "Direct2D: NVIDIA GeForce RTX 3060",
+        "frames": 960,
+        "seconds": 60.0008157,
+        "meanMs": 4.239668020833333,
+        "cpuMsPerFrame": 5.354817708333333,
+        "allocatedBytesPerFrame": 3617.675,
+        "allocatedMiBPerSecond": 0.05520058926966857,
+        "workingSetMiB": 131.98046875,
+        "privateMiB": 118.12890625,
+        "managedRetainedMiB": 9.583778381347656,
+        "liveLohMiB": 6.22796630859375,
+        "gc0": 0,
+        "gc1": 0,
+        "gc2": 0,
+        "imageSha256": "ac05ff9c61d349dbb8d696f41a2c04d78a93882a7635b73ad95d8d18bd71af52",
+        "diagnostics": {
+          "gpuCommands": 60480,
+          "cpuFallbackCommands": 0,
+          "completedBatches": 960
+        }
+      },
+      {
+        "backend": "direct2d",
+        "device": "Direct2D: NVIDIA GeForce RTX 3060",
+        "frames": 960,
+        "seconds": 60.0017899,
+        "meanMs": 4.149507604166667,
+        "cpuMsPerFrame": 3.2389322916666665,
+        "allocatedBytesPerFrame": 3617.675,
+        "allocatedMiBPerSecond": 0.05519969302283733,
+        "workingSetMiB": 132.203125,
+        "privateMiB": 117.82421875,
+        "managedRetainedMiB": 9.583717346191406,
+        "liveLohMiB": 6.22796630859375,
+        "gc0": 0,
+        "gc1": 0,
+        "gc2": 0,
+        "imageSha256": "ac05ff9c61d349dbb8d696f41a2c04d78a93882a7635b73ad95d8d18bd71af52",
+        "diagnostics": {
+          "gpuCommands": 60480,
+          "cpuFallbackCommands": 0,
+          "completedBatches": 960
+        }
+      },
+      {
+        "backend": "direct2d",
+        "device": "Direct2D: NVIDIA GeForce RTX 3060",
+        "frames": 960,
+        "seconds": 60.0070079,
+        "meanMs": 3.9332894791666666,
+        "cpuMsPerFrame": 5.615234375,
+        "allocatedBytesPerFrame": 3617.675,
+        "allocatedMiBPerSecond": 0.05519489305016292,
+        "workingSetMiB": 132.05859375,
+        "privateMiB": 117.8984375,
+        "managedRetainedMiB": 9.630653381347656,
+        "liveLohMiB": 6.3217620849609375,
+        "gc0": 0,
+        "gc1": 0,
+        "gc2": 0,
+        "imageSha256": "ac05ff9c61d349dbb8d696f41a2c04d78a93882a7635b73ad95d8d18bd71af52",
+        "diagnostics": {
+          "gpuCommands": 60480,
+          "cpuFallbackCommands": 0,
+          "completedBatches": 960
+        }
+      }
+    ],
+    "native": [
+      {
+        "backend": "original-angle-d3d11",
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.1088)",
+        "frames": 960,
+        "seconds": 60.0028429,
+        "meanMs": 5.582474166666667,
+        "cpuMsPerFrame": 5.501302083333333,
+        "allocatedBytesPerFrame": 5432.041666666667,
+        "allocatedMiBPerSecond": 0.08288245086171836,
+        "workingSetMiB": 147.67578125,
+        "privateMiB": 136.03125,
+        "managedRetainedMiB": 4.897193908691406,
+        "liveLohMiB": 2.7466049194335938,
+        "gc0": 0,
+        "gc1": 0,
+        "gc2": 0,
+        "imageSha256": "08261e0f16eda7bc7481834581aee1e32503bff4d0ce1041b91e56c6e892b43e",
+        "diagnostics": {
+          "nativeReadbacks": 960
+        }
+      },
+      {
+        "backend": "original-angle-d3d11",
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.1088)",
+        "frames": 960,
+        "seconds": 60.0060409,
+        "meanMs": 5.973801458333333,
+        "cpuMsPerFrame": 10.465494791666666,
+        "allocatedBytesPerFrame": 5433.791666666667,
+        "allocatedMiBPerSecond": 0.08290473386445694,
+        "workingSetMiB": 148.03125,
+        "privateMiB": 137.30078125,
+        "managedRetainedMiB": 4.897193908691406,
+        "liveLohMiB": 2.7466049194335938,
+        "gc0": 0,
+        "gc1": 0,
+        "gc2": 0,
+        "imageSha256": "08261e0f16eda7bc7481834581aee1e32503bff4d0ce1041b91e56c6e892b43e",
+        "diagnostics": {
+          "nativeReadbacks": 960
+        }
+      },
+      {
+        "backend": "original-angle-d3d11",
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.1088)",
+        "frames": 960,
+        "seconds": 60.0055537,
+        "meanMs": 5.888582291666666,
+        "cpuMsPerFrame": 9.1796875,
+        "allocatedBytesPerFrame": 5432.041666666667,
+        "allocatedMiBPerSecond": 0.08287870657916546,
+        "workingSetMiB": 148.0234375,
+        "privateMiB": 140.0234375,
+        "managedRetainedMiB": 4.897132873535156,
+        "liveLohMiB": 2.7466049194335938,
+        "gc0": 0,
+        "gc1": 0,
+        "gc2": 0,
+        "imageSha256": "08261e0f16eda7bc7481834581aee1e32503bff4d0ce1041b91e56c6e892b43e",
+        "diagnostics": {
+          "nativeReadbacks": 960
+        }
+      }
+    ],
+    "public": [
+      {
+        "backend": "direct2d",
+        "device": "Direct2D: NVIDIA GeForce RTX 3060",
+        "frames": 960,
+        "seconds": 60.011708,
+        "meanMs": 4.476429166666667,
+        "cpuMsPerFrame": 6.4453125,
+        "allocatedBytesPerFrame": 3721.675,
+        "allocatedMiBPerSecond": 0.05677717466483009,
+        "workingSetMiB": 139.31640625,
+        "privateMiB": 122.07421875,
+        "managedRetainedMiB": 20.21154022216797,
+        "liveLohMiB": 17.385459899902344,
+        "gc0": 0,
+        "gc1": 0,
+        "gc2": 0,
+        "imageSha256": "002c0b0af06e5620f8ef84c70e8d7634ffe2bec4e22867b8be01bd1c3344cabf",
+        "diagnostics": {
+          "gpuCommands": 60480,
+          "cpuFallbackCommands": 0,
+          "completedBatches": 960
+        }
+      }
+    ]
+  },
+  "throughput": {
+    "candidate": [
+      {
+        "backend": "direct2d",
+        "device": "Direct2D: NVIDIA GeForce RTX 3060",
+        "frames": 8470,
+        "seconds": 8.0003042,
+        "meanMs": 0.9439693388429752,
+        "cpuMsPerFrame": 1.374335891381346,
+        "allocatedBytesPerFrame": 3616.511924439197,
+        "allocatedMiBPerSecond": 3.651462944503371,
+        "workingSetMiB": 137.35546875,
+        "privateMiB": 128.046875,
+        "managedRetainedMiB": 14.238426208496094,
+        "liveLohMiB": 10.805671691894531,
+        "gc0": 2,
+        "gc1": 0,
+        "gc2": 0,
+        "imageSha256": "ac05ff9c61d349dbb8d696f41a2c04d78a93882a7635b73ad95d8d18bd71af52",
+        "diagnostics": {
+          "gpuCommands": 533610,
+          "cpuFallbackCommands": 0,
+          "completedBatches": 8470
+        }
+      },
+      {
+        "backend": "direct2d",
+        "device": "Direct2D: NVIDIA GeForce RTX 3060",
+        "frames": 8961,
+        "seconds": 8.00068,
+        "meanMs": 0.8922761633746233,
+        "cpuMsPerFrame": 1.314724919093851,
+        "allocatedBytesPerFrame": 3616.4838745675706,
+        "allocatedMiBPerSecond": 3.8629242912057555,
+        "workingSetMiB": 137.44140625,
+        "privateMiB": 128.32421875,
+        "managedRetainedMiB": 14.285301208496094,
+        "liveLohMiB": 10.899467468261719,
+        "gc0": 2,
+        "gc1": 0,
+        "gc2": 0,
+        "imageSha256": "ac05ff9c61d349dbb8d696f41a2c04d78a93882a7635b73ad95d8d18bd71af52",
+        "diagnostics": {
+          "gpuCommands": 564543,
+          "cpuFallbackCommands": 0,
+          "completedBatches": 8961
+        }
+      },
+      {
+        "backend": "direct2d",
+        "device": "Direct2D: NVIDIA GeForce RTX 3060",
+        "frames": 8574,
+        "seconds": 8.0007336,
+        "meanMs": 0.9325302542570563,
+        "cpuMsPerFrame": 1.3394419174247725,
+        "allocatedBytesPerFrame": 3616.505714952181,
+        "allocatedMiBPerSecond": 3.6960931819026803,
+        "workingSetMiB": 137.484375,
+        "privateMiB": 127.48046875,
+        "managedRetainedMiB": 14.238426208496094,
+        "liveLohMiB": 10.805671691894531,
+        "gc0": 2,
+        "gc1": 0,
+        "gc2": 0,
+        "imageSha256": "ac05ff9c61d349dbb8d696f41a2c04d78a93882a7635b73ad95d8d18bd71af52",
+        "diagnostics": {
+          "gpuCommands": 540162,
+          "cpuFallbackCommands": 0,
+          "completedBatches": 8574
+        }
+      }
+    ],
+    "native": [
+      {
+        "backend": "original-angle-d3d11",
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.1088)",
+        "frames": 3163,
+        "seconds": 8.001708,
+        "meanMs": 2.528508125197597,
+        "cpuMsPerFrame": 2.8700995889977867,
+        "allocatedBytesPerFrame": 5432.012646221941,
+        "allocatedMiBPerSecond": 2.047751968162805,
+        "workingSetMiB": 156.34375,
+        "privateMiB": 150.109375,
+        "managedRetainedMiB": 9.581832885742188,
+        "liveLohMiB": 7.449333190917969,
+        "gc0": 1,
+        "gc1": 0,
+        "gc2": 0,
+        "imageSha256": "08261e0f16eda7bc7481834581aee1e32503bff4d0ce1041b91e56c6e892b43e",
+        "diagnostics": {
+          "nativeReadbacks": 3163
+        }
+      },
+      {
+        "backend": "original-angle-d3d11",
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.1088)",
+        "frames": 2976,
+        "seconds": 8.0015511,
+        "meanMs": 2.68761061827957,
+        "cpuMsPerFrame": 3.024193548387097,
+        "allocatedBytesPerFrame": 5432.013440860215,
+        "allocatedMiBPerSecond": 1.926724706394446,
+        "workingSetMiB": 155.9765625,
+        "privateMiB": 150.73046875,
+        "managedRetainedMiB": 9.581832885742188,
+        "liveLohMiB": 7.449333190917969,
+        "gc0": 1,
+        "gc1": 0,
+        "gc2": 0,
+        "imageSha256": "08261e0f16eda7bc7481834581aee1e32503bff4d0ce1041b91e56c6e892b43e",
+        "diagnostics": {
+          "nativeReadbacks": 2976
+        }
+      },
+      {
+        "backend": "original-angle-d3d11",
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.1088)",
+        "frames": 3004,
+        "seconds": 8.0000322,
+        "meanMs": 2.6616243675099867,
+        "cpuMsPerFrame": 2.9075815579227697,
+        "allocatedBytesPerFrame": 5432.013315579227,
+        "allocatedMiBPerSecond": 1.9452217008171269,
+        "workingSetMiB": 155.9609375,
+        "privateMiB": 150.1328125,
+        "managedRetainedMiB": 9.581832885742188,
+        "liveLohMiB": 7.449333190917969,
+        "gc0": 1,
+        "gc1": 0,
+        "gc2": 0,
+        "imageSha256": "08261e0f16eda7bc7481834581aee1e32503bff4d0ce1041b91e56c6e892b43e",
+        "diagnostics": {
+          "nativeReadbacks": 3004
+        }
+      }
+    ]
+  },
+  "jit": {
+    "controls": {
+      "previous": [
+        {
+          "frames": 600,
+          "allocatedBytesPerFrame": 3361.8933333333334,
+          "workingSetMiB": 95.58984375,
+          "privateMiB": 54.44140625,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "millisecondsPerFrame": 0.3759035,
+          "cpuMillisecondsPerFrame": 0.390625,
+          "peakProcessWorkingSetMiB": 96.19140625,
+          "managedRetainedAfterGcMiB": 16.972427368164062,
+          "firstRenderMs": 9.8111,
+          "imageSha256": "60ac7295828d4c73ccf7032237957ce1bc8fdec6bc1f4f7bb6e1b406122e707b"
+        },
+        {
+          "frames": 600,
+          "allocatedBytesPerFrame": 3361.8933333333334,
+          "workingSetMiB": 95.671875,
+          "privateMiB": 54.59765625,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "millisecondsPerFrame": 0.38027116666666666,
+          "cpuMillisecondsPerFrame": 0.4166666666666667,
+          "peakProcessWorkingSetMiB": 96.27734375,
+          "managedRetainedAfterGcMiB": 16.972427368164062,
+          "firstRenderMs": 9.8489,
+          "imageSha256": "60ac7295828d4c73ccf7032237957ce1bc8fdec6bc1f4f7bb6e1b406122e707b"
+        },
+        {
+          "frames": 600,
+          "allocatedBytesPerFrame": 3361.8933333333334,
+          "workingSetMiB": 95.80078125,
+          "privateMiB": 54.56640625,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "millisecondsPerFrame": 0.37580033333333335,
+          "cpuMillisecondsPerFrame": 0.3645833333333333,
+          "peakProcessWorkingSetMiB": 96.40625,
+          "managedRetainedAfterGcMiB": 16.972427368164062,
+          "firstRenderMs": 9.2447,
+          "imageSha256": "60ac7295828d4c73ccf7032237957ce1bc8fdec6bc1f4f7bb6e1b406122e707b"
+        }
+      ],
+      "candidate": [
+        {
+          "frames": 600,
+          "allocatedBytesPerFrame": 3361.8933333333334,
+          "workingSetMiB": 91.86328125,
+          "privateMiB": 50.5,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "millisecondsPerFrame": 0.37641833333333335,
+          "cpuMillisecondsPerFrame": 0.4166666666666667,
+          "peakProcessWorkingSetMiB": 92.5,
+          "managedRetainedAfterGcMiB": 9.123489379882812,
+          "firstRenderMs": 9.2385,
+          "imageSha256": "60ac7295828d4c73ccf7032237957ce1bc8fdec6bc1f4f7bb6e1b406122e707b"
+        },
+        {
+          "frames": 600,
+          "allocatedBytesPerFrame": 3361.8933333333334,
+          "workingSetMiB": 91.84765625,
+          "privateMiB": 50.46875,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "millisecondsPerFrame": 0.38300066666666666,
+          "cpuMillisecondsPerFrame": 0.4166666666666667,
+          "peakProcessWorkingSetMiB": 92.58203125,
+          "managedRetainedAfterGcMiB": 9.123489379882812,
+          "firstRenderMs": 11.2952,
+          "imageSha256": "60ac7295828d4c73ccf7032237957ce1bc8fdec6bc1f4f7bb6e1b406122e707b"
+        },
+        {
+          "frames": 600,
+          "allocatedBytesPerFrame": 3361.8933333333334,
+          "workingSetMiB": 91.58203125,
+          "privateMiB": 50.10546875,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "millisecondsPerFrame": 0.3854363333333333,
+          "cpuMillisecondsPerFrame": 0.3385416666666667,
+          "peakProcessWorkingSetMiB": 92.31640625,
+          "managedRetainedAfterGcMiB": 9.123489379882812,
+          "firstRenderMs": 10.368,
+          "imageSha256": "60ac7295828d4c73ccf7032237957ce1bc8fdec6bc1f4f7bb6e1b406122e707b"
+        }
+      ]
+    },
+    "scroll": {
+      "previous": [
+        {
+          "frames": 600,
+          "allocatedBytesPerFrame": 3151.1866666666665,
+          "workingSetMiB": 85.640625,
+          "privateMiB": 50.83203125,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "millisecondsPerFrame": 0.27198833333333333,
+          "cpuMillisecondsPerFrame": 0.2864583333333333,
+          "peakProcessWorkingSetMiB": 86.19921875,
+          "managedRetainedAfterGcMiB": 15.638404846191406,
+          "firstRenderMs": 6.2047,
+          "imageSha256": "789146e5b23349a097941872628e5949ef8759f16c40c2ab44efd8a942bf36ac"
+        },
+        {
+          "frames": 600,
+          "allocatedBytesPerFrame": 3151.1866666666665,
+          "workingSetMiB": 85.765625,
+          "privateMiB": 50.93359375,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "millisecondsPerFrame": 0.27160733333333337,
+          "cpuMillisecondsPerFrame": 0.2604166666666667,
+          "peakProcessWorkingSetMiB": 86.26171875,
+          "managedRetainedAfterGcMiB": 15.638404846191406,
+          "firstRenderMs": 6.2052,
+          "imageSha256": "789146e5b23349a097941872628e5949ef8759f16c40c2ab44efd8a942bf36ac"
+        },
+        {
+          "frames": 600,
+          "allocatedBytesPerFrame": 3151.1866666666665,
+          "workingSetMiB": 85.6796875,
+          "privateMiB": 50.87109375,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "millisecondsPerFrame": 0.28418000000000004,
+          "cpuMillisecondsPerFrame": 0.2864583333333333,
+          "peakProcessWorkingSetMiB": 86.21484375,
+          "managedRetainedAfterGcMiB": 15.661842346191406,
+          "firstRenderMs": 6.1726,
+          "imageSha256": "789146e5b23349a097941872628e5949ef8759f16c40c2ab44efd8a942bf36ac"
+        }
+      ],
+      "candidate": [
+        {
+          "frames": 600,
+          "allocatedBytesPerFrame": 3151.1866666666665,
+          "workingSetMiB": 81.05859375,
+          "privateMiB": 45.828125,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "millisecondsPerFrame": 0.27304083333333334,
+          "cpuMillisecondsPerFrame": 0.2604166666666667,
+          "peakProcessWorkingSetMiB": 81.55859375,
+          "managedRetainedAfterGcMiB": 7.600456237792969,
+          "firstRenderMs": 6.707,
+          "imageSha256": "789146e5b23349a097941872628e5949ef8759f16c40c2ab44efd8a942bf36ac"
+        },
+        {
+          "frames": 600,
+          "allocatedBytesPerFrame": 3151.1866666666665,
+          "workingSetMiB": 80.79296875,
+          "privateMiB": 45.578125,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "millisecondsPerFrame": 0.2791295,
+          "cpuMillisecondsPerFrame": 0.2864583333333333,
+          "peakProcessWorkingSetMiB": 81.328125,
+          "managedRetainedAfterGcMiB": 7.600456237792969,
+          "firstRenderMs": 7.4469,
+          "imageSha256": "789146e5b23349a097941872628e5949ef8759f16c40c2ab44efd8a942bf36ac"
+        },
+        {
+          "frames": 600,
+          "allocatedBytesPerFrame": 3151.1866666666665,
+          "workingSetMiB": 81.09375,
+          "privateMiB": 45.90625,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "millisecondsPerFrame": 0.277433,
+          "cpuMillisecondsPerFrame": 0.2604166666666667,
+          "peakProcessWorkingSetMiB": 81.62890625,
+          "managedRetainedAfterGcMiB": 7.600456237792969,
+          "firstRenderMs": 7.6436,
+          "imageSha256": "789146e5b23349a097941872628e5949ef8759f16c40c2ab44efd8a942bf36ac"
+        }
+      ]
+    }
+  },
+  "aot": {
+    "controls": {
+      "previous": [
+        {
+          "frames": 900,
+          "allocatedBytesPerFrame": 4011.662222222222,
+          "workingSetMiB": 61.57421875,
+          "privateMiB": 40.81640625,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "drawMsPerFrame": 1.5922114444444435,
+          "cpuMsPerFrame": 0.7465277777777778,
+          "peakWorkingSetMiB": 62.28125,
+          "managedRetainedMiB": 15.586402893066406,
+          "mainToFirstOffscreenFrameMs": 137.1812,
+          "imageSha256": "2b963b1ab0b98480a758d04ba5ea938fce8c0ce1a17fd9ca4851152950f8a360"
+        },
+        {
+          "frames": 900,
+          "allocatedBytesPerFrame": 4012.3555555555554,
+          "workingSetMiB": 61.5703125,
+          "privateMiB": 40.8671875,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "drawMsPerFrame": 1.6171134444444468,
+          "cpuMsPerFrame": 2.1180555555555554,
+          "peakWorkingSetMiB": 62.2109375,
+          "managedRetainedMiB": 15.586402893066406,
+          "mainToFirstOffscreenFrameMs": 83.8303,
+          "imageSha256": "2b963b1ab0b98480a758d04ba5ea938fce8c0ce1a17fd9ca4851152950f8a360"
+        },
+        {
+          "frames": 900,
+          "allocatedBytesPerFrame": 4013.751111111111,
+          "workingSetMiB": 61.4765625,
+          "privateMiB": 40.71875,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "drawMsPerFrame": 1.632238999999998,
+          "cpuMsPerFrame": 0.9548611111111112,
+          "peakWorkingSetMiB": 62.1796875,
+          "managedRetainedMiB": 15.586349487304688,
+          "mainToFirstOffscreenFrameMs": 82.5589,
+          "imageSha256": "2b963b1ab0b98480a758d04ba5ea938fce8c0ce1a17fd9ca4851152950f8a360"
+        }
+      ],
+      "candidate": [
+        {
+          "frames": 900,
+          "allocatedBytesPerFrame": 4012.2933333333335,
+          "workingSetMiB": 57.35546875,
+          "privateMiB": 34.76953125,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "drawMsPerFrame": 1.538157666666666,
+          "cpuMsPerFrame": 4.392361111111111,
+          "peakWorkingSetMiB": 57.99609375,
+          "managedRetainedMiB": 7.618583679199219,
+          "mainToFirstOffscreenFrameMs": 130.4905,
+          "imageSha256": "2b963b1ab0b98480a758d04ba5ea938fce8c0ce1a17fd9ca4851152950f8a360"
+        },
+        {
+          "frames": 900,
+          "allocatedBytesPerFrame": 4009.44,
+          "workingSetMiB": 57.42578125,
+          "privateMiB": 34.8359375,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "drawMsPerFrame": 1.5494641111111105,
+          "cpuMsPerFrame": 1.8402777777777777,
+          "peakWorkingSetMiB": 58.06640625,
+          "managedRetainedMiB": 7.6186370849609375,
+          "mainToFirstOffscreenFrameMs": 82.7651,
+          "imageSha256": "2b963b1ab0b98480a758d04ba5ea938fce8c0ce1a17fd9ca4851152950f8a360"
+        },
+        {
+          "frames": 900,
+          "allocatedBytesPerFrame": 4002.817777777778,
+          "workingSetMiB": 57.359375,
+          "privateMiB": 34.7578125,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "drawMsPerFrame": 1.5770083333333331,
+          "cpuMsPerFrame": 2.4305555555555554,
+          "peakWorkingSetMiB": 57.9921875,
+          "managedRetainedMiB": 7.618583679199219,
+          "mainToFirstOffscreenFrameMs": 76.6801,
+          "imageSha256": "2b963b1ab0b98480a758d04ba5ea938fce8c0ce1a17fd9ca4851152950f8a360"
+        }
+      ]
+    },
+    "scroll": {
+      "previous": [
+        {
+          "frames": 900,
+          "allocatedBytesPerFrame": 5589.635555555556,
+          "workingSetMiB": 57.02734375,
+          "privateMiB": 38.52734375,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "drawMsPerFrame": 1.0677888888888891,
+          "cpuMsPerFrame": 1.3020833333333333,
+          "peakWorkingSetMiB": 57.6171875,
+          "managedRetainedMiB": 14.254631042480469,
+          "mainToFirstOffscreenFrameMs": 76.4911,
+          "imageSha256": "410c194f5e6160708557def3868a99b2a2c1b2ac34e0b499b674aad2ee7aa9c6"
+        },
+        {
+          "frames": 900,
+          "allocatedBytesPerFrame": 5547.582222222222,
+          "workingSetMiB": 57.171875,
+          "privateMiB": 38.6875,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "drawMsPerFrame": 1.1148748888888895,
+          "cpuMsPerFrame": 3.3506944444444446,
+          "peakWorkingSetMiB": 57.78125,
+          "managedRetainedMiB": 14.255088806152344,
+          "mainToFirstOffscreenFrameMs": 71.5377,
+          "imageSha256": "410c194f5e6160708557def3868a99b2a2c1b2ac34e0b499b674aad2ee7aa9c6"
+        },
+        {
+          "frames": 900,
+          "allocatedBytesPerFrame": 5576.604444444444,
+          "workingSetMiB": 57.046875,
+          "privateMiB": 38.5546875,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "drawMsPerFrame": 1.0665746666666662,
+          "cpuMsPerFrame": 2.2916666666666665,
+          "peakWorkingSetMiB": 57.546875,
+          "managedRetainedMiB": 14.25482177734375,
+          "mainToFirstOffscreenFrameMs": 60.4085,
+          "imageSha256": "410c194f5e6160708557def3868a99b2a2c1b2ac34e0b499b674aad2ee7aa9c6"
+        }
+      ],
+      "candidate": [
+        {
+          "frames": 900,
+          "allocatedBytesPerFrame": 8951.902222222223,
+          "workingSetMiB": 51.53125,
+          "privateMiB": 31.36328125,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "drawMsPerFrame": 1.0588388888888889,
+          "cpuMsPerFrame": 2.3958333333333335,
+          "peakWorkingSetMiB": 51.53125,
+          "managedRetainedMiB": 8.554954528808594,
+          "mainToFirstOffscreenFrameMs": 69.5393,
+          "imageSha256": "410c194f5e6160708557def3868a99b2a2c1b2ac34e0b499b674aad2ee7aa9c6"
+        },
+        {
+          "frames": 900,
+          "allocatedBytesPerFrame": 8914.00888888889,
+          "workingSetMiB": 55.328125,
+          "privateMiB": 35.71484375,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "drawMsPerFrame": 1.0594349999999992,
+          "cpuMsPerFrame": 4.010416666666667,
+          "peakWorkingSetMiB": 55.328125,
+          "managedRetainedMiB": 8.558364868164062,
+          "mainToFirstOffscreenFrameMs": 76.0978,
+          "imageSha256": "410c194f5e6160708557def3868a99b2a2c1b2ac34e0b499b674aad2ee7aa9c6"
+        },
+        {
+          "frames": 900,
+          "allocatedBytesPerFrame": 8927.537777777778,
+          "workingSetMiB": 55.28515625,
+          "privateMiB": 35.60546875,
+          "gc0": 0,
+          "gc1": 0,
+          "gc2": 0,
+          "drawMsPerFrame": 1.03290288888889,
+          "cpuMsPerFrame": 3.0555555555555554,
+          "peakWorkingSetMiB": 55.28515625,
+          "managedRetainedMiB": 8.554878234863281,
+          "mainToFirstOffscreenFrameMs": 73.4836,
+          "imageSha256": "410c194f5e6160708557def3868a99b2a2c1b2ac34e0b499b674aad2ee7aa9c6"
+        }
+      ]
+    }
+  },
+  "font": {
+    "font": {
+      "previous": [
+        {
+          "registerMs": 10.7457,
+          "registerBytes": 6320088,
+          "retained": 6451232,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 1.652,
+          "coldBoundsBytes": 0,
+          "warmBoundsNs": 10.72125658925773,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 11.7709,
+          "sequentialBytes": 23105528,
+          "workingSet": 65761280,
+          "privateBytes": 47607808,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        },
+        {
+          "registerMs": 11.7515,
+          "registerBytes": 6320088,
+          "retained": 6448160,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 1.6878,
+          "coldBoundsBytes": 0,
+          "warmBoundsNs": 10.596416868499785,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 11.1988,
+          "sequentialBytes": 23105528,
+          "workingSet": 65478656,
+          "privateBytes": 48193536,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        },
+        {
+          "registerMs": 10.2448,
+          "registerBytes": 6320088,
+          "retained": 6448160,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 1.8613,
+          "coldBoundsBytes": 0,
+          "warmBoundsNs": 10.531770907536686,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 12.59,
+          "sequentialBytes": 23105528,
+          "workingSet": 65568768,
+          "privateBytes": 48230400,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        },
+        {
+          "registerMs": 10.4792,
+          "registerBytes": 6320088,
+          "retained": 6448160,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 1.6053,
+          "coldBoundsBytes": 0,
+          "warmBoundsNs": 10.321270836301467,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 11.442,
+          "sequentialBytes": 23105528,
+          "workingSet": 65638400,
+          "privateBytes": 48316416,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        },
+        {
+          "registerMs": 10.9316,
+          "registerBytes": 6320088,
+          "retained": 6448160,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 1.7017,
+          "coldBoundsBytes": 0,
+          "warmBoundsNs": 13.089649522724034,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 21.8289,
+          "sequentialBytes": 23105528,
+          "workingSet": 65658880,
+          "privateBytes": 48336896,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        }
+      ],
+      "candidate": [
+        {
+          "registerMs": 15.2444,
+          "registerBytes": 176808,
+          "retained": 745072,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 6.7338,
+          "coldBoundsBytes": 182928,
+          "warmBoundsNs": 3.52115685995156,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 14.1595,
+          "sequentialBytes": 4944,
+          "workingSet": 42614784,
+          "privateBytes": 20926464,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        },
+        {
+          "registerMs": 15.2258,
+          "registerBytes": 176808,
+          "retained": 733776,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 6.9577,
+          "coldBoundsBytes": 182928,
+          "warmBoundsNs": 3.705477988317424,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 14.9203,
+          "sequentialBytes": 4944,
+          "workingSet": 42754048,
+          "privateBytes": 20910080,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        },
+        {
+          "registerMs": 14.8358,
+          "registerBytes": 176808,
+          "retained": 733776,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 6.1801,
+          "coldBoundsBytes": 182928,
+          "warmBoundsNs": 4.125053426414019,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 14.5779,
+          "sequentialBytes": 4944,
+          "workingSet": 42684416,
+          "privateBytes": 20905984,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        },
+        {
+          "registerMs": 14.1539,
+          "registerBytes": 176808,
+          "retained": 733776,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 6.4501,
+          "coldBoundsBytes": 182928,
+          "warmBoundsNs": 3.7015600512893574,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 15.4462,
+          "sequentialBytes": 4944,
+          "workingSet": 42872832,
+          "privateBytes": 21233664,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        },
+        {
+          "registerMs": 14.9013,
+          "registerBytes": 176808,
+          "retained": 736848,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 7.0507,
+          "coldBoundsBytes": 182928,
+          "warmBoundsNs": 3.6915871206724606,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 14.67,
+          "sequentialBytes": 4944,
+          "workingSet": 42815488,
+          "privateBytes": 21262336,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        }
+      ]
+    },
+    "span": {
+      "previous": [
+        {
+          "registerMs": 8.1756,
+          "registerBytes": 12632784,
+          "retained": 6447360,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 1.9057,
+          "coldBoundsBytes": 0,
+          "warmBoundsNs": 11.269411597093603,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 0,
+          "sequentialBytes": 0,
+          "workingSet": 52305920,
+          "privateBytes": 31301632,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        },
+        {
+          "registerMs": 8.0566,
+          "registerBytes": 12632784,
+          "retained": 6447360,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 1.8457,
+          "coldBoundsBytes": 0,
+          "warmBoundsNs": 10.325723037469725,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 0,
+          "sequentialBytes": 0,
+          "workingSet": 52310016,
+          "privateBytes": 31301632,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        },
+        {
+          "registerMs": 9.3669,
+          "registerBytes": 12632784,
+          "retained": 6447360,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 1.6535,
+          "coldBoundsBytes": 0,
+          "warmBoundsNs": 10.71021513036045,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 0,
+          "sequentialBytes": 0,
+          "workingSet": 52248576,
+          "privateBytes": 32129024,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        },
+        {
+          "registerMs": 10.1147,
+          "registerBytes": 12632784,
+          "retained": 6447360,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 1.6442,
+          "coldBoundsBytes": 0,
+          "warmBoundsNs": 12.44621740988745,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 0,
+          "sequentialBytes": 0,
+          "workingSet": 52314112,
+          "privateBytes": 32133120,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        },
+        {
+          "registerMs": 8.3405,
+          "registerBytes": 12632784,
+          "retained": 6447360,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 2.0773,
+          "coldBoundsBytes": 0,
+          "warmBoundsNs": 10.718229092463314,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 0,
+          "sequentialBytes": 0,
+          "workingSet": 52310016,
+          "privateBytes": 31309824,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        }
+      ],
+      "candidate": [
+        {
+          "registerMs": 11.1647,
+          "registerBytes": 6438128,
+          "retained": 700160,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 6.6555,
+          "coldBoundsBytes": 217728,
+          "warmBoundsNs": 3.4857173386522295,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 0,
+          "sequentialBytes": 0,
+          "workingSet": 41668608,
+          "privateBytes": 19943424,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        },
+        {
+          "registerMs": 12.1816,
+          "registerBytes": 6438128,
+          "retained": 703232,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 6.9347,
+          "coldBoundsBytes": 217728,
+          "warmBoundsNs": 3.9761718193474853,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 0,
+          "sequentialBytes": 0,
+          "workingSet": 41680896,
+          "privateBytes": 20750336,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        },
+        {
+          "registerMs": 12.3337,
+          "registerBytes": 6438128,
+          "retained": 703232,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 7.532,
+          "coldBoundsBytes": 217728,
+          "warmBoundsNs": 3.556952557344351,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 0,
+          "sequentialBytes": 0,
+          "workingSet": 41844736,
+          "privateBytes": 20090880,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        },
+        {
+          "registerMs": 10.2903,
+          "registerBytes": 6438128,
+          "retained": 700160,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 7.3831,
+          "coldBoundsBytes": 217728,
+          "warmBoundsNs": 3.440661062829463,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 0,
+          "sequentialBytes": 0,
+          "workingSet": 41664512,
+          "privateBytes": 20729856,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        },
+        {
+          "registerMs": 11.8743,
+          "registerBytes": 6438128,
+          "retained": 700160,
+          "checksum": -2121557191,
+          "boundsChecksum": -650379036,
+          "warmChecksum": -97420288,
+          "coldBoundsMs": 7.3498,
+          "coldBoundsBytes": 217728,
+          "warmBoundsNs": 3.6885596238780454,
+          "warmBoundsBytes": 0,
+          "sequentialMs": 0,
+          "sequentialBytes": 0,
+          "workingSet": 42024960,
+          "privateBytes": 21127168,
+          "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+        }
+      ]
+    },
+    "unwritableTemp": {
+      "registerMs": 12.8938,
+      "registerBytes": 6337888,
+      "retained": 6455456,
+      "checksum": -2121557191,
+      "boundsChecksum": -650379036,
+      "warmChecksum": -97420288,
+      "coldBoundsMs": 2.2182,
+      "coldBoundsBytes": 0,
+      "warmBoundsNs": 8.319561191052857,
+      "warmBoundsBytes": 0,
+      "sequentialMs": 13.1612,
+      "sequentialBytes": 23136664,
+      "workingSet": 68292608,
+      "privateBytes": 48275456,
+      "exportedSha256": "A42B620140F493DB42F741351DFBF343C0936D58588EE8004B8B2A218D997FF1"
+    }
+  },
+  "framePacking": [
+    {
+      "i": 0,
+      "captureMs": 5.3136,
+      "restoreMs": 6.0095,
+      "savedBytes": 471828,
+      "rawBytes": 2880000
+    },
+    {
+      "i": 1,
+      "captureMs": 0.6386,
+      "restoreMs": 0.5234,
+      "savedBytes": 471828,
+      "rawBytes": 2880000
+    },
+    {
+      "i": 2,
+      "captureMs": 0.6503,
+      "restoreMs": 0.8807,
+      "savedBytes": 471828,
+      "rawBytes": 2880000
+    },
+    {
+      "i": 3,
+      "captureMs": 0.9753,
+      "restoreMs": 0.5621,
+      "savedBytes": 471828,
+      "rawBytes": 2880000
+    },
+    {
+      "i": 4,
+      "captureMs": 0.9368,
+      "restoreMs": 0.5977,
+      "savedBytes": 471828,
+      "rawBytes": 2880000
+    },
+    {
+      "i": 5,
+      "captureMs": 0.4876,
+      "restoreMs": 0.5691,
+      "savedBytes": 471828,
+      "rawBytes": 2880000
+    },
+    {
+      "i": 6,
+      "captureMs": 0.5539,
+      "restoreMs": 0.5097,
+      "savedBytes": 471828,
+      "rawBytes": 2880000
+    },
+    {
+      "i": 7,
+      "captureMs": 0.5374,
+      "restoreMs": 0.5077,
+      "savedBytes": 471828,
+      "rawBytes": 2880000
+    },
+    {
+      "i": 8,
+      "captureMs": 0.5754,
+      "restoreMs": 0.499,
+      "savedBytes": 471828,
+      "rawBytes": 2880000
+    },
+    {
+      "i": 9,
+      "captureMs": 0.6505,
+      "restoreMs": 0.4868,
+      "savedBytes": 471828,
+      "rawBytes": 2880000
+    },
+    {
+      "i": 10,
+      "captureMs": 0.5165,
+      "restoreMs": 0.5265,
+      "savedBytes": 471828,
+      "rawBytes": 2880000
+    }
+  ],
+  "frameWake": {
+    "previous": {
+      "warmBytes": 2881440,
+      "warmCollected": false,
+      "coldBytes": 2881440
+    },
+    "candidate": {
+      "warmBytes": 848,
+      "warmCollected": false,
+      "coldBytes": 2881440
+    }
+  },
+  "scrollIntervals": {
+    "blocked": {
+      "previous": {
+        "bytesPer60Frames": [
+          352744,
+          343600,
+          324248,
+          341944,
+          337880,
+          320544,
+          322624,
+          335480,
+          339560,
+          346040,
+          343600,
+          348104
+        ],
+        "frames": 720,
+        "allocatedBytesPerFrame": 5640.677777777778,
+        "cpuMsPerFrame": 5.121527777777778,
+        "gc0": 0,
+        "gc1": 0,
+        "gc2": 0
+      },
+      "candidate": {
+        "bytesPer60Frames": [
+          3400408,
+          333976,
+          326552,
+          325752,
+          335888,
+          321656,
+          333680,
+          337128,
+          331104,
+          348288,
+          343440,
+          338088
+        ],
+        "frames": 720,
+        "allocatedBytesPerFrame": 9834.777777777777,
+        "cpuMsPerFrame": 3.7760416666666665,
+        "gc0": 0,
+        "gc1": 0,
+        "gc2": 0
+      }
+    },
+    "pumped": {
+      "previous": {
+        "bytesPer60Frames": [
+          324848,
+          330576,
+          337072,
+          336272,
+          326664,
+          330216,
+          337984,
+          332776,
+          324888,
+          327088,
+          332088,
+          345984
+        ],
+        "frames": 720,
+        "allocatedBytesPerFrame": 5538.944444444444,
+        "cpuMsPerFrame": 4.4921875,
+        "gc0": 0,
+        "gc1": 0,
+        "gc2": 0
+      },
+      "candidate": {
+        "bytesPer60Frames": [
+          339624,
+          334296,
+          336080,
+          334192,
+          330104,
+          333944,
+          342424,
+          332448,
+          343224,
+          339096,
+          340128,
+          334576
+        ],
+        "frames": 720,
+        "allocatedBytesPerFrame": 5618.688888888889,
+        "cpuMsPerFrame": 3.0598958333333335,
+        "gc0": 0,
+        "gc1": 0,
+        "gc2": 0
+      }
+    }
+  },
+  "heaps": {
+    "previous": {
+      "bytes": 18509146,
+      "objects": 30990,
+      "frameArrays": 3,
+      "wholeFontArrays": 1,
+      "frameOwners": [
+        "host WriteableBitmap",
+        "FramebufferTarget/RasterCanvas",
+        "GPU readback"
+      ]
+    },
+    "candidate": {
+      "bytes": 10385763,
+      "objects": 31280,
+      "frameArrays": 2,
+      "wholeFontArrays": 0,
+      "frameOwners": [
+        "host WriteableBitmap",
+        "GPU readback"
+      ]
+    },
+    "native": {
+      "bytes": 5439677,
+      "objects": 29718,
+      "backend": "original-angle-d3d11",
+      "frameArrays": 1,
+      "wholeFontArrays": 0,
+      "frameOwners": [
+        "pinned GPU readback"
+      ]
+    },
+    "candidateNoTemp": {
+      "bytes": 16173588,
+      "objects": 31346,
+      "frameArrays": 2,
+      "wholeFontArrays": 1
+    }
+  },
+  "aotSize": {
+    "ui-aot": {
+      "previous": {
+        "exe": 26458112,
+        "publishedExceptPdb": 32946539
+      },
+      "candidate": {
+        "exe": 26481152,
+        "publishedExceptPdb": 32969579
+      }
+    },
+    "combined-aot": {
+      "previous": {
+        "exe": 10900480,
+        "publishedExceptPdb": 10917211
+      },
+      "candidate": {
+        "exe": 10909696,
+        "publishedExceptPdb": 10926427
+      }
+    }
+  },
+  "validation": {
+    "avalonia1215": 24472,
+    "avalonia1220": 24472,
+    "fontPrograms": 255138,
+    "platformFonts": 113,
+    "installedWindowsFonts": 17,
+    "direct2D": 246438,
+    "frameTests": "partial redraw after idle, resize, rejected draw, noise, literal and repeated pixels, padded rows and odd widths",
+    "api": "Microsoft ApiCompat / NuGet 0.1.13 including second Avalonia adapter",
+    "binary": "unmodified NuGet 0.1.13 consumer application with current engine DLLs"
+  }
+}

@@ -5,6 +5,65 @@ public enum StrokeJoin { Miter,Round,Bevel }
 
 public static partial class StrokeGeometry
 {
+    // Adjacent offset edges of a regular open miter stroke meet at one
+    // vertex per side. Draw this strip plus its two disks as one winding
+    // shape. Tight turns where two joins consume an entire edge still use
+    // the general union of individual pieces.
+    internal static PathGeometry? TryOpenRoundCappedMiter(PointF[][] contours, float width, float miterLimit)
+    {
+        if (contours is not [var points] || points.Length is < 3 or > 512 || points[0] == points[^1] ||
+            !float.IsFinite(width) || width <= 0 || !float.IsFinite(miterLimit) || miterLimit < 1) return null;
+        int count = points.Length;
+        Span<PointF> offsets = stackalloc PointF[count];
+        float half = width * .5f;
+        static PointF Normal(PointF a, PointF b, out double length)
+        {
+            double dx = (double)b.X-a.X, dy = (double)b.Y-a.Y;
+            length = Math.Sqrt(dx*dx + dy*dy);
+            return length > 0 ? new((float)(dy/length), (float)(-dx/length)) : default;
+        }
+        var previous = Normal(points[0], points[1], out var length);
+        offsets[0] = previous * half;
+        double previousTrim = 0;
+        for (int i = 1; i < count-1; i++)
+        {
+            var next = Normal(points[i], points[i+1], out var nextLength);
+            double dot = Math.Clamp((double)previous.X * next.X + (double)previous.Y * next.Y, -1, 1);
+            double denominator = 1 + dot;
+            if (denominator <= 0 || 2 > miterLimit * (double)miterLimit * denominator) return null;
+            double turn = (double)previous.X * next.Y - (double)previous.Y * next.X;
+            double trim = Math.Abs(turn) * half / denominator;
+            if (previousTrim + trim >= length || nextLength <= 0) return null;
+            offsets[i] = (previous+next) * (float)(half/denominator);
+            previous = next;
+            previousTrim = trim;
+            length = nextLength;
+        }
+        if (previousTrim >= length) return null;
+        offsets[^1] = previous * half;
+        var segments = new PathSegment[2*count + 1 + 12];
+        for (int i = 0; i < count; i++)
+        {
+            segments[i] = new(i == 0 ? PathVerb.Move : PathVerb.Line, points[i]+offsets[i]);
+            segments[2*count-1-i] = new(PathVerb.Line, points[i]-offsets[i]);
+        }
+        segments[2*count] = new(PathVerb.Close, default);
+        WriteDisk(segments.AsSpan(2*count+1,6),points[0],half);
+        WriteDisk(segments.AsSpan(2*count+7,6),points[^1],half);
+        return PathGeometry.FromOwnedSegments(segments);
+    }
+
+    private static void WriteDisk(Span<PathSegment> circle, PointF p, float half)
+    {
+        const float w = .7071067811865476f;
+        circle[0] = new(PathVerb.Move,new(p.X+half,p.Y));
+        circle[1] = PathSegment.Conic(new(p.X+half,p.Y+half),new(p.X,p.Y+half),w);
+        circle[2] = PathSegment.Conic(new(p.X-half,p.Y+half),new(p.X-half,p.Y),w);
+        circle[3] = PathSegment.Conic(new(p.X-half,p.Y-half),new(p.X,p.Y-half),w);
+        circle[4] = PathSegment.Conic(new(p.X+half,p.Y-half),new(p.X+half,p.Y),w);
+        circle[5] = new(PathVerb.Close,default);
+    }
+
     public static PathGeometry Create(PointF[][] contours,float width,float miterLimit,StrokeCap cap,StrokeJoin join)
     {
         if(!Enum.IsDefined(cap)||!Enum.IsDefined(join))throw new ArgumentOutOfRangeException(nameof(cap));
@@ -21,13 +80,9 @@ public static partial class StrokeGeometry
         }
         void Disk(PointF p)
         {
-            const float w=.7071067811865476f;
-            output.Add(new(PathVerb.Move,new(p.X+half,p.Y)));
-            output.Add(PathSegment.Conic(new(p.X+half,p.Y+half),new(p.X,p.Y+half),w));
-            output.Add(PathSegment.Conic(new(p.X-half,p.Y+half),new(p.X-half,p.Y),w));
-            output.Add(PathSegment.Conic(new(p.X-half,p.Y-half),new(p.X,p.Y-half),w));
-            output.Add(PathSegment.Conic(new(p.X+half,p.Y-half),new(p.X+half,p.Y),w));
-            output.Add(new(PathVerb.Close,default));
+            Span<PathSegment> circle=stackalloc PathSegment[6];
+            WriteDisk(circle,p,half);
+            foreach (var segment in circle) output.Add(segment);
         }
         foreach(var source in contours)
         {

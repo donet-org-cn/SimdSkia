@@ -56,6 +56,9 @@ for fork in range(args.forks):
             exe,extra=variants[variant];dest=(args.output/f"{scene}-{scale}-{variant}-{fork}").resolve();dest.mkdir()
             row=runner.measure_process(exe,[*extra,"--scene",scene,"--scale",str(scale),"--seconds",str(args.seconds),
                 "--warmup",str(args.warmup),"--output",str(dest)],dest,ram,validator=validate)
+            expected_backend="original-angle-d3d11" if variant=="original-angle" else variant.removeprefix("before-")
+            if row["backend"]!=expected_backend:
+                raise ValueError(f"Requested {expected_backend}, worker reported {row['backend']}")
             row.update(variant=variant,fork=fork,output=str(dest));rows.append(row)
             runner.save_json(args.output/"runs.json",rows)
             print(f"{variant} {scene}/{scale} #{fork}: {row['meanMs']:.4f}ms completed; CPU {row['cpuPercentMachine']:.2f}%; WS {row['sampledMedianWorkingSetMiB']:.1f}MiB",flush=True)

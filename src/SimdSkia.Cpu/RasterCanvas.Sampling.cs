@@ -132,13 +132,19 @@ public sealed partial class RasterCanvas
             SpanCompositor.Apply(row.Slice(i*4,(end-i)*4),target.Format,target.Alpha,paint,c);i=end;
         }
     }
+    internal static RectF ValidateImageSource(in DrawingCommand command, PixelBuffer image)
+    {
+        var source=command.ImageSource??new RectF(0,0,image.Width,image.Height);
+        if(!source.IsFinite||source.IsEmpty||source.Left<0||source.Top<0||source.Right>image.Width||source.Bottom>image.Height)
+            throw new ArgumentOutOfRangeException(nameof(command.ImageSource),$"Source [{source.Left:R}, {source.Top:R}, {source.Right:R}, {source.Bottom:R}] must be a nonempty rectangle inside the {image.Width} x {image.Height} bitmap.");
+        return source;
+    }
+
     private void DrawSampledImage(in DrawingCommand command)
     {
         var image=command.Image??throw new ArgumentException("Image pixels missing.");image.ThrowIfDisposed();
         if(!command.Transform.IsAffine||!command.Transform.IsFinite)throw new NotSupportedException("Image drawing requires a finite affine transform.");
-        var source=command.ImageSource??new RectF(0,0,image.Width,image.Height);
-        if(!source.IsFinite||source.IsEmpty||source.Left<0||source.Top<0||source.Right>image.Width||source.Bottom>image.Height)
-            throw new ArgumentOutOfRangeException(nameof(command.ImageSource),$"Source [{source.Left:R}, {source.Top:R}, {source.Right:R}, {source.Bottom:R}] must be a nonempty rectangle inside the {image.Width} x {image.Height} bitmap.");
+        var source=ValidateImageSource(command,image);
         if(command.Rectangle.IsEmpty)return;
         if(!command.Rectangle.IsFinite)throw new ArgumentException("Destination must be finite.");
         if(!command.Transform.TryInvert(out var inverse))return;

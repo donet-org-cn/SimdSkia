@@ -32,8 +32,22 @@ internal sealed class FontData
         }
     }
     internal FontData(ReadOnlySpan<byte> data,int faceIndex=0):this(new TrueTypeFont(data,faceIndex)) { }
-    internal FontData(byte[] ownedData,int faceIndex,bool owned):this(TrueTypeFont.FromOwnedCollection(ownedData,faceIndex)) { }
     internal FontData(FontSource source,int faceIndex):this(TrueTypeFont.FromInstalledSource(source,faceIndex)) { }
+    internal static FontData FromSnapshot(FontSource source)
+    {
+        try
+        {
+            if(source.U32(0)==0x74746366)
+            {
+                // Stream faces have always validated and exported a standalone sfnt.
+                var face=FontCollection.Extract(source,0);
+                source.DiscardUnpublishedSnapshot();
+                source=FontSource.CaptureOwned(face);
+            }
+            return new(source,0);
+        }
+        catch{source.DiscardUnpublishedSnapshot();throw;}
+    }
     private FontData(TrueTypeFont font)
     {
         Font=font;
@@ -117,10 +131,14 @@ internal sealed class FontManager:IFontManagerImpl
         foreach(string path in paths)
         {
             if(supportedFacesOnly){loaded.AddRange(FontEntry.ReadSystemFile(path));continue;}
-            var data=File.ReadAllBytes(path);
-            int faces=FontCollection.Count(data);
-            for(int i=0;i<faces;i++)
-                loaded.Add(new FontEntry(new FontData(data,i,true)));
+            using var input=File.OpenRead(path);
+            var source=FontSource.Capture(input);
+            try
+            {
+                int faces=source.FaceCount();
+                for(int i=0;i<faces;i++)loaded.Add(new FontEntry(new FontData(source,i)));
+            }
+            catch{source.DiscardUnpublishedSnapshot();throw;}
         }
         fonts=loaded.ToArray();
         if(fonts.Length==0)throw new ArgumentException("Register at least one supported TrueType font in SimdSkiaOptions.FontFiles.");
@@ -289,31 +307,28 @@ internal sealed class FontManager:IFontManagerImpl
             var memory=(MemoryStream)stream;
             int length=(int)Math.Max(0,memory.Length-memory.Position);
             var contents=length==0?ReadOnlySpan<byte>.Empty:segment.AsSpan((int)memory.Position,length);
-            if(length!=0)memory.Position=memory.Length;
-            typeface=new PlatformTypeface(FindLoaded(SHA256.HashData(contents))??new FontData(contents));
+            var existing=FindLoaded(SHA256.HashData(contents));
+            if(existing is not null&&length!=0)memory.Position=memory.Length;
+            typeface=new PlatformTypeface(existing??FontData.FromSnapshot(FontSource.Capture(memory)));
             return true;
         }
-        int capacity=0;
         if(stream.CanSeek)
         {
             long start=stream.Position;var digest=SHA256.HashData(stream);
             var existing=FindLoaded(digest);
             if(existing is not null){typeface=new PlatformTypeface(existing);return true;}
             stream.Position=start;
-            if(stream.GetType()==typeof(FileStream)||stream.GetType()==typeof(MemoryStream))
-            {
-                long remaining=stream.Length-start;
-                if(remaining is >0 and <=64*1024*1024)capacity=(int)remaining;
-            }
+            typeface=new PlatformTypeface(FontData.FromSnapshot(FontSource.Capture(stream)));return true;
         }
-        using var snapshot=new MemoryStream(capacity);stream.CopyTo(snapshot);
-        var buffer=snapshot.GetBuffer();var data=buffer.AsSpan(0,(int)snapshot.Length);
-        // An external stream need not load unrelated installed fallback files.
-        var shared=stream.CanSeek?null:FindLoaded(SHA256.HashData(data));
-        // Hand over only exact, privately owned standalone files. TTC input still
-        // exports the selected standalone face through the existing validation path.
-        typeface=new PlatformTypeface(shared??(data.Length==buffer.Length&&data.Length>=4&&
-            BinaryPrimitives.ReadUInt32BigEndian(data)!=0x74746366?new FontData(buffer,0,true):new FontData(data)));
+        var source=FontSource.Capture(stream);
+        try
+        {
+            using var captured=new FontReadStream(source);
+            var shared=FindLoaded(SHA256.HashData(captured));
+            if(shared is not null)source.DiscardUnpublishedSnapshot();
+            typeface=new PlatformTypeface(shared??FontData.FromSnapshot(source));
+        }
+        catch{source.DiscardUnpublishedSnapshot();throw;}
         return true;
     }
     private FontData? FindLoaded(ReadOnlySpan<byte> digest)

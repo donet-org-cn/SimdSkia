@@ -1,7 +1,7 @@
 <Project>
   <Import Project="../Directory.Build.props" />
   <PropertyGroup>
-    <Version Condition="'$(Version)' == ''">0.1.13</Version>
+    <Version Condition="'$(Version)' == ''">0.1.14</Version>
     <Authors>hnlyf168</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/donet-org-cn/SimdSkia</PackageProjectUrl>
@@ -11,7 +11,7 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Description>Managed C# 2D rendering components. Version 0.1 supports the documented subset; SkiaSharp source and rendering equivalence remain incomplete. No Google Skia rendering dependency.</Description>
     <PackageTags>SimdSkia;graphics;rendering;managed;2d</PackageTags>
-    <PackageReleaseNotes>0.1.13 正式版。支持桌面 Avalonia 12.2 和 Fluent2，更新 Sdcb.SimdCodecs 2.1.0，加入彩色 Emoji 和字体回退，优化 CPU 阴影、光栅分配及 GPU 画刷。详见 CHANGELOG.md。</PackageReleaseNotes>
+    <PackageReleaseNotes>0.1.14 正式版。移除 Clipper2 和 PdfPig，减少 Avalonia 字体、像素缓冲与几何分配，优化 PNG 流解码和 PDF 打开。详见 CHANGELOG.md。</PackageReleaseNotes>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>

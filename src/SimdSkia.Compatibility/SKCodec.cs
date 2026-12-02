@@ -111,9 +111,7 @@ public partial class SKCodec : SKObject
         ArgumentNullException.ThrowIfNull(stream);
         try
         {
-            using var copy=new MemoryStream();byte[] buffer=new byte[16384];int read;
-            while((read=stream.Read(buffer))>0){if(copy.Length+read>256*1024*1024)throw new NotSupportedException("Encoded image exceeds the 256 MiB input budget.");copy.Write(buffer.AsSpan(0,read));}
-            var codec=CreateBytes(copy.GetBuffer().AsSpan(0,(int)copy.Length),out result);
+            var codec=CreateBytes(EncodedStreamInput.Read(stream).Span,out result);
             if(codec is null)stream.Dispose();else codec.ownedStream=stream;return codec;
         }
         catch{stream.Dispose();throw;}

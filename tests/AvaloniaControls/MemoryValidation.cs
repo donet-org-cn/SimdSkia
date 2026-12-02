@@ -18,6 +18,64 @@ internal static class MemoryValidation
         Check(StartupPreparation.Pending is null,"Headless bitmap applications must not start desktop preparation.");
         byte[] Bytes(IReadableBitmapImpl bitmap)
         {using var locked=bitmap.Lock();var bytes=new byte[locked.RowBytes*locked.Size.Height];Marshal.Copy(locked.Address,bytes,0,bytes.Length);return bytes;}
+        using (var compact = factory.CreateRenderTargetBitmap(new(420,320),new(96,96)))
+        using (var full = factory.CreateRenderTargetBitmap(compact.PixelSize,new(96,96)))
+        using (var referenceLayer = factory.CreateRenderTargetBitmap(compact.PixelSize,new(96,96)))
+        {
+            var whole = new Rect(0,0,420,320);
+            var gradient = new LinearGradientBrush();
+            gradient.GradientStops.Add(new(Colors.Purple,0));
+            gradient.GradientStops.Add(new(Colors.Gold,1));
+            var groupClip = factory.CreateEllipseGeometry(new(12.25,16.5,390,287));
+            void Content(IDrawingContextImpl draw, int variant)
+            {
+                draw.PushOpacity(1,null);
+                if (variant == 2) draw.Clear(Colors.DarkOrchid);
+                if (variant > 0) draw.PushGeometryClip(groupClip);
+                draw.Transform = Matrix.CreateTranslation(.25,.5);
+                draw.DrawRectangle(gradient,null,new Rect(201,113,45,51));
+                draw.DrawRectangle(Brushes.Cyan,null,new Rect(215,108,38,45));
+                draw.DrawRectangle(Brushes.Red,null,new Rect(-2,19,50,24));
+                draw.DrawRectangle(Brushes.Orange,null,new Rect(377,280,65,40));
+                draw.PushOpacity(.625,new Rect(200,110,4,4));
+                draw.DrawEllipse(Brushes.Orchid,null,new Rect(180,96,82,45));
+                draw.DrawRectangle(Brushes.Lime,null,new Rect(32,9,26,15));
+                draw.PopOpacity();
+                draw.PushOpacity(.3,null);draw.PopOpacity();
+                draw.Transform = Matrix.Identity;
+                if (variant > 0) draw.PopGeometryClip();
+                draw.PopOpacity();
+            }
+            for (int variant=0;variant<3;variant++)
+            {
+                using (var draw = referenceLayer.CreateDrawingContext())
+                { draw.Clear(Colors.Transparent);Content(draw,variant); }
+                using (var draw = full.CreateDrawingContext())
+                {
+                    draw.Clear(Colors.Navy);
+                    if (variant == 1) draw.PushClip(new Rect(5,7,408,303));
+                    draw.DrawBitmap(referenceLayer,.5,whole,whole);
+                    if (variant == 1) draw.PopClip();
+                }
+                using (var draw = compact.CreateDrawingContext())
+                {
+                    draw.Clear(Colors.Navy);
+                    if (variant == 1) draw.PushClip(new Rect(5,7,408,303));
+                    draw.PushOpacity(.5,new Rect(202,115,2,2));
+                    Content(draw,variant);draw.PopOpacity();
+                    if (variant == 1) draw.PopClip();
+                }
+                Check(Bytes(compact).AsSpan().SequenceEqual(Bytes(full)),
+                    $"Compact group {variant} diverged from an independently composed full bitmap.");
+            }
+            using var clipped = compact.CreateDrawingContext();
+            clipped.PushOpacity(.5,null);
+            bool rejectedCrop = false;
+            try { clipped.DrawBitmap(referenceLayer,1,new Rect(-2,0,8,8),new Rect(-30,-30,8,8)); }
+            catch (ArgumentOutOfRangeException) { rejectedCrop = true; }
+            clipped.PopOpacity();
+            Check(rejectedCrop,"Clipping a draw must preserve image source validation.");
+        }
         using var reused=factory.CreateRenderTargetBitmap(new(64,48),new(96,96));
         using (var encoded = new MemoryStream())
         {
@@ -177,6 +235,31 @@ internal static class MemoryValidation
                 "Clip reuse lost the fill rule.");
             Check(mask.At(2, 6) != raster.CreateClip(rebuilt, Matrix3.Identity with { M02 = .5f }).At(2, 6),
                 "Clip reuse lost the device transform.");
+        }
+        var roundMiter = new Pen(Brushes.Navy, 5) { LineCap=PenLineCap.Round,LineJoin=PenLineJoin.Miter };
+        foreach (PointF[] points in new PointF[][] {
+            [new(5,15),new(19,8),new(36,22),new(59,14)],
+            [new(56,32),new(5,7),new(7,32),new(53,8)],
+            [new(6,16),new(32,18),new(32.02f,18.01f),new(7,19)],
+            [new(4,8),new(20,8),new(20,8),new(48,8)] })
+        {
+            var path = Validation.BuildStreamGeometry(factory, edit =>
+            {
+                edit.BeginFigure(new(points[0].X,points[0].Y),false);
+                foreach (var p in points.AsSpan(1)) edit.LineTo(new(p.X,p.Y));
+                edit.EndFigure(false);
+            });
+            var widened=((SimdSkia.Avalonia.Geometry)path.GetWidenedGeometry(roundMiter)).Path;
+            var pieces=StrokeGeometry.Create([points],5,(float)roundMiter.MiterLimit,StrokeCap.Round,StrokeJoin.Miter);
+            for(int y=0;y<40;y++)for(int x=0;x<64;x++)
+            {
+                float px=x+.231f,py=y+.349f;
+                bool inside=PathBoolean.Contains(pieces,px,py);
+                // The polyline normalizer flattens the round caps at 1/64.
+                if (inside==PathBoolean.Contains(pieces,px-.025f,py) && inside==PathBoolean.Contains(pieces,px+.025f,py) &&
+                    inside==PathBoolean.Contains(pieces,px,py-.025f) && inside==PathBoolean.Contains(pieces,px,py+.025f))
+                    Check(PathBoolean.Contains(widened,px,py)==inside,"Open round-capped miter path changed stroke coverage.");
+            }
         }
         var flatPen = new Pen(Brushes.Navy, 2);
         var firstLine = factory.CreateLineGeometry(new(2, 3), new(21, 12));

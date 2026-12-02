@@ -1,6 +1,8 @@
 # 依赖与许可证
 
-当前源码固定引用 [Sdcb.SimdCodecs 2.0.0](https://www.nuget.org/packages/Sdcb.SimdCodecs/2.0.0)，仍是十五个同版本的 MIT 托管包，未引入可选 HEIF 包。下文保留历史发行版本的依赖记录。
+当前源码的 Core 和 Avalonia 路径运算使用项目内的托管实现。可选 PDF 包复用 SimdSkia 的字体、光栅和图像模块，内置 PDF 对象、密码和页面内容读取。CFF 标准字形名和编码数据的许可随 PDF 包分发。图像编解码固定在 [Sdcb.SimdCodecs 2.1.0](https://www.nuget.org/packages/Sdcb.SimdCodecs/2.1.0)，合计十五个同版本 MIT 托管包。下文保留历次发行的依赖记录。
+
+与公开版 0.1.13 的对照覆盖图像、PDF、通用控件、滚动和两种 Win64 Native AOT 程序。后续测量追踪了字体和整帧数组的引用来源，核对了 Direct2D 和原生 ANGLE 的工作集、私有内存和存活 LOH，并验证了公开 API。[移除依赖后的实测](PERFORMANCE-DEPENDENCIES-2026-12-02.md) · [渲染复测](PERFORMANCE-RENDERING-2026-12-02.md) · [字体与窗口内存实测](PERFORMANCE-MEMORY-2026-12-02.md)
 
 ## 2026-11-09 Android 源码接入
 

@@ -1,6 +1,6 @@
-# SimdSkia.Avalonia.Android 0.1.13
+# SimdSkia.Avalonia.Android 0.1.14
 
-0.1.13 与支持 Avalonia 12.2 和 Fluent2 的桌面包同步发布，更新到 Sdcb.SimdCodecs 2.1.0。Android 示例使用 Avalonia 12.1.6。[发行说明](https://github.com/donet-org-cn/SimdSkia/blob/v0.1.13/docs/RELEASE-0.1.13.md)
+0.1.14 与桌面包同步发布，路径使用内置托管几何，移除 Clipper2 和 PdfPig 依赖。编解码器使用 Sdcb.SimdCodecs 2.1.0。Android 示例使用 Avalonia 12.1.6。[发行说明](https://github.com/donet-org-cn/SimdSkia/blob/v0.1.14/docs/RELEASE-0.1.14.md)
 
 该源码示例使用 SimdSkia 的 C# CPU/通用 SIMD 光栅化。随包的 12.1.5 Android 宿主负责 Activity、触摸、输入法和帧缓冲显示。
 
@@ -11,7 +11,7 @@
 目标框架使用 `net10.0-android36.0`。在 Android 启动项目中统一 Avalonia 家族包版本，以下命令使用 12.1.6。
 
 ```powershell
-dotnet add package SimdSkia.Avalonia.Android --version 0.1.13
+dotnet add package SimdSkia.Avalonia.Android --version 0.1.14
 dotnet add package Avalonia.Themes.Fluent --version 12.1.6
 ```
 

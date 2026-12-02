@@ -22,4 +22,63 @@ for(int shape=0;shape<4;shape++)for(int inverse=0;inverse<4;inverse++)for(int op
   using var surface=SKSurface.Create(new SKImageInfo(96,76,SKColorType.Rgba8888,SKAlphaType.Premul))!;surface.Canvas.Clear(SKColors.White);using(var paint=new SKPaint{Color=new SKColor(50,80,180,210),IsAntialias=aa!=0})surface.Canvas.DrawPath(result,paint);using var image=surface.Snapshot();using var read=new SKBitmap(new SKImageInfo(96,76,SKColorType.Rgba8888,SKAlphaType.Premul));Check(image.ReadPixels(read.Info,read.GetPixels(),read.RowBytes));var bytes=read.GetPixelSpan().ToArray();cases.Add(new{kind="path-boolean",scene=shape*4+inverse,transform=operation*2+aa,offset=pixels.Position,length=bytes.Length});pixels.Write(bytes);
  }
 }
-File.WriteAllText(Path.Combine(output,"values.json"),JsonSerializer.Serialize(values));File.WriteAllText(Path.Combine(output,"cases.json"),JsonSerializer.Serialize(cases));File.WriteAllText(Path.Combine(output,"local.json"),JsonSerializer.Serialize(new{checks}));Console.WriteLine($"Captured {cases.Count} Boolean path images, {values.Count} topology entries and {checks} mutation/lifetime checks");
+// Include shared edges, T-junctions, point contacts and self-crossings.
+using (var retraced=new SKPath())
+using (var rectangle=new SKPath())
+{
+    retraced.MoveTo(-10,-10);
+    for (int i=0;i<24;i++) { float p=(i&1)==0 ? 2+i : -12-i;retraced.LineTo(p,p); }
+    retraced.Close();rectangle.AddRect(new(0,0,40,40));
+    using var clipped=retraced.Op(rectangle,SKPathOp.Intersect);
+    Check(clipped is not null && clipped.IsEmpty);
+}
+var random=new Random(27182);
+for (int trial=0;trial<24;trial++)
+{
+    using var first=new SKPath(); using var other=new SKPath();
+    foreach (var item in new[]{first,other})
+    {
+        item.FillType=(SKPathFillType)random.Next(4);
+        for(int i=0;i<9;i++)
+        {
+            var p=new SKPoint(random.Next(8)*4,random.Next(8)*4);
+            if(i==0)item.MoveTo(p);else item.LineTo(p);
+        }
+        item.Close();
+    }
+    for(int op=0;op<5;op++)
+    {
+        using var result=first.Op(other,(SKPathOp)op);
+        for(int y=0;y<32;y+=3)for(int x=0;x<32;x+=3)
+        {
+            float px=x+.17291f,py=y+.31749f;
+            bool a=first.Contains(px,py),b=other.Contains(px,py);
+            Check(result.Contains(px,py)==(op switch{0=>a&&!b,1=>a&&b,2=>a||b,3=>a!=b,_=>b&&!a}));
+        }
+    }
+}
+// Disconnected holes need their enclosing winding even when their edges never
+// meet. Use both integer predicates and the wide-coordinate fallback.
+foreach (float scale in new[] { 1f, 2000f })
+for (int rule=0;rule<4;rule++)
+{
+    using var first=new SKPath { FillType=(SKPathFillType)rule };
+    using var second=new SKPath { FillType=(SKPathFillType)(3-rule) };
+    void Box(SKPath path,int x,int y,int size,SKPathDirection direction) =>
+        path.AddRect(new SKRect(x*scale,y*scale,(x+size)*scale,(y+size)*scale),direction);
+    Box(first,0,0,30,SKPathDirection.Clockwise);
+    Box(first,6,6,18,SKPathDirection.CounterClockwise);
+    Box(second,9,10,9,SKPathDirection.Clockwise);
+    Box(second,35,3,8,SKPathDirection.CounterClockwise);
+    for(int op=0;op<5;op++)
+    {
+        using var result=first.Op(second,(SKPathOp)op);
+        for(int y=-2;y<35;y+=3)for(int x=-3;x<47;x+=2)
+        {
+            float px=(x+.31f)*scale,py=(y+.67f)*scale;
+            bool a=first.Contains(px,py),b=second.Contains(px,py);
+            Check(result.Contains(px,py)==(op switch{0=>a&&!b,1=>a&&b,2=>a||b,3=>a!=b,_=>b&&!a}));
+        }
+    }
+}
+File.WriteAllText(Path.Combine(output,"values.json"),JsonSerializer.Serialize(values));File.WriteAllText(Path.Combine(output,"cases.json"),JsonSerializer.Serialize(cases));File.WriteAllText(Path.Combine(output,"local.json"),JsonSerializer.Serialize(new{checks}));Console.WriteLine($"Captured {cases.Count} Boolean path images, {values.Count} topology entries and {checks} checks");

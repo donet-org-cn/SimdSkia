@@ -2,17 +2,6 @@
   "version": 1,
   "dependencies": {
     "net10.0": {
-      "PdfPig": {
-        "type": "Direct",
-        "requested": "[0.1.16, 0.1.16]",
-        "resolved": "0.1.16",
-        "contentHash": "qQcbsNMYVY+K5ELptax2S8thNMk0+rSQq3H/KdYj3LLcko8yTCz8y5KIvsKxIyAuTN0ZYNnfsZkM+0EvxTwHVA=="
-      },
-      "Clipper2": {
-        "type": "Transitive",
-        "resolved": "2.0.0",
-        "contentHash": "2X23RZxJrjRjOSZc20aqXY9jpmHLekDRy4PIMfrsi2LPNzxFYlnuqzX/nLdk77fbURHUeX+gMhUn2a1z9/wMTQ=="
-      },
       "Sdcb.SimdCodecs": {
         "type": "Transitive",
         "resolved": "2.1.0",
@@ -153,52 +142,49 @@
       "simdskia.compatibility": {
         "type": "Project",
         "dependencies": {
-          "SimdSkia.Core": "[0.1.12, )",
-          "SimdSkia.Cpu": "[0.1.12, )",
-          "SimdSkia.Gpu": "[0.1.12, )",
-          "SimdSkia.Gpu.Direct2D": "[0.1.12, )",
-          "SimdSkia.Imaging": "[0.1.12, )",
-          "SimdSkia.Text": "[0.1.12, )"
+          "SimdSkia.Core": "[0.1.13, )",
+          "SimdSkia.Cpu": "[0.1.13, )",
+          "SimdSkia.Gpu": "[0.1.13, )",
+          "SimdSkia.Gpu.Direct2D": "[0.1.13, )",
+          "SimdSkia.Imaging": "[0.1.13, )",
+          "SimdSkia.Text": "[0.1.13, )"
         }
       },
       "simdskia.core": {
-        "type": "Project",
-        "dependencies": {
-          "Clipper2": "[2.0.0, 2.0.0]"
-        }
+        "type": "Project"
       },
       "simdskia.cpu": {
         "type": "Project",
         "dependencies": {
-          "SimdSkia.Core": "[0.1.12, )"
+          "SimdSkia.Core": "[0.1.13, )"
         }
       },
       "simdskia.gpu": {
         "type": "Project",
         "dependencies": {
-          "SimdSkia.Core": "[0.1.12, )",
-          "SimdSkia.Cpu": "[0.1.12, )"
+          "SimdSkia.Core": "[0.1.13, )",
+          "SimdSkia.Cpu": "[0.1.13, )"
         }
       },
       "simdskia.gpu.direct2d": {
         "type": "Project",
         "dependencies": {
-          "SimdSkia.Core": "[0.1.12, )",
-          "SimdSkia.Cpu": "[0.1.12, )",
-          "SimdSkia.Gpu": "[0.1.12, )"
+          "SimdSkia.Core": "[0.1.13, )",
+          "SimdSkia.Cpu": "[0.1.13, )",
+          "SimdSkia.Gpu": "[0.1.13, )"
         }
       },
       "simdskia.imaging": {
         "type": "Project",
         "dependencies": {
           "Sdcb.SimdCodecs": "[2.1.0, 2.1.0]",
-          "SimdSkia.Core": "[0.1.12, )"
+          "SimdSkia.Core": "[0.1.13, )"
         }
       },
       "simdskia.text": {
         "type": "Project",
         "dependencies": {
-          "SimdSkia.Core": "[0.1.12, )"
+          "SimdSkia.Core": "[0.1.13, )"
         }
       }
     }
