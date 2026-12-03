@@ -71,14 +71,42 @@ internal sealed class FontEntry
         }
     }
 
-    internal static IReadOnlyList<FontEntry> ReadSystemFile(string path,bool indexCoverage=false)
+    // Owned by one catalog scan. Entries only retain their own metadata.
+    internal sealed class MetadataScratch
     {
-        using var stream=File.OpenRead(path);long length=stream.Length;var write=File.GetLastWriteTimeUtc(stream.SafeFileHandle);
+        internal readonly byte[] Buffer = new byte[4096];
+        internal readonly Dictionary<uint,(uint Offset,int Length)> Tables = [];
+    }
+
+    internal static IReadOnlyList<FontEntry> ReadSystemFile(string path,bool indexCoverage=false,MetadataScratch? scratch=null)
+    {
+        scratch ??= new MetadataScratch();
+        using var stream=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,bufferSize:1);
+        long length=stream.Length;var write=File.GetLastWriteTimeUtc(stream.SafeFileHandle);
         if(length>int.MaxValue)throw new NotSupportedException("Font files larger than 2 GiB are not supported.");
+        var buffer=scratch.Buffer;
+        long bufferedAt=-1;
+        int bufferedLength=0;
+        void ReadInto(long offset,Span<byte> target)
+        {
+            if(offset<0||offset>length-target.Length)throw new InvalidDataException("Font metadata outside file.");
+            if(target.Length>buffer.Length)
+            {
+                stream.Position=offset;stream.ReadExactly(target);
+                return;
+            }
+            if(bufferedAt<0||offset<bufferedAt||offset+target.Length>bufferedAt+bufferedLength)
+            {
+                bufferedAt=offset;
+                bufferedLength=(int)Math.Min(buffer.Length,length-offset);
+                stream.Position=offset;stream.ReadExactly(buffer.AsSpan(0,bufferedLength));
+            }
+            buffer.AsSpan((int)(offset-bufferedAt),target.Length).CopyTo(target);
+        }
         byte[] Read(long offset,int count)
         {
             if(offset<0||count<0||offset>length-count)throw new InvalidDataException("Font metadata outside file.");
-            var bytes=new byte[count];stream.Position=offset;stream.ReadExactly(bytes);return bytes;
+            var bytes=new byte[count];ReadInto(offset,bytes);return bytes;
         }
         static ushort U16(ReadOnlySpan<byte> bytes,int at)=>BinaryPrimitives.ReadUInt16BigEndian(bytes[at..]);
         static uint U32(ReadOnlySpan<byte> bytes,int at)=>BinaryPrimitives.ReadUInt32BigEndian(bytes[at..]);
@@ -106,43 +134,61 @@ internal sealed class FontEntry
                 var faceHeader=Read(offsets[face],12);
                 if(U32(faceHeader,0) is not (0x00010000 or 0x74727565)){Excluded(face,"non-TrueType outlines");continue;}
                 int count=U16(faceHeader,4);var directory=Read(offsets[face]+12,checked(count*16));
-                var tables=new Dictionary<string,(uint Offset,int Length)>();
+                var tables=scratch.Tables;
+                tables.Clear();
                 for(int i=0;i<count;i++)
                 {
                     var entry=directory.AsSpan(i*16,16);uint at=U32(entry,8);int size=checked((int)U32(entry,12));
                     if(at>length||size>length-at)throw new InvalidDataException("Font table outside file.");
-                    if(!tables.TryAdd(Encoding.ASCII.GetString(entry[..4]),(at,size)))throw new InvalidDataException("Duplicate font table.");
+                    if(!tables.TryAdd(U32(entry,0),(at,size)))throw new InvalidDataException("Duplicate font table.");
                 }
-                bool colorBitmaps=tables.ContainsKey("sbix")||tables.ContainsKey("CBDT")&&tables.ContainsKey("CBLC");
-                if((!tables.ContainsKey("glyf")&&!colorBitmaps)||new[]{"fvar","gvar","SVG "}.Any(tables.ContainsKey)||
-                    tables.ContainsKey("CBDT")!=tables.ContainsKey("CBLC")||
-                    tables.TryGetValue("COLR",out var color)&&(!tables.ContainsKey("CPAL")||color.Length<ColorGlyphLayers.HeaderBytes||
+                bool Has(ReadOnlySpan<byte> tag)=>tables.ContainsKey(U32(tag,0));
+                bool colorBitmaps=Has("sbix"u8)||Has("CBDT"u8)&&Has("CBLC"u8);
+                if((!Has("glyf"u8)&&!colorBitmaps)||Has("fvar"u8)||Has("gvar"u8)||Has("SVG "u8)||
+                    Has("CBDT"u8)!=Has("CBLC"u8)||
+                    tables.TryGetValue(U32("COLR"u8,0),out var color)&&(!Has("CPAL"u8)||color.Length<ColorGlyphLayers.HeaderBytes||
                     !ColorGlyphLayers.HasLegacyRecords(Read(color.Offset,ColorGlyphLayers.HeaderBytes))))
                 {Excluded(face,"unsupported variable/color/CFF rendering");continue;}
-                byte[] Table(string name,int minimum,int maximum)
+                byte[] Prefix(ReadOnlySpan<byte> name,int minimum,int maximum,int needed)
                 {
-                    if(!tables.TryGetValue(name,out var value)||value.Length<minimum||value.Length>maximum)throw new InvalidDataException($"Missing/truncated/oversized font metadata: {name}.");
-                    return Read(value.Offset,value.Length);
+                    if(!tables.TryGetValue(U32(name,0),out var value)||value.Length<minimum||value.Length>maximum)
+                        throw new InvalidDataException($"Missing/truncated/oversized font metadata: {Encoding.ASCII.GetString(name)}.");
+                    return Read(value.Offset,Math.Min(value.Length,needed));
                 }
-                var names=Table("name",6,1024*1024);
-                string family=FontData.ReadFamilyName(names)??throw new InvalidDataException("Font has no family name.");
-                var os2=tables.ContainsKey("OS/2")?Table("OS/2",0,4096):[];var head=Table("head",54,4096);
+                if(!tables.TryGetValue(U32("name"u8,0),out var names)||names.Length is <6 or >1024*1024)
+                    throw new InvalidDataException("Missing/truncated/oversized font metadata: name.");
+                var rented=ArrayPool<byte>.Shared.Rent(names.Length);
+                string family;
+                try
+                {
+                    var nameTable=rented.AsSpan(0,names.Length);
+                    ReadInto(names.Offset,nameTable);
+                    family=FontData.ReadFamilyName(nameTable)??throw new InvalidDataException("Font has no family name.");
+                }
+                finally { ArrayPool<byte>.Shared.Return(rented); }
+                var os2=Has("OS/2"u8)?Prefix("OS/2"u8,0,4096,8):[];var head=Prefix("head"u8,54,4096,46);
                 var weight=os2.Length>=8?(FontWeight)U16(os2,4):FontWeight.Normal;
                 var stretch=os2.Length>=8?(FontStretch)U16(os2,6):FontStretch.Normal;
                 var style=(U16(head,44)&2)!=0?FontStyle.Italic:FontStyle.Normal;
                 InstalledCmap? cmap=null;
                 if(indexCoverage)
                 {
-                    if(!tables.TryGetValue("cmap",out var table)||table.Length>4*1024*1024)
+                    if(!tables.TryGetValue(U32("cmap"u8,0),out var table)||table.Length>4*1024*1024)
                         throw new InvalidDataException("Missing or oversized cmap metadata.");
-                    int glyphCount=U16(Table("maxp",6,4096),4);
+                    int glyphCount=U16(Prefix("maxp"u8,6,4096,6),4);
                     var selected=UnicodeCmap.Select(table.Length,(offset,size)=>Read(table.Offset+offset,size));
                     int position=checked((int)table.Offset+selected.Offset);
-                    var subtable=Read(position,selected.Length);
-                    selected.Validate(subtable);
-                    cmap=new(path,length,write,position,selected,glyphCount,selected.GetCoveragePages(subtable));
+                    rented=ArrayPool<byte>.Shared.Rent(selected.Length);
+                    try
+                    {
+                        var subtable=rented.AsSpan(0,selected.Length);
+                        ReadInto(position,subtable);
+                        selected.Validate(subtable);
+                        cmap=new(path,length,write,position,selected,glyphCount,selected.GetCoveragePages(subtable));
+                    }
+                    finally { ArrayPool<byte>.Shared.Return(rented); }
                 }
-                result.Add(new(family,weight,style,stretch,snapshot,face,cmap,colorBitmaps||tables.ContainsKey("COLR")));
+                result.Add(new(family,weight,style,stretch,snapshot,face,cmap,colorBitmaps||Has("COLR"u8)));
             }
             catch (Exception error) when (collection && (error is IOException or InvalidDataException or NotSupportedException or OverflowException or ArgumentOutOfRangeException))
             {

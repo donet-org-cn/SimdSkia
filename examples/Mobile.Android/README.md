@@ -1,6 +1,6 @@
-# SimdSkia.Avalonia.Android 0.1.15
+# SimdSkia.Avalonia.Android 0.1.16
 
-0.1.15 随主库同步发行。本版优化 Octopus 设置页和离屏截图，增加可选的 SkiaSharp 画布桥接。[发行说明](https://github.com/donet-org-cn/SimdSkia/blob/v0.1.15/docs/RELEASE-0.1.15.md)
+0.1.16 新增可选的托管画布和 SVG 文档渲染，支持二维形状 Lottie，并改进缩略图解码与 Windows 绘制。 [发行说明](https://github.com/donet-org-cn/SimdSkia/blob/v0.1.16/docs/RELEASE-0.1.16.md)
 
 0.1.14 与桌面包同步发布，路径使用内置托管几何，移除 Clipper2 和 PdfPig 依赖。编解码器使用 Sdcb.SimdCodecs 2.1.0。Android 示例使用 Avalonia 12.1.6。[发行说明](https://github.com/donet-org-cn/SimdSkia/blob/v0.1.14/docs/RELEASE-0.1.14.md)
 
@@ -13,7 +13,7 @@
 目标框架使用 `net10.0-android36.0`。在 Android 启动项目中统一 Avalonia 家族包版本，以下命令使用 12.1.6。
 
 ```powershell
-dotnet add package SimdSkia.Avalonia.Android --version 0.1.15
+dotnet add package SimdSkia.Avalonia.Android --version 0.1.16
 dotnet add package Avalonia.Themes.Fluent --version 12.1.6
 ```
 

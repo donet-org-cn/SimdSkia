@@ -18,7 +18,15 @@ public static class SimdSkiaDesktopExtensions
         {options.PreferredRenderTargetFactory=null;options.UsesPlatformGraphics=false;}
         builder.UseStandardRuntimePlatformSubsystem();
         if (OperatingSystem.IsWindows())
-            builder.UseWin32().With(new Win32PlatformOptions { RenderingMode = [Win32RenderingMode.Software] });
+            builder.UseWin32().With(new Win32PlatformOptions { RenderingMode = [Win32RenderingMode.Software] })
+                .AfterSetup(_ =>
+                {
+                    // Since Windows 10 2004 the timer resolution request is process scoped.
+                    if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041) &&
+                        AvaloniaLocator.Current.GetService<Win32PlatformOptions>() is { ShouldRenderOnUIThread: false, RenderingMode: [Win32RenderingMode.Software] } &&
+                        !(AppContext.TryGetSwitch("SimdSkia.Windows.DisableFramePacing", out bool disable) && disable))
+                        AvaloniaLocator.CurrentMutable.Bind<WindowsFramePacing>().ToFunc(static () => new WindowsFramePacing());
+                });
         else if (OperatingSystem.IsLinux())
             builder.UseX11().With(new X11PlatformOptions { RenderingMode = [X11RenderingMode.Software] });
         else if (OperatingSystem.IsMacOS())

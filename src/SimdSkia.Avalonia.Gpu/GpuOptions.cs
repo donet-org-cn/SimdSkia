@@ -17,7 +17,9 @@ public static class SimdSkiaGpuOptions
     {
         ArgumentNullException.ThrowIfNull(options);options.UseCpu();
         var preference=new GpuPreference();
-        options.PreferredRenderTargetFactory=(graphics,surfaces)=>GpuPreferredTarget.Create(graphics,surfaces,preference);
+        options.PreferredRenderTargetFactory=OperatingSystem.IsWindows()
+            ? new WindowsGpuContextFactory(preference,true,SimdSkiaGpuTextMode.ManagedGlyphAtlas,SimdSkiaGpuPresentation.NativeSwapchain).CreatePreferred
+            : (graphics,surfaces)=>GpuPreferredTarget.Create(graphics,surfaces,preference);
         // The Apple host creates a CAMetalLayer when configured for Metal.
         options.UsesPlatformGraphics=MetalDevice.IsSupportedPlatform;
         if(OperatingSystem.IsMacOS())options.Preparations.Add(MetalStartupPreparation.Prepare);
@@ -44,7 +46,12 @@ public static class SimdSkiaGpuOptions
         var selected=presentation??(backend==SimdSkiaGpuBackend.Direct2D?SimdSkiaGpuPresentation.NativeSwapchain:SimdSkiaGpuPresentation.FramebufferReadback);
         if(selected==SimdSkiaGpuPresentation.NativeSwapchain&&backend!=SimdSkiaGpuBackend.Direct2D)throw new NotSupportedException("Native swapchain presentation is currently implemented only by Direct2D on Windows.");
         options.PreferredRenderTargetFactory=null;options.UsesPlatformGraphics=false;options.Preparations.Clear();
-        if(selected==SimdSkiaGpuPresentation.NativeSwapchain){options.NativeRenderTargetFactory=surface=>new NativeWindowTarget(surface,allowCpuFallback,textMode);options.CanvasBackendFactory=null;}
+        if(backend==SimdSkiaGpuBackend.Direct2D)
+        {
+            var factory=new WindowsGpuContextFactory(null,allowCpuFallback,textMode,selected);
+            options.NativeRenderTargetFactory=selected==SimdSkiaGpuPresentation.NativeSwapchain?factory.CreateNative:null;
+            options.CanvasBackendFactory=selected==SimdSkiaGpuPresentation.FramebufferReadback?factory.CreateFramebuffer:null;
+        }
         else{options.NativeRenderTargetFactory=null;options.CanvasBackendFactory = target => new WindowGpuCanvas(target, backend, allowCpuFallback,textMode:textMode);}
     }
 }

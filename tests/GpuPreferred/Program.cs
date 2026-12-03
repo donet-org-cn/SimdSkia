@@ -89,6 +89,51 @@ foreach(Exception error in new Exception[]{new ArgumentException("bad scene"),ne
 if(args.Contains("--hardware"))
 {
     if(!OperatingSystem.IsWindows())throw new PlatformNotSupportedException("This hardware test uses the current Windows Direct2D/Vulkan devices.");
+    if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041))
+    {
+        using var pacing = new WindowsFramePacing();
+        pacing.Presented();
+        Check(!pacing.IsActive, "One frame alone should keep the idle timer resolution.");
+        pacing.Presented();
+        Check(pacing.IsActive, "Consecutive frames should request the shorter wait.");
+        Check(SpinWait.SpinUntil(() => !pacing.IsActive, 2500), "An idle visible window must release its timer request.");
+        pacing.Presented();
+        Check(!pacing.IsActive, "The first frame after idle must not restart the timer request.");
+        pacing.Presented();
+        Check(pacing.IsActive, "A second animation must be able to reacquire the request.");
+        pacing.Dispose();
+        pacing.Presented();
+        Check(!pacing.IsActive, "Disposing an active window must immediately release its timer request.");
+    }
+    using (var scope = new Direct2DRenderDevice())
+    using (var firstPixels = PixelBuffer.Rent(9, 7))
+    using (var secondPixels = PixelBuffer.Rent(9, 7))
+    {
+        nint first = scope.Acquire(), second = scope.Acquire();
+        nint otherThread = Task.Run(scope.Acquire).GetAwaiter().GetResult();
+        try
+        {
+            Check(first == second && first != otherThread, "The same render thread shares a device, independent render threads do not.");
+        }
+        finally
+        {
+            D2DNative.Release(ref first);
+            D2DNative.Release(ref second);
+            D2DNative.Release(ref otherThread);
+        }
+        using var sibling = new Direct2DCanvas(secondPixels, 0, scope);
+        using (var canvas = new Direct2DCanvas(firstPixels, 0, scope))
+        {
+            canvas.Execute(DrawingCommand.Clear(new(31, 42, 51, 255)));
+            sibling.Execute(DrawingCommand.Clear(new(71, 82, 91, 255)));
+            canvas.Flush();
+            Check(firstPixels.ReadPixel(4, 3) == new Rgba32(31, 42, 51, 255), "Shared device crossed canvas resources.");
+        }
+        scope.Dispose();
+        Throws<ObjectDisposedException>(() => scope.Acquire());
+        sibling.Flush();
+        Check(secondPixels.ReadPixel(4, 3) == new Rgba32(71, 82, 91, 255), "A live canvas must retain its device after sibling and context disposal.");
+    }
     using (var canvasPixels = PixelBuffer.Rent(288,224))
     using (var gpu = new Direct2DCanvas(canvasPixels))
     using (var raster = new RasterCanvas(canvasPixels))
@@ -126,13 +171,17 @@ if(args.Contains("--hardware"))
         Check(paths.ResourceUsage.Count <= 260 && pathPixels.ReadPixel(6, 7) == new Rgba32(38, 182, 74, 255),
             "Evicting queued Direct2D paths must bound retention and preserve pending draws.");
     }
+    foreach(var bitmapSize in new[]{new PixelSize(24,24),new PixelSize(256,160)})
     using (var target = PixelBuffer.Rent(8, 1))
     using (var gpu = new Direct2DCanvas(target))
     using (var dc = new SimdSkia.Avalonia.DrawingContext(target, new(96,96), backend: gpu))
-    using (var bitmap = new RenderInterface().CreateWriteableBitmap(new(256,160), new(96,96), PixelFormats.Bgra8888, global::Avalonia.Platform.AlphaFormat.Premul))
+    using (var bitmap = new RenderInterface().CreateWriteableBitmap(bitmapSize, new(96,96), PixelFormats.Bgra8888, global::Avalonia.Platform.AlphaFormat.Premul))
     {
         void Draw(int x) => dc.DrawBitmap(bitmap, 1, new(0,0,1,1), new(x,0,1,1));
         static void Red(ILockedFramebuffer frame, int value) => Marshal.WriteInt32(frame.Address, unchecked((int)0xff000000) | value << 16);
+        Check(((SimdSkia.Avalonia.Bitmap)bitmap).ImageContentVersion>0,"A new bitmap can reuse its first GPU upload.");
+        Draw(0);Draw(0);
+        Check(gpu.UploadedTextures==1 && gpu.TextureCacheHits==1,"The initial bitmap revision uploads only once.");
         using (var outer = bitmap.Lock())
         {
             Red(outer, 21); Draw(0);

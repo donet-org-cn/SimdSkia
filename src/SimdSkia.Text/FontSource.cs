@@ -18,6 +18,9 @@ internal sealed class FontSource
     private GlyphPages? glyphPages;
     internal int Length {get;}
     internal bool IsFileBacked=>handle is not null;
+    // An owned snapshot is immutable. Windows also denies in-place writes through
+    // other handles for the lifetime of an installed source opened below.
+    internal bool CanDeferExport => snapshot is not null || (handle is not null && OperatingSystem.IsWindows());
     internal FontSource(byte[] bytes){this.bytes=bytes;Length=bytes.Length;}
     private FontSource(SafeFileHandle handle,int length,DateTime writeTime){this.handle=handle;Length=length;this.writeTime=writeTime;}
     private FontSource(FileStream snapshot,int length){this.snapshot=snapshot;handle=snapshot.SafeFileHandle;Length=length;}

@@ -62,18 +62,18 @@ internal sealed class GpuPreferredTarget : IRenderTarget
         return new GpuPreferredTarget(choices,Cpu,preference,pending:metal,allowCpuFallback:allowCpuFallback);
     }
 
-    internal static IRenderTarget Create(IPlatformGraphicsContext? graphics,IReadOnlyList<IPlatformRenderSurface> surfaces,GpuPreference preference)
+    internal static IRenderTarget Create(IPlatformGraphicsContext? graphics,IReadOnlyList<IPlatformRenderSurface> surfaces,GpuPreference preference,global::SimdSkia.Gpu.Direct2D.Direct2DRenderDevice? direct2DDevice=null)
     {
         if(MetalDevice.IsSupportedPlatform)return CreateMetal(graphics,surfaces,preference,true);
         var framebuffer=surfaces.OfType<IFramebufferPlatformSurface>().FirstOrDefault();
         var native=surfaces.OfType<INativePlatformHandleSurface>().FirstOrDefault();
         IRenderTarget Cpu()=>new FramebufferTarget((framebuffer??throw new NotSupportedException("GPU fallback requires an OS framebuffer surface.")).CreateFramebufferRenderTarget());
         IRenderTarget Readback(SimdSkiaGpuBackend backend)=>new FramebufferTarget(framebuffer!.CreateFramebufferRenderTarget(),
-            pixels=>new WindowGpuCanvas(pixels,backend,true));
+            pixels=>new WindowGpuCanvas(pixels,backend,true,direct2DDevice:direct2DDevice));
         var choices=new List<Candidate>();
         if(OperatingSystem.IsWindows())
         {
-            if(native is not null)choices.Add(new("Direct2D native swapchain",SimdSkiaGpuBackend.Direct2D,()=>new NativeWindowTarget(native,true,SimdSkiaGpuTextMode.ManagedGlyphAtlas)));
+            if(native is not null)choices.Add(new("Direct2D native swapchain",SimdSkiaGpuBackend.Direct2D,()=>new NativeWindowTarget(native,true,SimdSkiaGpuTextMode.ManagedGlyphAtlas,direct2DDevice)));
             // Layered/transparent windows and hosts without an HWND can still use hardware drawing.
             if(framebuffer is not null)choices.Add(new("Direct2D framebuffer readback",SimdSkiaGpuBackend.Direct2D,()=>Readback(SimdSkiaGpuBackend.Direct2D)));
         }

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AvaloniaVersion Condition="'$(AvaloniaVersion)' == ''">12.2.1</AvaloniaVersion>
+    <Avalonia11 Condition="$([MSBuild]::VersionLessThan('$(AvaloniaVersion)', '12.0'))">true</Avalonia11>
+    <DefineConstants Condition="'$(Avalonia11)' == 'true'">$(DefineConstants);AVALONIA11</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="[$(AvaloniaVersion)]" />
+    <PackageReference Include="Avalonia.Headless" Version="[$(AvaloniaVersion)]" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Avalonia11)' != 'true'">
+    <PackageReference Include="Svg.Controls.Avalonia" Version="12.2.0" />
+    <ProjectReference Include="../../src/SimdSkia.Avalonia/SimdSkia.Avalonia.csproj" AdditionalProperties="SimdSkiaAvaloniaContract=12.2.0" Condition="'$(UsePackedSimdSkia)' != 'true'" />
+    <PackageReference Include="SimdSkia.Avalonia" Version="$(SimdSkiaPackageVersion)" Condition="'$(UsePackedSimdSkia)' == 'true'" />
+    <Compile Include="../AvaloniaControls/HeadlessHost.cs" Link="HeadlessHost.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Avalonia11)' == 'true'">
+    <PackageReference Include="Svg.Controls.Avalonia" Version="11.3.9.5" />
+    <PackageReference Include="Avalonia.Skia" Version="[$(AvaloniaVersion)]" />
+    <ProjectReference Include="../../src/SimdSkia.Cpu/SimdSkia.Cpu.csproj" Condition="'$(UsePackedSimdSkia)' != 'true'" />
+    <PackageReference Include="SimdSkia.Cpu" Version="$(SimdSkiaPackageVersion)" Condition="'$(UsePackedSimdSkia)' == 'true'" />
+  </ItemGroup>
+</Project>

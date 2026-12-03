@@ -9,7 +9,11 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Rendering.SceneGraph;
+#if OCTOPUS_MANAGED_DRAWING
+using ISkiaSharpApiLeaseFeature = SimdSkia.Avalonia.IManagedCanvasLeaseFeature;
+#else
 using Avalonia.Skia;
+#endif
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -73,6 +77,9 @@ internal static class RendererSmoke
         {
             await Task.Delay(1400);
             Record(FormattableString.Invariant($"runtime={(RuntimeFeature.IsDynamicCodeSupported ? "JIT" : "AOT")} window={main.Bounds.Width}x{main.Bounds.Height} scale={main.RenderScaling}"));
+#if OCTOPUS_SIMDSKIA_TEST
+            CheckAnimationPreviews();
+#endif
             Save(main, "main");
             RecordBackend("main");
 
@@ -122,6 +129,10 @@ internal static class RendererSmoke
             }
 
             await CheckEffectsAsync();
+#if OCTOPUS_MANAGED_DRAWING
+            await ManagedMediaSmoke.RunAsync(s_output);
+            Record("managed-media=SVG, Mermaid, thumbnails, Lottie, scaled GIF and WebP");
+#endif
             RecordBackend("end");
             Record("complete");
         }
@@ -148,9 +159,11 @@ internal static class RendererSmoke
         try
         {
 #endif
-            main.Width = 1040;
-            main.Height = 680;
-            await WaitAsync(() => Math.Abs(main.Bounds.Width - 1040) < 4, "main window resize");
+            // Octopus remembers its window size between runs with the same data directory.
+            var size = Math.Abs(main.Bounds.Width - 1040) < 4 ? new Size(1080, 700) : new Size(1040, 680);
+            main.Width = size.Width;
+            main.Height = size.Height;
+            await WaitAsync(() => Math.Abs(main.Bounds.Width - size.Width) < 4, "main window resize");
             await Task.Delay(300);
 #if OCTOPUS_SIMDSKIA_TEST
             PixelSize expected = PixelSize.FromSize(main.ClientSize, main.RenderScaling);
@@ -351,6 +364,46 @@ internal static class RendererSmoke
 #endif
     }
 
+#if OCTOPUS_SIMDSKIA_TEST
+    internal static unsafe void CheckAnimationPreviews()
+    {
+        // Two 4x4 lossless frames, with different durations and finite loop counts.
+        foreach (string encoded in new[]
+        {
+            "R0lGODlhBAAEAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwECAAAh+QQAAwAAACwAAAAABAAEAAAICQABCBxIsCCAgAAh+QQBBwABACwAAAAABAAEAIEA/wAAAAAAAAAAAAAICQABCBxIsCCAgAA7",
+            "UklGRoQAAABXRUJQVlA4WAoAAAACAAAAAwAAAwAAQU5JTQYAAAAAAAAAAgBBTk1GKAAAAAAAAAAAAAMAAAMAAB4AAAJWUDhMDwAAAC8DwAAABxD9j/4HIqL/AQBBTk1GKAAAAAAAAAAAAAMAAAMAAEYAAABWUDhMDwAAAC8DwAAAB9D/iP4HIqL/AQA="
+        })
+        {
+            byte[] bytes = Convert.FromBase64String(encoded);
+            using var data = SKData.CreateCopy(bytes);
+            using var native = SKCodec.Create(data) ?? throw new InvalidOperationException("Codec rejected its fixture.");
+            if (!Files.Images.ManagedAnimationPreview.TryDecode(bytes, out var managed) || managed is null)
+                throw new InvalidOperationException("Managed animation decoder declined its fixture.");
+            foreach (var bitmap in managed.Frames) bitmap.Dispose();
+            var preview = Files.Images.ImageDecoders.DecodeAnimation(bytes)
+                ?? throw new InvalidOperationException("Octopus did not load its animation preview.");
+            try
+            {
+                if (preview.Frames.Count != 2 || preview.Repetitions != (bytes[0] == (byte)'G' ? 2 : 1) ||
+                    !preview.Durations.Select(t => t.TotalMilliseconds).SequenceEqual(new double[] { 30, 70 }) ||
+                    preview.Repetitions != native.RepetitionCount || preview.Frames.Count != native.FrameCount ||
+                    !preview.Durations.Select(t => t.TotalMilliseconds).SequenceEqual(native.FrameInfo.Select(f => (double)f.Duration)))
+                    throw new InvalidOperationException($"Animation timing differs from Skia for {native.EncodedFormat}: {preview.Repetitions} vs {native.RepetitionCount} repetitions.");
+                var rgba = new byte[4 * 4 * 4];
+                for (int i = 0; i < preview.Frames.Count; i++)
+                {
+                    fixed (byte* address = rgba) preview.Frames[i].CopyPixels(default, (nint)address, rgba.Length, 16);
+                    for (int p = 0; p < rgba.Length; p += 4)
+                        if (rgba[p] != (i == 0 ? 255 : 0) || rgba[p + 1] != (i == 1 ? 255 : 0) ||
+                            rgba[p + 2] != 0 || rgba[p + 3] != 255)
+                            throw new InvalidOperationException($"Wrong {native.EncodedFormat} pixels on frame {i}.");
+                }
+            }
+            finally { foreach (var frame in preview.Frames) frame.Dispose(); }
+        }
+        Record("animation-previews=managed GIF and WebP pixels, timing and loop count");
+    }
+#endif
     private static void Record(string line) => File.AppendAllText(Path.Combine(s_output, "smoke.txt"), line + Environment.NewLine);
 
     private sealed class LeaseProbe : Control

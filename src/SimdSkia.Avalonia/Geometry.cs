@@ -443,7 +443,9 @@ internal sealed class StreamGeometry : Geometry
 #endif
     {
         private readonly StreamGeometry? owner;
-        private readonly List<PathSegment> stroke=[];
+        [ThreadStatic] private static List<PathSegment>? spareStroke;
+        [ThreadStatic] private static List<PathSegment>? spareFill;
+        private List<PathSegment> stroke = Rent(ref spareStroke);
         // Both streams share the common prefix until a fill/stroke flag or a
         // closing edge requires different geometry.
         private List<PathSegment>? fill;
@@ -457,7 +459,10 @@ internal sealed class StreamGeometry : Geometry
             source.Validate();
             stroke.AddRange(source.StrokePath.Segments);
             if(!ReferenceEquals(source.Path,source.StrokePath))
-                fill=[.. source.Path.Segments];
+            {
+                fill = Rent(ref spareFill);
+                fill.AddRange(source.Path.Segments);
+            }
         }
 
         public IGeometryImpl ToGeometry()
@@ -469,6 +474,38 @@ internal sealed class StreamGeometry : Geometry
         internal Context(StreamGeometry owner) => this.owner=owner;
 #endif
         private void Check(){ObjectDisposedException.ThrowIf(disposed,this);}
+        private static List<PathSegment> Rent(ref List<PathSegment>? spare)
+        {
+            var list = spare;
+            spare = null;
+            return list ?? [];
+        }
+        private List<PathSegment> SplitFill()
+        {
+            if (fill is null)
+            {
+                fill = Rent(ref spareFill);
+                fill.AddRange(stroke);
+            }
+            return fill;
+        }
+        private static void Return(List<PathSegment>? list, ref List<PathSegment>? spare)
+        {
+            // Retain scratch for icons and short contours. Large plots keep no thread-local backing array.
+            if (list is { Capacity: > 0 and <= 256 } && spare is null)
+            {
+                list.Clear();
+                spare = list;
+            }
+        }
+        private void ReleaseBuffers()
+        {
+            Return(stroke, ref spareStroke);
+            Return(fill, ref spareFill);
+            stroke = null!;
+            fill = null;
+            disposed = true;
+        }
         public void SetFillRule(AFill value){Check();rule=value==AFill.EvenOdd?SimdSkia.FillRule.EvenOdd:SimdSkia.FillRule.Winding;}
         public void BeginFigure(Point p, bool isFilled = true)
         {
@@ -478,14 +515,14 @@ internal sealed class StreamGeometry : Geometry
             figure = true;
             filled = isFilled;
             current = start = p;
-            if (!filled) fill ??= new(stroke);
+            if (!filled) SplitFill();
             else fill?.Add(move);
             stroke.Add(move);
         }
         private void Add(PathSegment segment,Point end,bool isStroked)
         {
             Check();if(!figure)throw new InvalidOperationException("BeginFigure is required.");
-            if (!isStroked) fill ??= new(stroke);
+            if (!isStroked) SplitFill();
             if (filled) fill?.Add(segment);
             stroke.Add(isStroked?segment:new(PathVerb.Move,ConvertTo.Point(end)));current=end;
         }
@@ -512,8 +549,8 @@ internal sealed class StreamGeometry : Geometry
             Check();if(!figure)throw new InvalidOperationException("No open figure.");
             if(closed)
             {
-                fill ??= new(stroke);
-                if(filled)fill.Add(new(PathVerb.Close,default));
+                var fillSegments = SplitFill();
+                if(filled)fillSegments.Add(new(PathVerb.Close,default));
                 stroke.Add(new(PathVerb.Line,ConvertTo.Point(start)));
             }
             figure=false;
@@ -523,18 +560,26 @@ internal sealed class StreamGeometry : Geometry
             Check();
             if(figure)EndFigure(false);
             var strokePath=new SPath(stroke,rule);
-            disposed=true;
-            return (fill is null ? strokePath : new(fill,rule),strokePath);
+            var fillPath = fill is null ? strokePath : new SPath(fill,rule);
+            ReleaseBuffers();
+            return (fillPath,strokePath);
         }
         public void Dispose()
         {
-            if(!disposed&&owner is not null)
+            if(disposed)return;
+            try
             {
-                var paths=Finish();
-                owner.Replace(paths.Fill,paths.Stroke);
-                owner.editing=false;
+                if(owner is not null)
+                {
+                    var paths=Finish();
+                    owner.Replace(paths.Fill,paths.Stroke);
+                }
             }
-            disposed=true;
+            finally
+            {
+                if(!disposed)ReleaseBuffers();
+                if(owner is not null)owner.editing=false;
+            }
         }
     }
 }

@@ -22,7 +22,7 @@ internal sealed class Bitmap:IRenderTargetBitmapImpl,IWriteableBitmapImpl,IDrawi
     public PixelSize PixelSize {get;}
     public int Version=>unchecked((int)Volatile.Read(ref version));
     internal long ImageContentVersion => Volatile.Read(ref usedAsCanvas) != 0 ? 0 :
-        Volatile.Read(ref openLocks) != 0 ? -1 : Volatile.Read(ref version);
+        Volatile.Read(ref openLocks) != 0 ? -1 : 1 + Volatile.Read(ref version);
     public global::Avalonia.Platform.PixelFormat? Format=>ConvertTo.Format(Pixels.Format);
     public global::Avalonia.Platform.AlphaFormat? AlphaFormat=>ConvertTo.Alpha(Pixels.Alpha);
     public bool CanBlit=>true;

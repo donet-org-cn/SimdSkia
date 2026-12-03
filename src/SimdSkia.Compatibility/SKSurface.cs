@@ -12,6 +12,12 @@ public partial class SKSurface : SKObject
     private SKSurface(int width,int height){bitmap=new();canvas=new SKNoDrawCanvas(width,height){OwnerSurface=this};nullSurface=true;}
     public static SKSurface CreateNull(int width,int height)=>width<=0||height<=0?null!:new SKSurface(width,height);
     private SKSurface(SKBitmap bitmap) { this.bitmap=bitmap; canvas=new SKCanvas(bitmap){OwnerSurface=this}; }
+    internal static SKSurface SharePixels(SKImageInfo info, SimdSkia.PixelBuffer pixels)
+    {
+        var bitmap = new SKBitmap(info, pixels.Share());
+        try { return new SKSurface(bitmap); }
+        catch { bitmap.Dispose(); throw; }
+    }
     public static SKSurface? Create(SKImageInfo info) => Create(info,0);
     public static SKSurface? Create(SKImageInfo info,int rowBytes)
     {

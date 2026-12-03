@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Optional SVG document images for SimdSkia and Avalonia 12.2 or later.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Svg.Controls.Avalonia" Version="12.2.0" />
+    <ProjectReference Include="../SimdSkia.Imaging/SimdSkia.Imaging.csproj" />
+  </ItemGroup>
+</Project>

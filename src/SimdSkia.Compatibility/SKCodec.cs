@@ -7,6 +7,7 @@ public partial class SKCodec : SKObject
 {
     private GifImage? gif;
     private PixelBuffer? still;
+    private byte[]? jpeg;
     private ImageFrames? sequence;
     private Stream? ownedStream;
     private readonly SKEncodedImageFormat format;
@@ -32,6 +33,14 @@ public partial class SKCodec : SKObject
                     AlphaType=full&&f.TransparentIndex<0?SKAlphaType.Opaque:SKAlphaType.Unpremul,DisposalMethod=(SKCodecAnimationDisposalMethod)f.Disposal,
                     Blend=SKCodecAnimationBlend.SrcOver,FrameRect=new(f.Left,f.Top,Math.Min(info.Width,f.Left+f.Width),Math.Min(info.Height,f.Top+f.Height))};
             }
+        }
+        else if(ImageCodec.DetectFormat(bytes)==ImageFileFormat.Jpeg)
+        {
+            var header = CodecBackend.ReadInfo(bytes);
+            format = SKEncodedImageFormat.Jpeg;
+            info = new(header.Width, header.Height, SKColorType.Bgra8888, SKAlphaType.Opaque);
+            frames = [];
+            jpeg = bytes.ToArray();
         }
         else if(ImageCodec.DetectFormat(bytes)==ImageFileFormat.Webp)
         {
@@ -138,15 +147,28 @@ public partial class SKCodec : SKObject
         ThrowIfDisposed();if(pixels==IntPtr.Zero)throw new ArgumentNullException(nameof(pixels));
         if(info.ColorType is not (SKColorType.Bgra8888 or SKColorType.Rgba8888)||info.AlphaType is not (SKAlphaType.Opaque or SKAlphaType.Premul or SKAlphaType.Unpremul))return SKCodecResult.InvalidConversion;
         if(info.ColorSpace is not null&&!info.ColorSpace.IsSrgb)return SKCodecResult.InvalidConversion;
-        if(info.Width!=this.info.Width||info.Height!=this.info.Height)return SKCodecResult.InvalidScale;
+        bool scaled = info.Size != this.info.Size;
+        if(scaled && !SupportsPixelSize(info)) return SKCodecResult.InvalidScale;
         if(rowBytes<info.RowBytes||options.FrameIndex<0||options.PriorFrame< -1||options.PriorFrame>=options.FrameIndex)return SKCodecResult.InvalidParameters;
         if(options.FrameIndex>=Math.Max(1,FrameCount))return SKCodecResult.IncompleteInput;
         if(options.HasSubset)return SKCodecResult.Unimplemented;
         try
         {
-            using var frame=sequence?.DecodeFrame(options.FrameIndex);
+            using var frame = jpeg is not null
+                ? JpegCodec.Decode(jpeg, info.Width, true, out _, out _) : sequence?.DecodeFrame(options.FrameIndex);
             var source=frame??(gif is null?still!:gif.DecodeFrameCore(options.FrameIndex));
             int length=checked(rowBytes*(info.Height-1)+info.RowBytes);var target=new Span<byte>((void*)pixels,length);
+            if (source.Width != info.Width || source.Height != info.Height)
+            {
+                bool opaque = this.info.AlphaType == SKAlphaType.Opaque;
+                if (info.AlphaType == SKAlphaType.Opaque && !opaque &&
+                    !SimdSkia.Cpu.PixelTransferKernel.IsOpaque(source.GetPixelSpan(), SimdSkia.Cpu.CpuOptions.EnableSimd))
+                    return SKCodecResult.InvalidConversion;
+                var inputInfo = new SKImageInfo(source.Width, source.Height, SKColorType.Rgba8888,
+                    opaque ? SKAlphaType.Opaque : SKAlphaType.Unpremul);
+                return PixelOperations.Scale(source.GetPixelSpan(), inputInfo, source.RowBytes, target, info,
+                    rowBytes, new SKSamplingOptions(SKFilterMode.Linear)) ? SKCodecResult.Success : SKCodecResult.InvalidConversion;
+            }
             for(int y=0;y<info.Height;y++)
             {
                 var input=source.GetRowSpan(y);var output=target.Slice(y*rowBytes,info.RowBytes);
@@ -162,6 +184,17 @@ public partial class SKCodec : SKObject
             return SKCodecResult.Success;
         }
         catch(InvalidDataException){return SKCodecResult.ErrorInInput;}
+        catch(NotSupportedException){return SKCodecResult.Unimplemented;}
     }
-    protected override void Dispose(bool disposing){CancelDecode();gif?.Dispose();gif=null;sequence?.Dispose();sequence=null;still?.Dispose();still=null;ownedStream?.Dispose();ownedStream=null;ownedSkStream?.Dispose();ownedSkStream=null;}
+    private bool SupportsPixelSize(SKImageInfo requested)
+    {
+        if (requested.Width <= 0 || requested.Height <= 0 || requested.Width > info.Width || requested.Height > info.Height)
+            return false;
+        if (format is SKEncodedImageFormat.Webp or SKEncodedImageFormat.Gif) return true;
+        if (format != SKEncodedImageFormat.Jpeg) return false;
+        for (int n = 1; n <= 8; n++)
+            if ((info.Width*n+7)/8 == requested.Width && (info.Height*n+7)/8 == requested.Height) return true;
+        return false;
+    }
+    protected override void Dispose(bool disposing){CancelDecode();jpeg=null;gif?.Dispose();gif=null;sequence?.Dispose();sequence=null;still?.Dispose();still=null;ownedStream?.Dispose();ownedStream=null;ownedSkStream?.Dispose();ownedSkStream=null;}
 }

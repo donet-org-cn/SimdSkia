@@ -1,0 +1,310 @@
+diff --git a/Directory.Packages.props b/Directory.Packages.props
+--- a/Directory.Packages.props
++++ b/Directory.Packages.props
+@@ -9,6 +9,9 @@
+         <PackageVersion Include="Avalonia" Version="$(AvaloniaVersion)" />
+         <PackageVersion Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+         <PackageVersion Include="SimdSkia.Avalonia.Desktop" Version="$(OctopusSmokeVersion)" />
++        <PackageVersion Include="SimdSkia.Avalonia.ManagedCanvas" Version="$(OctopusSmokeVersion)" />
++        <PackageVersion Include="SimdSkia.Avalonia.Svg" Version="$(OctopusSmokeVersion)" />
++        <PackageVersion Include="Mermaider" Version="0.18.0" />
+         <PackageVersion Include="SimdSkia.Avalonia.SkiaSharpInterop" Version="$(OctopusSmokeVersion)" />
+         <!-- The phone app's platform heads (src/Octopus.Mobile.Android, .iOS): only in Octopus.Mobile.slnx, they need the workloads. -->
+         <PackageVersion Include="Avalonia.Android" Version="$(AvaloniaVersion)" />
+diff --git a/src/Octopus.App/Octopus.App.csproj b/src/Octopus.App/Octopus.App.csproj
+--- a/src/Octopus.App/Octopus.App.csproj
++++ b/src/Octopus.App/Octopus.App.csproj
+@@ -58,11 +58,25 @@
+         <DefineConstants>$(DefineConstants);OCTOPUS_SIMDSKIA_TEST</DefineConstants>
+     </PropertyGroup>
+ 
++    <PropertyGroup Condition="'$(OctopusManagedDrawing)' == 'true'">
++        <DefineConstants>$(DefineConstants);OCTOPUS_MANAGED_DRAWING</DefineConstants>
++    </PropertyGroup>
++    <ItemGroup Condition="'$(OctopusManagedDrawing)' == 'true'">
++        <PackageReference Include="SimdSkia.Avalonia.ManagedCanvas" />
++        <PackageReference Include="SimdSkia.Avalonia.Svg" />
++        <PackageReference Include="Mermaider" />
++        <None Include="../../tests/Octopus.App.Tests/Fixtures/floating-circle.json" Link="floating-circle.json" CopyToOutputDirectory="PreserveNewest" />
++        <None Update="ManagedMermaid/LICENSE" CopyToOutputDirectory="PreserveNewest" TargetPath="licenses/Arc-Mermaid-MIT.txt" />
++    </ItemGroup>
++    <ItemGroup Condition="'$(OctopusManagedDrawing)' != 'true'">
++        <Compile Remove="ManagedMermaid/**/*.cs" />
++    </ItemGroup>
++
+     <ItemGroup>
+         <PackageReference Include="Avalonia.Desktop" Condition="'$(OctopusUseSimdSkia)' != 'true'" />
+         <PackageReference Include="SimdSkia.Avalonia.Desktop" Condition="'$(OctopusUseSimdSkia)' == 'true'" />
+-        <PackageReference Include="SimdSkia.Avalonia.SkiaSharpInterop" Condition="'$(OctopusUseSimdSkia)' == 'true'" />
+-        <PackageReference Include="Avalonia.Skia" Condition="'$(OctopusUseSimdSkia)' == 'true'" />
++        <PackageReference Include="SimdSkia.Avalonia.SkiaSharpInterop" Condition="'$(OctopusUseSimdSkia)' == 'true' And '$(OctopusManagedDrawing)' != 'true'" />
++        <PackageReference Include="Avalonia.Skia" Condition="'$(OctopusUseSimdSkia)' == 'true' And '$(OctopusManagedDrawing)' != 'true'" />
+         <PackageReference Include="Avalonia.Fonts.Inter" />
+         <PackageReference Include="TKCode.Arc" />
+         <PackageReference Include="TKCode.Arc.Blocks" />
+@@ -71,12 +85,12 @@
+         <PackageReference Include="TKCode.Arc.Editor.Controls" />
+         <PackageReference Include="TKCode.Arc.Fonts" />
+         <PackageReference Include="TKCode.Arc.Highlighting" />
+-        <PackageReference Include="TKCode.Arc.StreamMark.Mermaid" />
++        <PackageReference Include="TKCode.Arc.StreamMark.Mermaid" Condition="'$(OctopusManagedDrawing)' != 'true'" />
+         <PackageReference Include="TKCode.Arc.Icons.Lucide" />
+         <PackageReference Include="TKCode.Arc.Themes.Corners" />
+         <PackageReference Include="CommunityToolkit.Mvvm" />
+-        <PackageReference Include="Svg.Skia" />
+-        <PackageReference Include="SkiaSharp.Skottie" />
++        <PackageReference Include="Svg.Skia" Condition="'$(OctopusManagedDrawing)' != 'true'" />
++        <PackageReference Include="SkiaSharp.Skottie" Condition="'$(OctopusManagedDrawing)' != 'true'" />
+     </ItemGroup>
+ 
+     <ItemGroup>
+diff --git a/src/Octopus.App/Program.cs b/src/Octopus.App/Program.cs
+--- a/src/Octopus.App/Program.cs
++++ b/src/Octopus.App/Program.cs
+@@ -57,7 +57,11 @@
+ #if OCTOPUS_SIMDSKIA_TEST
+         builder.UseSimdSkiaDesktop(options =>
+         {
++#if OCTOPUS_MANAGED_DRAWING
++            options.UseManagedCanvasLease();
++#else
+             if (Environment.GetEnvironmentVariable("OCTOPUS_DISABLE_SKIA_LEASE") != "1") options.UseSkiaSharpApiLease();
++#endif
+             if (Environment.GetEnvironmentVariable("OCTOPUS_SMOKE_CPU") == "1")
+             {
+                 options.UseCpu();
+diff --git a/src/Octopus.App/Appearance/ThemeGlassBackdrop.cs b/src/Octopus.App/Appearance/ThemeGlassBackdrop.cs
+--- a/src/Octopus.App/Appearance/ThemeGlassBackdrop.cs
++++ b/src/Octopus.App/Appearance/ThemeGlassBackdrop.cs
+@@ -3,7 +3,11 @@
+ using Avalonia.Controls;
+ using Avalonia.Media;
+ using Avalonia.Rendering.SceneGraph;
++#if OCTOPUS_MANAGED_DRAWING
++using ISkiaSharpApiLeaseFeature = SimdSkia.Avalonia.IManagedCanvasLeaseFeature;
++#else
+ using Avalonia.Skia;
++#endif
+ using Octopus.App.Plugins;
+ using SkiaSharp;
+ using TKCode.Arc;
+diff --git a/src/Octopus.App/Appearance/ThemeMascotOverlay.cs b/src/Octopus.App/Appearance/ThemeMascotOverlay.cs
+--- a/src/Octopus.App/Appearance/ThemeMascotOverlay.cs
++++ b/src/Octopus.App/Appearance/ThemeMascotOverlay.cs
+@@ -4,14 +4,22 @@
+ using Avalonia.Logging;
+ using Avalonia.Media;
+ using Avalonia.Rendering.SceneGraph;
++#if OCTOPUS_MANAGED_DRAWING
++using ISkiaSharpApiLeaseFeature = SimdSkia.Avalonia.IManagedCanvasLeaseFeature;
++#else
+ using Avalonia.Skia;
++#endif
+ using Avalonia.Threading;
+ using Avalonia.VisualTree;
+ using Octopus.App.Plugins;
+ using Octopus.Core.Plugins;
+ using Octopus.Plugins.Themes;
+ using SkiaSharp;
++#if OCTOPUS_MANAGED_DRAWING
++using Animation = SimdSkia.Animation.LottieShapeAnimation;
++#else
+ using SkiaSharp.Skottie;
++#endif
+ 
+ namespace Octopus.App.Appearance;
+ 
+@@ -135,15 +143,19 @@
+                     ReleaseAnimation();
+                     if (!file.Exists || file.Length > ThemeMascotAsset.MaxBytes) throw new IOException("invalid mascot file size");
+                     // No resource provider or font manager: external images/fonts are never loaded.
++                    using var stream = File.OpenRead(asset.Path);
++#if OCTOPUS_MANAGED_DRAWING
++                    var animation = Animation.Load(stream);
++#else
+                     using var builder = Animation.CreateBuilder();
+-                    using var stream = File.OpenRead(asset.Path);
+                     var animation = builder.Build(stream) ?? throw new IOException("invalid Lottie animation");
++#endif
+                     _animation = new AnimationHandle(animation);
+                     _cacheKey = key;
+                 }
+             }
+             catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException
+-                or DllNotFoundException or EntryPointNotFoundException or TypeInitializationException)
++                or InvalidDataException or NotSupportedException or DllNotFoundException or EntryPointNotFoundException or TypeInitializationException)
+             {
+                 Logger.TryGet(LogEventLevel.Warning, "Theme")?.Log(this, "Mascot ignored: {Message}", e.Message);
+                 ReleaseAnimation();
+@@ -278,8 +290,12 @@
+             {
+                 lock (_handle.Gate)
+                 {
++#if OCTOPUS_MANAGED_DRAWING
++                    _handle.Animation.Render(canvas, rect, TimeSpan.FromSeconds(_seconds));
++#else
+                     _handle.Animation.SeekFrameTime(_seconds);
+                     _handle.Animation.Render(canvas, rect);
++#endif
+                 }
+             }
+             finally { canvas.Restore(); }
+diff --git a/src/Octopus.App/Common/SteppedPillSlider.cs b/src/Octopus.App/Common/SteppedPillSlider.cs
+--- a/src/Octopus.App/Common/SteppedPillSlider.cs
++++ b/src/Octopus.App/Common/SteppedPillSlider.cs
+@@ -10,7 +10,11 @@
+ using Avalonia.LogicalTree;
+ using Avalonia.Media;
+ using Avalonia.Rendering.SceneGraph;
++#if OCTOPUS_MANAGED_DRAWING
++using ISkiaSharpApiLeaseFeature = SimdSkia.Avalonia.IManagedCanvasLeaseFeature;
++#else
+ using Avalonia.Skia;
++#endif
+ using Avalonia.Threading;
+ using Avalonia.VisualTree;
+ using Octopus.App.Plugins;
+diff --git a/src/Octopus.App/Files/Images/ImageDecoders.cs b/src/Octopus.App/Files/Images/ImageDecoders.cs
+--- a/src/Octopus.App/Files/Images/ImageDecoders.cs
++++ b/src/Octopus.App/Files/Images/ImageDecoders.cs
+@@ -2,9 +2,13 @@
+ using Avalonia.Media.Imaging;
+ using Avalonia.Platform;
+ using SkiaSharp;
++#if OCTOPUS_MANAGED_DRAWING
++using SimdSkia.Avalonia.Svg;
++#else
+ using Svg;
+ using Svg.Model;
+ using Svg.Skia;
++#endif
+ 
+ namespace Octopus.App.Files.Images;
+ 
+@@ -45,8 +49,11 @@
+     /// Nothing outside the file is read: no linked file, no address on the network (a picture in a repository someone
+     /// else wrote must not reach out), only the document itself and the data: addresses inside it.
+     /// </summary>
++#if !OCTOPUS_MANAGED_DRAWING
+     private static readonly SvgParameters DefaultSvgParameters = new(null, null, null,
+         new SvgDocumentLoadOptions { ExternalResources = SvgExternalResourcePolicy.SameDocumentAndDataOnly });
++
++#endif
+ 
+     public static bool IsSvg(string path) => string.Equals(Path.GetExtension(path), ".svg", StringComparison.OrdinalIgnoreCase);
+ 
+@@ -57,6 +64,13 @@
+     /// </summary>
+     public static (Bitmap Bitmap, ImageInfo Info)? DecodeSvg(byte[] bytes)
+     {
++#if OCTOPUS_MANAGED_DRAWING
++        using var input = new MemoryStream(bytes, writable: false);
++        using var image = SvgDocumentImage.Load(input);
++        if (image is null) return null;
++        var bounds = new Rect(image.Size);
++        if (bounds.Width > int.MaxValue || bounds.Height > int.MaxValue) return null;
++#else
+         using var svg = new SKSvg();
+         SKPicture? picture;
+         using (var stream = new MemoryStream(bytes, writable: false))
+@@ -67,6 +81,7 @@
+         var bounds = picture.CullRect;
+         if (!(bounds.Width > 0 && bounds.Height > 0) || float.IsInfinity(bounds.Width) || float.IsInfinity(bounds.Height)) return null;
+ 
++#endif
+         var width = Math.Max(1, (int)Math.Ceiling(bounds.Width));
+         var height = Math.Max(1, (int)Math.Ceiling(bounds.Height));
+         var longest = Math.Max(bounds.Width, bounds.Height);
+@@ -76,6 +91,9 @@
+         var pixelHeight = Math.Max(1, (int)Math.Round(bounds.Height * scale));
+         Services.CrashBreadcrumbs.Record("img:svg", $"{pixelWidth}x{pixelHeight}");
+ 
++#if OCTOPUS_MANAGED_DRAWING
++        return (image.Rasterize(new PixelSize(pixelWidth, pixelHeight)), new ImageInfo(ImageFormat.Svg, width, height));
++#else
+         using var bitmap = new SKBitmap(new SKImageInfo(pixelWidth, pixelHeight, SKColorType.Bgra8888, SKAlphaType.Premul));
+         bitmap.Erase(SKColors.Transparent);
+         using (var canvas = new SKCanvas(bitmap))
+@@ -86,6 +104,7 @@
+             canvas.Flush();
+         }
+         return (ToAvalonia(bitmap), new ImageInfo(ImageFormat.Svg, width, height));
++#endif
+     }
+ 
+     /// <summary>The size a picture of <paramref name="width"/> x <paramref name="height"/> is kept at: itself, or shrunk to <paramref name="maxSide"/> on its longest side.</summary>
+diff --git a/src/Octopus.App/ManagedMermaid/MermaidDiagramRenderer.cs b/src/Octopus.App/ManagedMermaid/MermaidDiagramRenderer.cs
+--- a/src/Octopus.App/ManagedMermaid/MermaidDiagramRenderer.cs
++++ b/src/Octopus.App/ManagedMermaid/MermaidDiagramRenderer.cs
+@@ -4,13 +4,14 @@
+ using Mermaider;
+ using RenderOptions = Mermaider.Models.RenderOptions;
+ using StreamMark.Avalonia.Extensions;
+-using Svg.Skia;
++using SimdSkia.Avalonia.Svg;
++using System.Text;
+ 
+ namespace StreamMark.Mermaid;
+ 
+ /// <summary>
+ /// Mermaid 图表渲染器：Mermaider（纯 C#）解析布局 → SVG → 展开 <c>var()</c>/<c>color-mix()</c> 为字面颜色 →
+-/// Svg.Skia 转为 <see cref="SkiaSharp.SKPicture"/> → 在界面上以矢量方式绘制。全程托管、NativeAOT 安全，不需要浏览器。
++/// 转为 <see cref="SvgDocumentImage"/> → 在界面上以矢量方式绘制。全程托管、NativeAOT 安全，不需要浏览器。
+ /// </summary>
+ public sealed class MermaidDiagramRenderer : IDiagramRenderer
+ {
+@@ -73,33 +74,11 @@
+             var resolved = ResolveSvg(svg);
+             cancellationToken.ThrowIfCancellationRequested();
+ 
+-            var skSvg = new SKSvg();
+-            try
+-            {
+-                var picture = skSvg.FromSvg(resolved);
+-                if (picture is null)
+-                {
+-                    skSvg.Dispose();
+-                    Report("Svg.Skia produced no picture.", null);
+-                    return null;
+-                }
+-
+-                var cull = picture.CullRect;
+-                if (cull.Width <= 0 || cull.Height <= 0)
+-                {
+-                    skSvg.Dispose();
+-                    Report("Mermaid diagram is empty.", null);
+-                    return null;
+-                }
+-
+-                var warning = violations.Count > 0 ? "Sanitized: " + string.Join("; ", violations) : null;
+-                return new SkiaPictureDiagram(picture, skSvg, new Size(cull.Right, cull.Bottom), warning);
+-            }
+-            catch
+-            {
+-                skSvg.Dispose();
+-                throw;
+-            }
++            using var input = new MemoryStream(Encoding.UTF8.GetBytes(resolved), writable: false);
++            var document = SvgDocumentImage.Load(input);
++            if (document is null) { Report("Mermaid diagram is empty.", null); return null; }
++            var warning = violations.Count > 0 ? "Sanitized: " + string.Join("; ", violations) : null;
++            return new ManagedDiagram(document, warning);
+         }
+         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+         {
+@@ -110,6 +89,15 @@
+             Report(ex.Message, ex);
+             return null;
+         }
++    }
++
++    private sealed class ManagedDiagram(SvgDocumentImage document, string? warning) : DiagramResult
++    {
++        public override Size Size => document.Size;
++        public override string? Warning => warning;
++        public override void Draw(DrawingContext context, Rect destination) =>
++            document.Draw(context, new Rect(Size), destination);
++        public override void Dispose() => document.Dispose();
+     }
+ 
+     /// <summary>

@@ -144,7 +144,19 @@ try
         Throws<ArgumentNullException>(()=>Check(stream.Read(null!,0,0)==0,"Unreachable null-buffer read"));
         stream.Dispose();Throws<ObjectDisposedException>(()=>stream.ReadByte());
     }
-    Check(pagedFont.TryGetTable("glyf",out var exported)&&font.TryGetTable("glyf",out var original)&&exported.Span.SequenceEqual(original.Span),"Large explicit table exports are exact.");
+    var beforeView=GC.GetAllocatedBytesForCurrentThread();
+    Check(pagedFont.TryGetPlatformTable("glyf",out var view)&&view.Length>1024*1024,"The platform exposes the complete outline table.");
+    if(fileSource.CanDeferExport)
+        Check(GC.GetAllocatedBytesForCurrentThread()-beforeView<64*1024,"Registering a large outline table must not copy its contents.");
+    Check(font.TryGetTable("glyf",out var referenceTable),"The reference has an outline table.");
+    Parallel.For(0,4,i=>
+    {
+        var slice=view.Slice(i*17,128);
+        using var pin=slice.Pin();
+        if(!slice.Span.SequenceEqual(referenceTable.Span.Slice(i*17,128)))throw new InvalidOperationException("Concurrent deferred outline table read differed.");
+    });
+    Check(System.Runtime.InteropServices.MemoryMarshal.TryGetArray(view,out var viewArray)&&viewArray.AsSpan().SequenceEqual(referenceTable.Span),"Array export of the deferred table is exact.");
+    Check(pagedFont.TryGetTable("glyf",out var exported)&&exported.Span.SequenceEqual(referenceTable.Span),"Large explicit table exports are exact.");
     Check(pagedFont.TryGetTable("glyf",out var exportedAgain)&&exportedAgain.Equals(exported),"A live large table export was copied twice.");
     if(OperatingSystem.IsWindows())Throws<IOException>(()=>File.WriteAllBytes(valid,bytes));
     string corrupt=Path.Combine(temp,"invalid-offset.ttf");var badBytes=(byte[])bytes.Clone();

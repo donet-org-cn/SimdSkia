@@ -164,6 +164,23 @@ internal static class Validation
             context.LineTo(new(28, 18));
         });
         Assert(Math.Abs(openFigures.ContourLength - 26) < 1e-5, "Consecutive figures changed the length of open contours.");
+        var nested = BuildStreamGeometry(Factory, outer =>
+        {
+            outer.BeginFigure(new(0, 0));
+            outer.LineTo(new(20, 0));
+            _ = BuildStreamGeometry(Factory, inner =>
+            {
+                inner.BeginFigure(new(500, 500), false);
+                inner.LineTo(new(512, 500));
+                inner.EndFigure(false);
+            });
+            outer.LineTo(new(0, 20));
+            outer.EndFigure(true);
+        });
+        var group = Factory.CreateGeometryGroup(global::Avalonia.Media.FillRule.EvenOdd, new[] { nested, openFigures });
+        Assert(group.FillContains(new(2, 2)) && !group.FillContains(new(22, 18)) &&
+            group.StrokeContains(new Pen(Brushes.Red, 2), new(22, 18)) && group.Bounds.Right < 100,
+            "Nested builders and grouped contours must preserve independent fill and stroke geometry.");
         using (var image = Target())
         {
             using (var context = image.CreateDrawingContext())

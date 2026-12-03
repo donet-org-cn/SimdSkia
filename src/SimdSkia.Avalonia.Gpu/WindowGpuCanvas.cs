@@ -45,7 +45,7 @@ internal sealed class WindowGpuCanvas : ICanvasBackend, ILayerBackendProvider, I
     internal long BuiltGlyphAtlases{get;private set;}
     internal long GlyphAtlasHits{get;private set;}
     public bool IsFaulted=>hardware.IsFaulted;
-    internal WindowGpuCanvas(PixelBuffer target, SimdSkiaGpuBackend kind, bool fallback,nint windowHandle=0,SimdSkiaGpuTextMode textMode=SimdSkiaGpuTextMode.ManagedGlyphAtlas,int atlasEntryLimit=256,long atlasByteLimit=8*1024*1024,MetalDevice? metal=null,GlyphAtlas? sharedAtlas=null)
+    internal WindowGpuCanvas(PixelBuffer target, SimdSkiaGpuBackend kind, bool fallback,nint windowHandle=0,SimdSkiaGpuTextMode textMode=SimdSkiaGpuTextMode.ManagedGlyphAtlas,int atlasEntryLimit=256,long atlasByteLimit=8*1024*1024,MetalDevice? metal=null,GlyphAtlas? sharedAtlas=null,Direct2DRenderDevice? direct2DDevice=null)
     {
         if(atlasEntryLimit<=0||atlasByteLimit<=0)throw new ArgumentOutOfRangeException(nameof(atlasEntryLimit));
         if(target.Alpha==AlphaFormat.Straight)throw new NotSupportedException("Window GPU rendering requires premultiplied target pixels.");
@@ -66,7 +66,7 @@ internal sealed class WindowGpuCanvas : ICanvasBackend, ILayerBackendProvider, I
             else if (kind == SimdSkiaGpuBackend.Direct2D)
             {
                 if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
-                var canvas = new Direct2DCanvas(this.target,windowHandle); initializing=hardware = canvas;
+                var canvas = new Direct2DCanvas(this.target,windowHandle,direct2DDevice); initializing=hardware = canvas;
                 SimdSkiaGpuDiagnostics.SetDevice($"Direct2D: {canvas.DeviceName}");
             }
             else

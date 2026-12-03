@@ -3,6 +3,7 @@
   <ItemGroup><None Include="../../docs/licenses/SkiaSharp-MIT.txt" Link="licenses/SkiaSharp-MIT.txt" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="licenses" /></ItemGroup>
   <ItemGroup><None Include="../../docs/licenses/Skia-BSD.txt" Link="licenses/Skia-BSD.txt" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="licenses" /></ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="SimdSkia.Avalonia.ManagedCanvas" />
     <ProjectReference Include="../SimdSkia.Core/SimdSkia.Core.csproj" />
     <ProjectReference Include="../SimdSkia.Cpu/SimdSkia.Cpu.csproj" />
     <ProjectReference Include="../SimdSkia.Text/SimdSkia.Text.csproj" />

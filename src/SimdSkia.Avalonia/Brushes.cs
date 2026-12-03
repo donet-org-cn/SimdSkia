@@ -120,7 +120,7 @@ internal static class BrushFactory
             originalStops=brush.GradientStops.Select(s=>(s.Offset,ConvertTo.Color(s.Color))).ToArray();
             stops=originalStops.OrderBy(s=>s.Offset).ToArray();spread=brush.SpreadMethod;
             if(stops.Any(s=>!double.IsFinite(s.Offset)))throw new ArgumentException("Gradient offsets must be finite.");
-            Point Position(RelativePoint p)=>p.ToPixels(bounds.Size)+new Vector(bounds.X,bounds.Y);
+            Point Position(RelativePoint p)=>p.ToPixels(bounds);
             var transform=brush.Transform?.Value??Matrix.Identity;var o=Position(brush.TransformOrigin);
             var matrix=Matrix.CreateTranslation(-o.X,-o.Y)*transform*Matrix.CreateTranslation(o.X,o.Y);
             if(!matrix.TryInvert(out inverse))throw new NotSupportedException("Singular brush transforms are not supported.");
@@ -134,7 +134,7 @@ internal static class BrushFactory
             if(bounds!=boundsKey||brush.SpreadMethod!=spread||(brush.Transform?.Value??Matrix.Identity)!=transformKey||brush.TransformOrigin!=transformOriginKey)return false;
             var values=brush.GradientStops;if(values.Count!=originalStops.Length)return false;
             for(int i=0;i<values.Count;i++)if(values[i].Offset!=originalStops[i].Offset||ConvertTo.Color(values[i].Color)!=originalStops[i].Color)return false;
-            Point Position(RelativePoint p)=>p.ToPixels(bounds.Size)+new Vector(bounds.X,bounds.Y);
+            Point Position(RelativePoint p)=>p.ToPixels(bounds);
             return brush switch
             {
                 ILinearGradientBrush linear=>kind==0&&origin==Position(linear.StartPoint)&&end==Position(linear.EndPoint),

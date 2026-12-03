@@ -1,4 +1,5 @@
 using SimdSkia;
+using SimdSkia.Imaging;
 using System.Buffers;
 namespace SkiaSharp;
 public partial class SKCodec
@@ -56,7 +57,13 @@ public partial class SKCodec
     {
         ThrowIfDisposed();CancelDecode();var result=ValidateDecode(info,info.RowBytes,options);if(result!=SKCodecResult.Success)return result;
         if(format is not (SKEncodedImageFormat.Jpeg or SKEncodedImageFormat.Bmp))return SKCodecResult.Unimplemented;
-        using var frame=sequence?.DecodeFrame(options.FrameIndex);var source=frame??(gif is null?still!:gif.DecodeFrameCore(options.FrameIndex));scanPixels=source.Share();scanInfo=SKColorSpace.RetainInfo(info);nextScanline=0;return SKCodecResult.Success;
+        try
+        {
+            scanPixels = jpeg is not null ? JpegCodec.Decode(jpeg) : still!.Share();
+            scanInfo=SKColorSpace.RetainInfo(info);nextScanline=0;return SKCodecResult.Success;
+        }
+        catch(InvalidDataException){return SKCodecResult.ErrorInInput;}
+        catch(NotSupportedException){return SKCodecResult.Unimplemented;}
     }
     public unsafe int GetScanlines(IntPtr dst,int countLines,int rowBytes)
     {

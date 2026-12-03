@@ -1,3 +1,4 @@
+using System.Buffers;
 using Avalonia;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -31,8 +32,35 @@ internal sealed class RenderInterface(Func<PixelBuffer,ICanvasBackend>? backendF
 #endif
     public IGeometryImpl CreateGeometryGroup(global::Avalonia.Media.FillRule rule,IReadOnlyList<IGeometryImpl> children)
     {
-        var fill=new List<PathSegment>();var stroke=new List<PathSegment>();foreach(Geometry child in children){child.Validate();child.Path.AppendTransformedTo(fill,Matrix3.Identity);child.StrokePath.AppendTransformedTo(stroke,Matrix3.Identity);}
-        var f=rule==global::Avalonia.Media.FillRule.EvenOdd?SimdSkia.FillRule.EvenOdd:SimdSkia.FillRule.Winding;return new Geometry(new(fill,f),new(stroke,f));
+        var fillRule = rule == global::Avalonia.Media.FillRule.EvenOdd ? SimdSkia.FillRule.EvenOdd : SimdSkia.FillRule.Winding;
+        int fillCount = 0, strokeCount = 0;
+        bool shared = true;
+        for (int i = 0; i < children.Count; i++)
+        {
+            var child = (Geometry)children[i];
+            child.Validate();
+            fillCount = checked(fillCount + child.Path.SegmentCount);
+            strokeCount = checked(strokeCount + child.StrokePath.SegmentCount);
+            shared &= ReferenceEquals(child.Path, child.StrokePath);
+        }
+        var fill = new PathSegment[fillCount];
+        var stroke = shared ? fill : new PathSegment[strokeCount];
+        int fillOffset = 0, strokeOffset = 0;
+        for (int i = 0; i < children.Count; i++)
+        {
+            var child = (Geometry)children[i];
+            var segments = child.Path.Segments;
+            segments.CopyTo(fill.AsSpan(fillOffset));
+            fillOffset += segments.Length;
+            if (!shared)
+            {
+                segments = child.StrokePath.Segments;
+                segments.CopyTo(stroke.AsSpan(strokeOffset));
+                strokeOffset += segments.Length;
+            }
+        }
+        var path = SimdSkia.PathGeometry.FromOwnedSegments(fill, fillRule);
+        return new Geometry(path, shared ? path : SimdSkia.PathGeometry.FromOwnedSegments(stroke, fillRule));
     }
     public IGeometryImpl CreateCombinedGeometry(GeometryCombineMode mode,IGeometryImpl a,IGeometryImpl b)=>new Geometry(Geometry.Combine(((Geometry)a).Path,((Geometry)b).Path,mode));
     public IGeometryImpl BuildGlyphRunGeometry(global::Avalonia.Media.GlyphRun run)
@@ -40,18 +68,53 @@ internal sealed class RenderInterface(Func<PixelBuffer,ICanvasBackend>? backendF
     public IGlyphRunImpl CreateGlyphRun(GlyphTypeface typeface,double size,IReadOnlyList<GlyphInfo> infos,Point origin)=>new GlyphRun(typeface,size,infos,origin);
     public IRenderTargetBitmapImpl CreateRenderTargetBitmap(PixelSize size,Vector dpi)=>new Bitmap(PixelBuffer.CreateRenderTarget(size.Width,size.Height),dpi);
     public IWriteableBitmapImpl CreateWriteableBitmap(PixelSize size,Vector dpi,AFormat format,AAlpha alpha)=>new Bitmap(new(size.Width,size.Height,ConvertTo.Format(format),ConvertTo.Alpha(alpha)),dpi);
-    private static Bitmap Decode(Stream stream)
+    private static Bitmap Decode(Stream stream) => Decode(stream, 0, true, out _);
+
+    private static Bitmap Decode(Stream stream, int requestedExtent, bool byWidth, out PixelSize originalSize)
     {
         if (stream.GetType() == typeof(MemoryStream) && stream is MemoryStream memory &&
             memory.TryGetBuffer(out var segment) && memory.Position <= segment.Count)
         {
             int start = (int)memory.Position;
             memory.Position = segment.Count;
-            return new(ImageCodec.Decode(segment.AsSpan(start)), new(96,96));
+            return Decode(segment.AsSpan(start), requestedExtent, byWidth, out originalSize);
         }
-        using var copy = new MemoryStream();
+        long startPosition = stream.CanSeek ? stream.Position : 0;
+        long remaining = stream.CanSeek ? Math.Max(0, stream.Length - startPosition) : 0;
+        if (remaining > CodecBackend.InputLimit) throw new NotSupportedException("Encoded image exceeds the 256 MiB budget.");
+        // Repeated decoding of packaged assets should not allocate an LOH array
+        // for each encoded image. Keep larger, one-off streams out of the pool.
+        if (remaining is > 0 and <= 1024 * 1024)
+        {
+            var buffer = ArrayPool<byte>.Shared.Rent((int)remaining);
+            try
+            {
+                int read = stream.ReadAtLeast(buffer.AsSpan(0, (int)remaining), (int)remaining, throwOnEndOfStream: false);
+                if (read < remaining || stream.Position >= stream.Length)
+                    return Decode(buffer.AsSpan(0, read), requestedExtent, byWidth, out originalSize);
+                // A seekable stream grew while being read. Copy through its current end.
+                stream.Position = startPosition;
+            }
+            finally { ArrayPool<byte>.Shared.Return(buffer); }
+        }
+        using var copy = new MemoryStream((int)remaining);
         stream.CopyTo(copy);
-        return new(ImageCodec.Decode(copy.GetBuffer().AsSpan(0,(int)copy.Length)),new(96,96));
+        return Decode(copy.GetBuffer().AsSpan(0,(int)copy.Length), requestedExtent, byWidth, out originalSize);
+    }
+    private static Bitmap Decode(ReadOnlySpan<byte> encoded, int requestedExtent, bool byWidth, out PixelSize originalSize)
+    {
+        PixelBuffer pixels;
+        if (requestedExtent > 0 && encoded.StartsWith((ReadOnlySpan<byte>)[0xff, 0xd8]))
+        {
+            pixels = JpegCodec.Decode(encoded, requestedExtent, byWidth, out int width, out int height);
+            originalSize = new(width, height);
+        }
+        else
+        {
+            pixels = ImageCodec.Decode(encoded);
+            originalSize = new(pixels.Width, pixels.Height);
+        }
+        return new(pixels, new(96, 96));
     }
     public IBitmapImpl LoadBitmap(string path){using var stream=File.OpenRead(path);return Decode(stream);}
     public IBitmapImpl LoadBitmap(Stream stream)=>Decode(stream);
@@ -59,8 +122,16 @@ internal sealed class RenderInterface(Func<PixelBuffer,ICanvasBackend>? backendF
     public IWriteableBitmapImpl LoadWriteableBitmap(Stream stream)=>Decode(stream);
     private IWriteableBitmapImpl DecodeSized(Stream stream,int size,bool width,BitmapInterpolationMode mode)
     {
-        if(size<=0)throw new ArgumentOutOfRangeException(nameof(size));using var original=Decode(stream);var s=original.PixelSize;
-        return (IWriteableBitmapImpl)ResizeBitmap(original,width?new(size,Math.Max(1,(int)Math.Round((double)s.Height*size/s.Width))):new(Math.Max(1,(int)Math.Round((double)s.Width*size/s.Height)),size),mode);
+        if(size<=0)throw new ArgumentOutOfRangeException(nameof(size));
+        // Nearest and linear requests retain their original sample grid. High-quality
+        // thumbnails can discard high frequencies during the inverse DCT itself.
+        var original=Decode(stream,mode==BitmapInterpolationMode.HighQuality?size:0,width,out var s);
+        using (original)
+        {
+            var target=width?new PixelSize(size,Math.Max(1,(int)Math.Round((double)s.Height*size/s.Width))):
+                new PixelSize(Math.Max(1,(int)Math.Round((double)s.Width*size/s.Height)),size);
+            return (IWriteableBitmapImpl)ResizeBitmap(original,target,mode);
+        }
     }
     public IWriteableBitmapImpl LoadWriteableBitmapToWidth(Stream stream,int width,BitmapInterpolationMode mode=BitmapInterpolationMode.HighQuality)=>DecodeSized(stream,width,true,mode);
     public IWriteableBitmapImpl LoadWriteableBitmapToHeight(Stream stream,int height,BitmapInterpolationMode mode=BitmapInterpolationMode.HighQuality)=>DecodeSized(stream,height,false,mode);
@@ -87,10 +158,21 @@ internal sealed class RenderInterface(Func<PixelBuffer,ICanvasBackend>? backendF
     // target factory. Other configurations present through the OS framebuffer,
     // which every desktop host still offers next to its GPU surfaces.
     public IPlatformRenderInterfaceContext CreateBackendContext(IPlatformGraphicsContext? graphics)
-        =>new RenderContext(backendFactory,nativeFactory,preferredFactory,preferredFactory is null?null:graphics);
+    {
+        // Built-in device factories can bind resources to the compositor's lifetime.
+        // User-supplied delegates keep their ordinary per-target behavior.
+        var factory = (Delegate?)preferredFactory ?? (Delegate?)nativeFactory ?? backendFactory;
+        return factory is { HasSingleTarget: true, Target: IRenderContextFactory scoped } ? scoped.CreateContext(graphics) :
+            new RenderContext(backendFactory,nativeFactory,preferredFactory,preferredFactory is null?null:graphics);
+    }
 }
 
-internal sealed class RenderContext(Func<PixelBuffer,ICanvasBackend>? backendFactory=null,Func<INativePlatformHandleSurface,IRenderTarget>? nativeFactory=null,Func<IPlatformGraphicsContext?,IReadOnlyList<IPlatformRenderSurface>,IRenderTarget>? preferredFactory=null,IPlatformGraphicsContext? graphics=null):IPlatformRenderInterfaceContext
+internal interface IRenderContextFactory
+{
+    RenderContext CreateContext(IPlatformGraphicsContext? graphics);
+}
+
+internal sealed class RenderContext(Func<PixelBuffer,ICanvasBackend>? backendFactory=null,Func<INativePlatformHandleSurface,IRenderTarget>? nativeFactory=null,Func<IPlatformGraphicsContext?,IReadOnlyList<IPlatformRenderSurface>,IRenderTarget>? preferredFactory=null,IPlatformGraphicsContext? graphics=null,IDisposable? resources=null):IPlatformRenderInterfaceContext
 {
     private bool disposed;
     public bool IsLost=>disposed||graphics?.IsLost==true;
@@ -106,13 +188,14 @@ internal sealed class RenderContext(Func<PixelBuffer,ICanvasBackend>? backendFac
     }
     public IDrawingContextLayerImpl CreateOffscreenRenderTarget(PixelSize size,Vector scaling,bool antialias)
     {ObjectDisposedException.ThrowIf(disposed,this);return new Bitmap(PixelBuffer.Rent(size.Width,size.Height),scaling*96){ScaleToDpi=false};}
-    public void Dispose()=>disposed=true;
+    public void Dispose(){if(disposed)return;disposed=true;resources?.Dispose();}
 }
 
 internal interface IDeviceFaultSource { bool IsDeviceFaulted {get;} }
 
 internal sealed class FramebufferTarget(IFramebufferRenderTarget surface,Func<PixelBuffer,ICanvasBackend>? backendFactory=null):IRenderTarget,IDeviceFaultSource
 {
+    private readonly WindowsFramePacing? framePacing = WindowsFramePacing.ForCurrentHost();
     private const int MinimumCompactBytes=256*1024,InitialIdleMs=2000,MaximumIdleMs=30000;
     private readonly object gate=new();
     private IFramebufferRenderTarget? surface=surface;
@@ -173,6 +256,7 @@ internal sealed class FramebufferTarget(IFramebufferRenderTarget surface,Func<Pi
                 finally{locked.Dispose();}
                 if(!success)return;
                 retained=true;
+                framePacing?.Presented();
                 SimdSkiaDiagnostics.Presented(buffer!);SimdSkiaDiagnostics.FrameCompleted(started);
                 if(backendFactory is null&&buffer!.ByteCount>=MinimumCompactBytes)
                 {
@@ -230,7 +314,7 @@ internal sealed class FramebufferTarget(IFramebufferRenderTarget surface,Func<Pi
         lock(gate)
         {
             if(active)throw new InvalidOperationException("Dispose the active framebuffer context first.");
-            idleTimer?.Dispose();idleTimer=null;compactFrame=null;uncollectedFrame=null;
+            framePacing?.Dispose();idleTimer?.Dispose();idleTimer=null;compactFrame=null;uncollectedFrame=null;
             backend?.Dispose();backend=null;surface?.Dispose();surface=null;buffer?.Dispose();buffer=null;
         }
     }

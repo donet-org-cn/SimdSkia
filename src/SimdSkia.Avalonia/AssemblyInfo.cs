@@ -5,3 +5,4 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("SimdSkia.GpuPreferred.Tests")]
 [assembly: InternalsVisibleTo("SimdSkia.Avalonia.Desktop")]
 [assembly: InternalsVisibleTo("SimdSkia.Avalonia.SkiaSharpInterop")]
+[assembly: InternalsVisibleTo("SimdSkia.Avalonia.ManagedCanvas")]

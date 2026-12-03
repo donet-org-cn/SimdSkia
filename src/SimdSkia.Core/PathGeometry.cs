@@ -49,13 +49,30 @@ public sealed class PathGeometry
         }
     }
     public ReadOnlySpan<PathSegment> Segments=>SegmentsArray;
+    private sealed record ScaledGlyphBounds(float X, float Y, RectF Bounds);
+    private ScaledGlyphBounds? glyphBounds;
+
+    internal RectF GetGlyphBounds(Matrix3 matrix)
+    {
+        if (matrix.M01 != 0 || matrix.M10 != 0 || matrix.M02 != 0 || matrix.M12 != 0)
+            return GetTightBounds(matrix);
+        var cached = Volatile.Read(ref glyphBounds);
+        if (cached is not null && cached.X == matrix.M00 && cached.Y == matrix.M11)
+            return cached.Bounds;
+        var measured = GetTightBounds(matrix);
+        // Cache one exact scale per immutable outline. Alternating font sizes
+        // must not allocate a new entry on every layout pass.
+        if (cached is null)
+            Interlocked.CompareExchange(ref glyphBounds, new(matrix.M00, matrix.M11, measured), null);
+        return measured;
+    }
     public PathGeometry Transform(Matrix3 matrix)
     {
         if(!matrix.IsFinite||!matrix.IsAffine)throw new NotSupportedException("Path transforms require a finite affine matrix.");
         if(matrix==Matrix3.Identity)return this;
         var segments=Segments;var transformed=new PathSegment[segments.Length];
         for(int i=0;i<segments.Length;i++)transformed[i]=MapSegment(segments[i],matrix);
-        return new PathGeometry(transformed,FillRule);
+        return FromOwnedSegments(transformed,FillRule);
     }
     public void AppendTransformedTo(List<PathSegment> destination,Matrix3 matrix)
     {

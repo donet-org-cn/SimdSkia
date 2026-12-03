@@ -21,11 +21,15 @@ FEED = ROOT / "artifacts/octopus-test-feed"
 # NuGet caches by ID and version. Each invocation must consume the binaries
 # it has just packed even when a developer reruns the fixture in one checkout.
 FROZEN_VERSION = os.getenv("OCTOPUS_PACKAGE_VERSION")
-VERSION = FROZEN_VERSION or f"0.1.15-preview.{int(time.time())}"
+MANAGED = os.getenv("OCTOPUS_MANAGED_DRAWING") == "1"
+VERSION = FROZEN_VERSION or f"0.1.16-preview.{int(time.time())}"
 REVISION = "7423aac13f28178298e11549b05d33438e507d48"
 PROJECT = "src/Octopus.App/Octopus.App.csproj"
 MODULES = ("Core", "Cpu", "Text", "Imaging", "Gpu", "Gpu.Direct2D", "Avalonia",
            "Avalonia.Gpu", "Avalonia.Desktop", "Avalonia.SkiaSharpInterop")
+if MANAGED:
+    import managed
+    MODULES = (*MODULES[:-1], "Compatibility", "Avalonia.ManagedCanvas", "Avalonia.Svg")
 
 
 def verify_frame(path, name):
@@ -58,6 +62,10 @@ def verify_frame(path, name):
 def verify_run(output, mode, expected_gpu=None):
     lines = (output / "smoke.txt").read_text(encoding="utf-8").splitlines()
     required = ("settings=loaded", "terminal=ANSI output", "skiaLeaseAvailable=True", "effects=Octopus")
+    if mode != "stock":
+        required += ("animation-previews=managed GIF and WebP pixels, timing and loop count",)
+        if MANAGED:
+            required += ("managed-media=SVG, Mermaid, thumbnails, Lottie, scaled GIF and WebP",)
     if lines[-1] != "complete" or not all(any(x in l for l in lines) for x in required):
         raise ValueError("\n".join(lines[-15:]))
     runtime = next(l for l in lines if l.startswith("runtime="))
@@ -80,7 +88,10 @@ def verify_run(output, mode, expected_gpu=None):
     resize = next((line for line in lines if line.startswith("resize actual=")), None)
     if mode != "stock" and resize is None:
         raise ValueError("Missing presented framebuffer dimensions")
-    return dict(runtime=runtime, backend=backend, resize=resize, timingsMs=timings, effects=frames)
+    result = dict(runtime=runtime, backend=backend, resize=resize, timingsMs=timings, effects=frames)
+    if MANAGED and mode != "stock":
+        result["mermaidLabelPixels"] = managed.verify_diagram(output)
+    return result
 
 
 def verify_consumed_packages(feed):
@@ -97,7 +108,8 @@ def verify_consumed_packages(feed):
         if library["sha512"] != digest:
             raise ValueError(f"Octopus restored different bytes for {identity}")
         verified[name] = digest
-    if not {"SimdSkia.Avalonia.Desktop", "SimdSkia.Avalonia", "SimdSkia.Avalonia.SkiaSharpInterop"} <= verified.keys():
+    lease = "SimdSkia.Avalonia.ManagedCanvas" if MANAGED else "SimdSkia.Avalonia.SkiaSharpInterop"
+    if not {"SimdSkia.Avalonia.Desktop", "SimdSkia.Avalonia", lease} <= verified.keys():
         raise ValueError("Missing packaged renderer or SkiaSharp lease")
     return verified
 
@@ -114,9 +126,14 @@ def main():
     patch = str(FIXTURE / "integration.patch")
     applied = subprocess.run(["git", "apply", "--reverse", "--check", patch],
                              cwd=SOURCE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    if applied.returncode:
+    managed_patch = subprocess.run(["git", "apply", "--reverse", "--check", str(FIXTURE / "managed.patch")],
+                                   cwd=SOURCE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if applied.returncode and managed_patch.returncode:
         subprocess.run(["git", "apply", patch], cwd=SOURCE, check=True)
     shutil.copyfile(FIXTURE / "RendererSmoke.cs", SOURCE / "src/Octopus.App/RendererSmoke.cs")
+    shutil.copyfile(FIXTURE / "ManagedAnimationPreview.cs", SOURCE / "src/Octopus.App/Files/Images/ManagedAnimationPreview.cs")
+    if MANAGED:
+        managed.prepare(SOURCE)
     if FROZEN_VERSION:
         desktop_package, = (ROOT / "artifacts/octopus-frozen").rglob(f"SimdSkia.Avalonia.Desktop.{VERSION}.nupkg")
         feed = desktop_package.parent
@@ -138,14 +155,18 @@ def main():
     results = {}
     failures = []
     for build, modes in (("stock", ["stock"]), ("simd", ["auto", "cpu"]), ("aot", ["aot-auto", "aot-cpu"])):
-        dest = ROOT / "artifacts" / ("octopus-bin-" + build)
+        dest = ROOT / "artifacts" / (("octopus-managed-bin-" if MANAGED else "octopus-bin-") + build)
         cmd = ["dotnet", "publish" if build == "aot" else "build", PROJECT, "-c", "Release", "-m:1",
                "-p:RunAnalyzersDuringBuild=false", "-p:OctopusSmokeVersion=" + VERSION,
                "-p:OctopusUseSimdSkia=" + ("false" if build == "stock" else "true"), "-o", str(dest)]
         if build == "aot":
             cmd += ["-r", rid, "-p:PublishAot=true"]
+        if MANAGED and build != "stock":
+            cmd += ["-p:OctopusManagedDrawing=true"]
         subprocess.run(cmd, cwd=SOURCE, env=env, check=True)
         if build != "stock":
+            if MANAGED:
+                managed.verify_graph(SOURCE / "src/Octopus.App/obj/project.assets.json", dest)
             hashes = verify_consumed_packages(feed)
             (results_dir / f"{build}-package-hashes.json").write_text(json.dumps(hashes, indent=2) + "\n", encoding="utf-8")
         for mode in modes:

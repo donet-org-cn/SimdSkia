@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Managed canvas leases for Avalonia custom draw operations built with SimdSkia.Compatibility.</Description>
+    <DefineConstants>$(DefineConstants);SIMDSKIA_MANAGED_CANVAS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="[12.1.0,)" />
+    <Compile Include="../SimdSkia.Avalonia.SkiaSharpInterop/SkiaSharpInteropExtensions.cs" Link="ManagedCanvasExtensions.cs" />
+    <ProjectReference Include="../SimdSkia.Avalonia/SimdSkia.Avalonia.csproj" />
+    <ProjectReference Include="../SimdSkia.Compatibility/SimdSkia.Compatibility.csproj" />
+  </ItemGroup>
+</Project>

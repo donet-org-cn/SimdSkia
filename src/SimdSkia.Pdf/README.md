@@ -1,6 +1,6 @@
-# SimdSkia.Pdf 0.1.15
+# SimdSkia.Pdf 0.1.16
 
-0.1.15 随主库同步发行。本版优化 Octopus 设置页和离屏截图，增加可选的 SkiaSharp 画布桥接。[发行说明](https://github.com/donet-org-cn/SimdSkia/blob/v0.1.15/docs/RELEASE-0.1.15.md)
+0.1.16 新增可选的托管画布和 SVG 文档渲染，支持二维形状 Lottie，并改进缩略图解码与 Windows 绘制。 [发行说明](https://github.com/donet-org-cn/SimdSkia/blob/v0.1.16/docs/RELEASE-0.1.16.md)
 
 0.1.14 移除 PdfPig，使用内置托管阅读器解析 PDF。路径布尔运算由 SimdSkia.Core 实现，移除 Clipper2。PDF 包面向 .NET 10，使用 Sdcb.SimdCodecs 2.1.0 解码图像。[发行说明](https://github.com/donet-org-cn/SimdSkia/blob/v0.1.14/docs/RELEASE-0.1.14.md)
 
@@ -29,7 +29,7 @@ The managed reader reads PDF objects, cross-reference streams, embedded TrueType
 The optional parser is not pulled in by ordinary Avalonia or compatibility users. Keep all direct SimdSkia package versions aligned.
 
 ```shell
-dotnet add package SimdSkia.Pdf --version 0.1.15
+dotnet add package SimdSkia.Pdf --version 0.1.16
 ```
 
 Every package includes `CHANGELOG.md` and NuGet release notes. This release is a

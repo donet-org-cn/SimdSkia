@@ -32,6 +32,7 @@ public sealed partial class Direct2DCanvas : ICanvasBackend
     // drivers, while completion events consume less CPU during long readbacks.
     private readonly bool blockingReadback=AppContext.TryGetSwitch("SimdSkia.Direct2D.BlockingReadback",out bool blocking)&&blocking;
     private bool drawing,disposed,faulted;
+    private readonly bool sharesImmediateContext;
     private bool shadowStale;
     private readonly bool cacheDrawingState=!(AppContext.TryGetSwitch("SimdSkia.Direct2D.DisableStateCache",out bool disableStateCache)&&disableStateCache);
     private Matrix3 currentTransform;
@@ -86,18 +87,20 @@ public sealed partial class Direct2DCanvas : ICanvasBackend
     public double CompletionWaitMilliseconds{get;private set;}
     public long OccludedPresents{get;private set;}
     internal uint NativeDeviceCreationFlags{get{Check();return D2DNative.DeviceCreationFlags(device);}}
-    public Direct2DCanvas(PixelBuffer pixels,nint windowHandle=0):this(pixels,windowHandle,0) { }
-    internal static Direct2DCanvas FromBorrowedDevice(PixelBuffer pixels,nint device)=>new(pixels,0,device);
-    private Direct2DCanvas(PixelBuffer pixels,nint windowHandle,nint borrowedDevice)
+    public Direct2DCanvas(PixelBuffer pixels,nint windowHandle=0):this(pixels,windowHandle,0,null) { }
+    internal static Direct2DCanvas FromBorrowedDevice(PixelBuffer pixels,nint device)=>new(pixels,0,device,null);
+    internal Direct2DCanvas(PixelBuffer pixels,nint windowHandle,Direct2DRenderDevice? shared):this(pixels,windowHandle,0,shared) { }
+    private Direct2DCanvas(PixelBuffer pixels,nint windowHandle,nint borrowedDevice,Direct2DRenderDevice? shared)
     {
         if(!OperatingSystem.IsWindows())throw new PlatformNotSupportedException("Direct2D requires Windows.");
         D2DNative.ValidateAbi();ArgumentNullException.ThrowIfNull(pixels);pixels.ThrowIfDisposed();
         if(pixels.Format==PixelFormat.Alpha8||pixels.Alpha==AlphaFormat.Straight)throw new NotSupportedException("Direct2D targets require premultiplied alpha.");
         if(pixels.Width>16384||pixels.Height>16384||pixels.ByteCount>128*1024*1024)throw new NotSupportedException("Direct2D target exceeds 16384 pixels / 128 MiB.");
+        sharesImmediateContext=shared is not null;
         this.pixels=pixels.Share();nint dxgi=0,adapter=0,surface=0,dxgiFactory=0;
         try
         {
-            device=borrowedDevice==0?D2DNative.CreateDevice():D2DNative.Retain(borrowedDevice);immediate=D2DNative.Immediate(device);dxgi=D2DNative.Query(device,D2DNative.DxgiDevice);adapter=D2DNative.Adapter(dxgi);DeviceName=D2DNative.AdapterName(adapter);
+            device=shared?.Acquire()??(borrowedDevice==0?D2DNative.CreateDevice():D2DNative.Retain(borrowedDevice));immediate=D2DNative.Immediate(device);dxgi=D2DNative.Query(device,D2DNative.DxgiDevice);adapter=D2DNative.Adapter(dxgi);DeviceName=D2DNative.AdapterName(adapter);
             factory=D2DNative.CreateFactory();drawingDevice=D2DNative.DrawingDevice(factory,dxgi);context=D2DNative.DrawingContext(drawingDevice);
             if(windowHandle==0)texture=D2DNative.Texture(device,pixels.Width,pixels.Height,false);
             else
@@ -329,7 +332,9 @@ public sealed partial class Direct2DCanvas : ICanvasBackend
         if (source.ByteCount > 64 * 1024 * 1024)
             throw new NotSupportedException("A Direct2D source texture exceeds the 64 MiB cache budget.");
         images.TryGetValue(source, out var previous);
-        if (version != 0 && (source.ByteCount >= LargeImageReuseThreshold || immutable && version > 0))
+        // A producer-owned revision also identifies an unchanged small icon.
+        // Untracked buffers still need the exact-content cache below.
+        if (version > 0 || (version < 0 && source.ByteCount >= LargeImageReuseThreshold))
             return VersionedBitmap(source, previous, version);
         var bytes = source.GetPixelSpan();
         if (previous is { Version: not 0 })
@@ -659,7 +664,9 @@ public sealed partial class Direct2DCanvas : ICanvasBackend
         D2DNative.Release(ref tileBrush);
         foreach(var value in clips.Values){nint p=value.Brush,b=value.Bitmap;D2DNative.Release(ref p);D2DNative.Release(ref b);}clips.Clear();clipBytes=0;
         foreach(var value in images.Values){nint p=value.Bitmap;D2DNative.Release(ref p);}images.Clear();imageBytes=0;
-        D2DNative.Release(ref context);D2DNative.Release(ref target);D2DNative.Release(ref drawingDevice);D2DNative.Release(ref factory);D2DNative.Release(ref completion);D2DNative.Release(ref staging);D2DNative.Release(ref texture);D2DNative.Release(ref presentationBuffer);D2DNative.Release(ref swapChain);if(immediate!=0){D2DNative.ClearState(immediate);D2DNative.Flush(immediate);}D2DNative.Release(ref completionContext);completionEvent?.Dispose();completionEvent=null;D2DNative.Release(ref immediate);D2DNative.Release(ref device);pixels.Dispose();
+        D2DNative.Release(ref context);D2DNative.Release(ref target);D2DNative.Release(ref drawingDevice);D2DNative.Release(ref factory);D2DNative.Release(ref completion);D2DNative.Release(ref staging);D2DNative.Release(ref texture);D2DNative.Release(ref presentationBuffer);D2DNative.Release(ref swapChain);
+        if(immediate!=0){if(!sharesImmediateContext)D2DNative.ClearState(immediate);D2DNative.Flush(immediate);}
+        D2DNative.Release(ref completionContext);completionEvent?.Dispose();completionEvent=null;D2DNative.Release(ref immediate);D2DNative.Release(ref device);pixels.Dispose();
     }
     public void Dispose(){if(disposed)return;if(owner!=Environment.CurrentManagedThreadId)throw new InvalidOperationException("Dispose Direct2D on its creating thread.");try{if(!faulted){if(drawing)Flush();else WaitForIdle();}}finally{disposed=true;DisposeResources();}}
 }

@@ -73,6 +73,35 @@ public sealed partial class TrueTypeFont
     public short Descender {get;}
     public short LineGap {get;}
     public RectF FontBounds {get;}
+    internal bool TryGetPlatformTable(string tag, out ReadOnlyMemory<byte> table)
+    {
+        // Avalonia registers the outline table when it constructs a typeface,
+        // even when shaping and drawing use our own paged glyph reader.
+        if (tag == "glyf" && bytes.CanDeferExport && tables.TryGetValue(tag, out var entry) && entry.Length >= 64 * 1024)
+        {
+            table = new OutlineTableMemory(this, entry.Length).Memory;
+            return true;
+        }
+        return TryGetTable(tag, out table);
+    }
+
+    private sealed class OutlineTableMemory(TrueTypeFont font, int length) : MemoryManager<byte>
+    {
+        private readonly Lazy<Memory<byte>> contents = new(() =>
+        {
+            font.TryGetTable("glyf", out var table);
+            return System.Runtime.InteropServices.MemoryMarshal.AsMemory(table);
+        });
+
+        public override Memory<byte> Memory => CreateMemory(length);
+        public override Span<byte> GetSpan() => contents.Value.Span;
+        public override MemoryHandle Pin(int elementIndex = 0) => contents.Value[elementIndex..].Pin();
+        protected override bool TryGetArray(out ArraySegment<byte> segment) =>
+            System.Runtime.InteropServices.MemoryMarshal.TryGetArray((ReadOnlyMemory<byte>)contents.Value, out segment);
+        public override void Unpin() { } // The handle returned by the array pin owns its release.
+        protected override void Dispose(bool disposing) { }
+    }
+
     public bool TryGetTable(string tag,out ReadOnlyMemory<byte> table)
     {
         if(tables.TryGetValue(tag,out var entry))

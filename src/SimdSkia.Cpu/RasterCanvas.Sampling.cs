@@ -305,26 +305,56 @@ public sealed partial class RasterCanvas
     private static Rgba32 Sample(PixelBuffer image,float x,float y,ImageSampling sampling,RectF source,bool nearestLowerBoundary=false)
     {
         int left=(int)MathF.Floor(source.Left),top=(int)MathF.Floor(source.Top),right=(int)MathF.Ceiling(source.Right)-1,bottom=(int)MathF.Ceiling(source.Bottom)-1;
-        Rgba32 Read(int ix,int iy)
+        Rgba32 Read(ReadOnlySpan<byte> row, int column)
         {
-            if(image.Format==PixelFormat.Alpha8)return new(0,0,0,image.Alpha==AlphaFormat.Opaque?(byte)255:image.GetRowSpan(Math.Clamp(iy,top,bottom))[Math.Clamp(ix,left,right)]);
-            var p=image.GetRowSpan(Math.Clamp(iy,top,bottom)).Slice(Math.Clamp(ix,left,right)*4,4);
+            if(image.Format==PixelFormat.Alpha8)return new(0,0,0,image.Alpha==AlphaFormat.Opaque?(byte)255:row[column]);
+            var p=row.Slice(column*4,4);
             int ri=image.Format==PixelFormat.Rgba8888?0:2;byte a=image.Alpha==AlphaFormat.Opaque?(byte)255:p[3],r=p[ri],g=p[1],b=p[2-ri];
             if(image.Alpha==AlphaFormat.Straight){r=PixelBuffer.Multiply(r,a);g=PixelBuffer.Multiply(g,a);b=PixelBuffer.Multiply(b,a);}
             return new(r,g,b,a);
         }
-        if(sampling==ImageSampling.Nearest)return nearestLowerBoundary?Read(LowerTexel(x),LowerTexel(y)):Read((int)MathF.Floor(x+.5f),(int)MathF.Floor(y+.5f));
+        if(sampling==ImageSampling.Nearest)
+        {
+            int row=nearestLowerBoundary?LowerTexel(y):(int)MathF.Floor(y+.5f);
+            int column=nearestLowerBoundary?LowerTexel(x):(int)MathF.Floor(x+.5f);
+            return Read(image.GetRowSpan(Math.Clamp(row,top,bottom)),Math.Clamp(column,left,right));
+        }
         int ix=(int)MathF.Floor(x),iy=(int)MathF.Floor(y);float fx=x-ix,fy=y-iy;
+        var sum = System.Numerics.Vector4.Zero;
         float r=0,g=0,b=0,a=0;
+        void Accumulate(Rgba32 p, float weight)
+        {
+            if (System.Runtime.Intrinsics.Vector128.IsHardwareAccelerated)
+                sum += new System.Numerics.Vector4(p.R,p.G,p.B,p.A) * weight;
+            else { r+=p.R*weight; g+=p.G*weight; b+=p.B*weight; a+=p.A*weight; }
+        }
         if(sampling==ImageSampling.Bilinear)
         {
-            for(int j=0;j<2;j++)for(int i=0;i<2;i++){float w=(i==0?1-fx:fx)*(j==0?1-fy:fy);var p=Read(ix+i,iy+j);r+=p.R*w;g+=p.G*w;b+=p.B*w;a+=p.A*w;}
+            int first=Math.Clamp(ix,left,right), second=Math.Clamp(ix+1,left,right);
+            for(int j=0;j<2;j++)
+            {
+                var row=image.GetRowSpan(Math.Clamp(iy+j,top,bottom));
+                float wy=j==0?1-fy:fy;
+                Accumulate(Read(row,first),(1-fx)*wy);
+                Accumulate(Read(row,second),fx*wy);
+            }
         }
         else
         {
             static float Mitchell(float v){v=MathF.Abs(v);return v<1?(7*v*v*v-12*v*v+16f/3)/6:v<2?(-7f/3*v*v*v+12*v*v-20*v+32f/3)/6:0;}
-            for(int j=-1;j<=2;j++)for(int i=-1;i<=2;i++){float w=Mitchell(i-fx)*Mitchell(j-fy);var p=Read(ix+i,iy+j);r+=p.R*w;g+=p.G*w;b+=p.B*w;a+=p.A*w;}
+            int x0=Math.Clamp(ix-1,left,right),x1=Math.Clamp(ix,left,right),x2=Math.Clamp(ix+1,left,right),x3=Math.Clamp(ix+2,left,right);
+            float w0=Mitchell(-1-fx),w1=Mitchell(-fx),w2=Mitchell(1-fx),w3=Mitchell(2-fx);
+            for(int j=-1;j<=2;j++)
+            {
+                var row=image.GetRowSpan(Math.Clamp(iy+j,top,bottom));
+                float wy=Mitchell(j-fy);
+                Accumulate(Read(row,x0),w0*wy);
+                Accumulate(Read(row,x1),w1*wy);
+                Accumulate(Read(row,x2),w2*wy);
+                Accumulate(Read(row,x3),w3*wy);
+            }
         }
+        if (System.Runtime.Intrinsics.Vector128.IsHardwareAccelerated) { r=sum.X; g=sum.Y; b=sum.Z; a=sum.W; }
         byte alpha=(byte)Math.Clamp((int)MathF.Round(a),0,255);
         byte Clamp(float value)=>(byte)Math.Clamp((int)MathF.Round(value),0,alpha);
         return new(Clamp(r),Clamp(g),Clamp(b),alpha);

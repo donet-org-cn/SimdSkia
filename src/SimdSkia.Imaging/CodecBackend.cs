@@ -1,5 +1,7 @@
 using System.Buffers;
 using System.IO.Compression;
+using System.Numerics;
+using System.Runtime.InteropServices;
 using Sdcb.SimdCodecs.Abstractions;
 using CodecPixelFormat=Sdcb.SimdCodecs.Abstractions.PixelFormat;
 using Sdcb.SimdCodecs.Bmp;
@@ -278,7 +280,33 @@ internal readonly ref struct EncodingPixels
 
     private static void WriteStraightRow(ReadOnlySpan<byte> source, Span<byte> destination, int redIndex)
     {
-        for (int offset = 0; offset < source.Length; offset += 4)
+        int offset = 0;
+        if (Vector.IsHardwareAccelerated && BitConverter.IsLittleEndian)
+        {
+            var input = MemoryMarshal.Cast<byte, int>(source);
+            var output = MemoryMarshal.Cast<byte, int>(destination);
+            var mask = new Vector<int>(255);
+            int count = Vector<int>.Count;
+            int i = 0;
+            for (; i <= input.Length - count; i += count)
+            {
+                var packed = new Vector<int>(input.Slice(i, count));
+                var alpha = packed >>> 24;
+                // Rounded numerator is at most 65152. Binary32 division followed by truncation
+                // is exact here: rounding error is below 1/alpha, the minimum gap to an integer.
+                var divisor = Vector.ConvertToSingle(Vector.Max(alpha, Vector<int>.One));
+                var half = alpha >> 1;
+                Vector<int> Channel(Vector<int> c) => Vector.Min(mask,
+                    Vector.ConvertToInt32(Vector.ConvertToSingle(c * mask + half) / divisor));
+                var low = Channel(packed & mask);
+                var green = Channel((packed >>> 8) & mask);
+                var high = Channel((packed >>> 16) & mask);
+                var rgb = redIndex == 0 ? low | (green << 8) | (high << 16) : high | (green << 8) | (low << 16);
+                ((rgb & Vector.GreaterThan(alpha, Vector<int>.Zero)) | (alpha << 24)).CopyTo(output.Slice(i, count));
+            }
+            offset = i * 4;
+        }
+        for (; offset < source.Length; offset += 4)
         {
             byte alpha = source[offset + 3];
             byte red = source[offset + redIndex];

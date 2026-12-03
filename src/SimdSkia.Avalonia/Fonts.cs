@@ -106,7 +106,7 @@ internal sealed class PlatformTypeface(FontData data):IPlatformTypeface
     public FontStyle Style=>Data.Style;
     public FontStretch Stretch=>Data.Stretch;
     public FontSimulations FontSimulations=>FontSimulations.None;
-    public bool TryGetTable(OpenTypeTag tag,out ReadOnlyMemory<byte> table)=>Data.Font.TryGetTable(tag.ToString(),out table);
+    public bool TryGetTable(OpenTypeTag tag,out ReadOnlyMemory<byte> table)=>Data.Font.TryGetPlatformTable(tag.ToString(),out table);
     public bool TryGetStream([NotNullWhen(true)] out Stream? stream){stream=Data.Font.OpenStream();return true;}
     public void Dispose()=>data=null;
 }
@@ -128,9 +128,10 @@ internal sealed class FontManager:IFontManagerImpl
         if(supportedFacesOnly&&installedFallbackFiles is {Length:>0})
             supplementary=new(()=>IndexSupplementary(installedFallbackFiles));
         var loaded=new List<FontEntry>();
+        var metadata=supportedFacesOnly?new FontEntry.MetadataScratch():null;
         foreach(string path in paths)
         {
-            if(supportedFacesOnly){loaded.AddRange(FontEntry.ReadSystemFile(path));continue;}
+            if(supportedFacesOnly){loaded.AddRange(FontEntry.ReadSystemFile(path,scratch:metadata));continue;}
             using var input=File.OpenRead(path);
             var source=FontSource.Capture(input);
             try
@@ -153,9 +154,10 @@ internal sealed class FontManager:IFontManagerImpl
     private static FontEntry[] IndexSupplementary(string[] paths)
     {
         var faces=new List<FontEntry>();
+        var metadata=new FontEntry.MetadataScratch();
         foreach(string path in paths)
         {
-            try { faces.AddRange(FontEntry.ReadSystemFile(path,indexCoverage:true)); }
+            try { faces.AddRange(FontEntry.ReadSystemFile(path,indexCoverage:true,scratch:metadata)); }
             catch(Exception error) when(IsFontFailure(error))
             { System.Diagnostics.Trace.WriteLine($"Excluded fallback font {path}: {error.Message}"); }
         }

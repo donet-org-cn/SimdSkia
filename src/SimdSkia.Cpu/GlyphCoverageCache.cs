@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace SimdSkia.Cpu;
 
 // Glyph masks are shared by unrelated labels. Integer scrolling changes only
@@ -195,31 +197,66 @@ internal static class GlyphCoverageCache
         foreach(var p in placements)
         {
             if(p.Mask.Width==0||p.Mask.Height==0)continue;
-            if(!Write(p,data,width,left,top,true))Flush();
-            Write(p,data,width,left,top,false);
-            groupLeft=Math.Min(groupLeft,p.X+p.Mask.Left);groupTop=Math.Min(groupTop,p.Y+p.Mask.Top);
-            groupRight=Math.Max(groupRight,p.X+p.Mask.Left+p.Mask.Width);groupBottom=Math.Max(groupBottom,p.Y+p.Mask.Top+p.Mask.Height);
+            int x=p.X+p.Mask.Left,y=p.Y+p.Mask.Top;
+            bool intersects=x<groupRight && x+p.Mask.Width>groupLeft && y<groupBottom && y+p.Mask.Height>groupTop;
+            if(intersects && OverlapsInk(p,data,width,left,top))
+            {
+                Flush();
+                intersects=false;
+            }
+            CopyGlyph(p,data,width,left,top,intersects);
+            groupLeft=Math.Min(groupLeft,x);groupTop=Math.Min(groupTop,y);
+            groupRight=Math.Max(groupRight,x+p.Mask.Width);groupBottom=Math.Max(groupBottom,y+p.Mask.Height);
         }
         Flush(final:true);return result.ToArray();
     }
-    private static bool Write(Placement p,byte[] data,int width,int left,int top,bool checkOnly)
+    private static bool OverlapsInk(Placement p,byte[] data,int width,int left,int top)
     {
         var mask=p.Mask;
-        if(mask.Data.Length>0)
+        if(mask.Data.Length==0)
         {
-            for(int y=0;y<mask.Height;y++)for(int x=0;x<mask.Width;x++)
+            foreach(var run in mask.Runs)
             {
-                byte coverage=mask.Data[y*mask.Width+x];if(coverage==0)continue;
-                int offset=(y+mask.Top+p.Y-top)*width+x+mask.Left+p.X-left;
-                if(checkOnly){if(data[offset]!=0)return false;}else data[offset]=coverage;
+                int offset=(run.Y+p.Y-top)*width+run.X+p.X-left;
+                if(data.AsSpan(offset,run.Length).ContainsAnyExcept((byte)0))return true;
             }
+            return false;
         }
-        else foreach(var run in mask.Runs)
+        int start=(mask.Top+p.Y-top)*width+mask.Left+p.X-left;
+        for(int y=0;y<mask.Height;y++)
         {
-            int offset=(run.Y+p.Y-top)*width+run.X+p.X-left;
-            for(int x=0;x<run.Length;x++){if(checkOnly){if(data[offset+x]!=0)return false;}else data[offset+x]=run.Coverage;}
+            var src=mask.Data.AsSpan(y*mask.Width,mask.Width);
+            var dst=data.AsSpan(start+y*width,mask.Width);
+            int x=0;
+            if(CpuOptions.EnableSimd && Vector.IsHardwareAccelerated)
+                for(;x<=src.Length-Vector<byte>.Count;x+=Vector<byte>.Count)
+                    if(Vector.Min(new Vector<byte>(src[x..]),new Vector<byte>(dst[x..]))!=Vector<byte>.Zero)return true;
+            for(;x<src.Length;x++)if(src[x]!=0 && dst[x]!=0)return true;
         }
-        return true;
+        return false;
+    }
+    private static void CopyGlyph(Placement p,byte[] data,int width,int left,int top,bool intersects)
+    {
+        var mask=p.Mask;
+        if(mask.Data.Length==0)
+        {
+            foreach(var run in mask.Runs)
+                data.AsSpan((run.Y+p.Y-top)*width+run.X+p.X-left,run.Length).Fill(run.Coverage);
+            return;
+        }
+        int start=(mask.Top+p.Y-top)*width+mask.Left+p.X-left;
+        for(int y=0;y<mask.Height;y++)
+        {
+            var src=mask.Data.AsSpan(y*mask.Width,mask.Width);
+            var dst=data.AsSpan(start+y*width,mask.Width);
+            if(!intersects){src.CopyTo(dst);continue;}
+            // OverlapsInk proved that at most one of the two coverages is nonzero.
+            int x=0;
+            if(CpuOptions.EnableSimd && Vector.IsHardwareAccelerated)
+                for(;x<=src.Length-Vector<byte>.Count;x+=Vector<byte>.Count)
+                    (new Vector<byte>(src[x..])|new Vector<byte>(dst[x..])).CopyTo(dst[x..]);
+            for(;x<src.Length;x++)dst[x]|=src[x];
+        }
     }
     private static long Size(CoverageMask mask,PathGeometry outline)=>128L+mask.Data.LongLength+mask.RunArray.LongLength*16+outline.Segments.Length*32L;
     private static CoverageMask ResolveGlyph(PathGeometry outline,Matrix3 transform,bool aa,float tolerance,out int x,out int y)

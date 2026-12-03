@@ -7,6 +7,28 @@ using System.IO.Compression;
 if(args.Length==2&&args[0]=="--encode-probe"){EncodeProbe.Run(args[1]);return;}
 int checks=0;
 void Check(bool condition,string name){if(!condition)throw new Exception(name);checks++;}
+foreach (var format in new[] { PixelFormat.Rgba8888, PixelFormat.Bgra8888 })
+{
+    const int width = 257;
+    using var source = new PixelBuffer(width, 256, format, AlphaFormat.Premultiplied, width * 4 + 9);
+    for (int y = 0; y < 256; y++)
+    {
+        var row = source.GetRowSpan(y);
+        row.Fill(0xad);
+        for (int x = 0; x < width; x++)
+        {
+            int i = x * 4, r = format == PixelFormat.Rgba8888 ? 0 : 2;
+            row[i + r] = (byte)x;
+            row[i + 1] = (byte)(255 - x);
+            row[i + 2 - r] = (byte)(x * 7 + 3);
+            row[i + 3] = (byte)y;
+        }
+    }
+    using var decoded = ImageCodec.Decode(ImageCodec.Encode(source, ImageFileFormat.Qoi));
+    for (int y = 0; y < 256; y++)
+        for (int x = 0; x < width; x++)
+            Check(source.ReadPixel(x, y) == decoded.ReadPixel(x, y), "Straight export must match integer unpremultiplication including padding and SIMD tails.");
+}
 using var fixtures=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"fixtures.json")));
 var results=new List<object>();
 foreach(var fixture in fixtures.RootElement.GetProperty("cases").EnumerateArray())

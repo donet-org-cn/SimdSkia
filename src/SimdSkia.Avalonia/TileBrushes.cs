@@ -76,7 +76,7 @@ internal sealed partial class DrawingContext
             var scale=tile.Stretch.CalculateScaling(destination.Size,source.Size);
             double ax=tile.AlignmentX switch{AlignmentX.Left=>0,AlignmentX.Center=>.5,AlignmentX.Right=>1,_=>throw new NotSupportedException()},ay=tile.AlignmentY switch{AlignmentY.Top=>0,AlignmentY.Center=>.5,AlignmentY.Bottom=>1,_=>throw new NotSupportedException()};
             var drawing=Matrix.CreateTranslation(-source.X,-source.Y)*Matrix.CreateScale(scale)*Matrix.CreateTranslation((destination.Width-source.Width*scale.X)*ax,(destination.Height-source.Height*scale.Y)*ay);
-            var brushOrigin=brush.TransformOrigin.ToPixels(bounds.Size)+new Vector(bounds.X,bounds.Y);
+            var brushOrigin=brush.TransformOrigin.ToPixels(bounds);
             var brushTransform=Matrix.CreateTranslation(-brushOrigin.X,-brushOrigin.Y)*(brush.Transform?.Value??Matrix.Identity)*Matrix.CreateTranslation(brushOrigin.X,brushOrigin.Y);
             if(!visual&&tile.TileMode==TileMode.None)drawing*=Matrix.CreateTranslation(destination.X,destination.Y);
             var cacheKey=new TileRasterCache.Key(TileRasterCache.Identity((object?)content??bitmap!),bitmap?.Version??0,tile.SourceRect,tile.DestinationRect,tile.Stretch,tile.AlignmentX,tile.AlignmentY,tile.TileMode,bounds.Size,dpi,renderOptions,textOptions);

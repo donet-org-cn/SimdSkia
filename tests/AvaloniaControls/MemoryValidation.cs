@@ -94,6 +94,46 @@ internal static class MemoryValidation
                     "Bitmap loading must honor the stream origin, position and length.");
             }
         }
+        using (var png = new MemoryStream())
+        {
+            reused.Save(png, PngBitmapEncoderOptions.Default);
+            var encoded = png.ToArray();
+            foreach (int initialLengthAdjustment in new[] { -3, 0, 3 })
+            {
+                using var input = new ChunkedImageStream(encoded, initialLengthAdjustment);
+                using var bitmap = factory.LoadWriteableBitmap(input);
+                Check(bitmap.PixelSize == reused.PixelSize && Bytes(bitmap)[1] == 255 && input.Position == encoded.Length,
+                    "Partial reads and changing length hints must preserve all encoded pixels and consume the stream.");
+            }
+        }
+        using (var thumbnailSource = factory.CreateRenderTargetBitmap(new(83,37),new(96,96)))
+        using (var jpeg = new MemoryStream())
+        {
+            using (var draw = thumbnailSource.CreateDrawingContext())
+            {
+                draw.Clear(Colors.Lime);
+                draw.DrawRectangle(Brushes.Red,null,new Rect(20,0,2,37));
+                draw.DrawRectangle(Brushes.Blue,null,new Rect(45,10,30,18));
+            }
+            thumbnailSource.Save(jpeg, JpegBitmapEncoderOptions.Default);
+            foreach (bool byWidth in new[] { true, false })
+            {
+                jpeg.Position=0;
+                using var thumbnail = byWidth
+                    ? factory.LoadWriteableBitmapToWidth(jpeg,10,BitmapInterpolationMode.HighQuality)
+                    : factory.LoadWriteableBitmapToHeight(jpeg,4,BitmapInterpolationMode.HighQuality);
+                var bytes=Bytes(thumbnail);
+                Check(thumbnail.PixelSize==(byWidth?new PixelSize(10,4):new PixelSize(9,4)) &&
+                    bytes[1]>=250 && bytes[0]<=5 && bytes[2]<=5 && bytes[3]==255,
+                    "Scaled JPEG must preserve its original aspect ratio and decoded color.");
+            }
+            jpeg.Position=0;
+            using var full=factory.LoadWriteableBitmap(jpeg);
+            jpeg.Position=0;
+            using var nearest=factory.LoadWriteableBitmapToWidth(jpeg,10,BitmapInterpolationMode.None);
+            using var nearestReference=(IReadableBitmapImpl)factory.ResizeBitmap(full,new(10,4),BitmapInterpolationMode.None);
+            Check(Bytes(nearest).AsSpan().SequenceEqual(Bytes(nearestReference)), "Nearest thumbnails changed their sampling grid.");
+        }
         foreach(GradientBrush brush in new GradientBrush[]{new LinearGradientBrush(),new RadialGradientBrush(),new ConicGradientBrush()})
         {
             brush.GradientStops.Add(new GradientStop(Colors.Red,0));brush.GradientStops.Add(new GradientStop(Colors.Blue,1));
@@ -459,6 +499,17 @@ internal static class MemoryValidation
                     "Single-channel blur must match the premultiplied alpha channel, including edges and partial regions.");
         }
         return checks;
+    }
+
+    private sealed class ChunkedImageStream(byte[] data, int initialLengthAdjustment) : MemoryStream(data, false)
+    {
+        private bool readStarted;
+        public override long Length => base.Length + (readStarted ? 0 : initialLengthAdjustment);
+        public override int Read(Span<byte> buffer)
+        {
+            readStarted = true;
+            return base.Read(buffer[..Math.Min(7, buffer.Length)]);
+        }
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]

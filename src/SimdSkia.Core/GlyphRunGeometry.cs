@@ -35,7 +35,7 @@ public sealed class GlyphRunGeometry
             if(!float.IsFinite(glyph.Position.X)||!float.IsFinite(glyph.Position.Y))throw new ArgumentException("Glyph positions must be finite.",nameof(glyphs));
             if(glyph.Outline.FillRule is FillRule.InverseEvenOdd or FillRule.InverseWinding)throw new NotSupportedException("Inverse glyph outlines are not supported.");
             if(glyph.Outline.Segments.IsEmpty)continue;
-            var b=glyph.Outline.GetTightBounds(fontTransform);
+            var b=glyph.Outline.GetGlyphBounds(fontTransform);
             b=new(b.Left+glyph.Position.X,b.Top+glyph.Position.Y,b.Right+glyph.Position.X,b.Bottom+glyph.Position.Y);
             bounds=bounds is {} old?new(Math.Min(old.Left,b.Left),Math.Min(old.Top,b.Top),Math.Max(old.Right,b.Right),Math.Max(old.Bottom,b.Bottom)):b;
         }

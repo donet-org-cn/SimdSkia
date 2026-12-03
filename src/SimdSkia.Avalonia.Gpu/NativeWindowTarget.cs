@@ -5,9 +5,10 @@ using Avalonia.Platform.Surfaces;
 
 namespace SimdSkia.Avalonia;
 
-internal sealed partial class NativeWindowTarget(INativePlatformHandleSurface surface, bool fallback,SimdSkiaGpuTextMode textMode) : IRenderTarget,IDeviceFaultSource
+internal sealed partial class NativeWindowTarget(INativePlatformHandleSurface surface, bool fallback,SimdSkiaGpuTextMode textMode,global::SimdSkia.Gpu.Direct2D.Direct2DRenderDevice? direct2DDevice=null) : IRenderTarget,IDeviceFaultSource
 {
     private PixelBuffer? pixels;
+    private readonly WindowsFramePacing? framePacing = WindowsFramePacing.ForCurrentHost();
     private WindowGpuCanvas? canvas;
     private bool disposed,active,retained;
     public bool IsDeviceFaulted=>canvas?.IsFaulted==true;
@@ -26,20 +27,20 @@ internal sealed partial class NativeWindowTarget(INativePlatformHandleSurface su
         if(pixels is null||pixels.Width!=size.Width||pixels.Height!=size.Height)
         {
             canvas?.Dispose();canvas=null;pixels?.Dispose();pixels=PixelBuffer.RentDeferred(size.Width,size.Height);retained=false;
-            canvas=new WindowGpuCanvas(pixels,SimdSkiaGpuBackend.Direct2D,fallback,surface.Handle,textMode);
+            canvas=new WindowGpuCanvas(pixels,SimdSkiaGpuBackend.Direct2D,fallback,surface.Handle,textMode,direct2DDevice:direct2DDevice);
         }
         properties=new(){PreviousFrameIsRetained=retained};active=true;
         return new DrawingContext(pixels,new Vector(surface.Scaling*96,surface.Scaling*96),false,success=>
         {
             bool complete=false;
-            try{if(success){canvas!.Present();retained=true;SimdSkiaDiagnostics.Presented(pixels);complete=true;}else retained=false;}
+            try{if(success){canvas!.Present();retained=true;framePacing?.Presented();SimdSkiaDiagnostics.Presented(pixels);complete=true;}else retained=false;}
             finally{active=false;if(complete)SimdSkiaDiagnostics.FrameCompleted(started);else retained=false;}
         },canvas,flushBackend:false);
     }
     public void Dispose()
     {
         if(disposed)return;if(active)throw new InvalidOperationException("Dispose the active GPU drawing context first.");
-        disposed=true;try{canvas?.Dispose();}finally{pixels?.Dispose();}
+        disposed=true;framePacing?.Dispose();try{canvas?.Dispose();}finally{pixels?.Dispose();}
     }
     [LibraryImport("user32.dll",EntryPoint="GetWindowLongW")]
     private static partial int GetWindowLong(nint hwnd,int index);

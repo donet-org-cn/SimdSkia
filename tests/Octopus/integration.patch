@@ -65,6 +65,19 @@ index 1766114..b56b759 100644
          <PackageReference Include="Avalonia.Fonts.Inter" />
          <PackageReference Include="TKCode.Arc" />
          <PackageReference Include="TKCode.Arc.Blocks" />
+diff --git a/src/Octopus.App/Files/Images/ImageDecoders.cs b/src/Octopus.App/Files/Images/ImageDecoders.cs
+--- a/src/Octopus.App/Files/Images/ImageDecoders.cs
++++ b/src/Octopus.App/Files/Images/ImageDecoders.cs
+@@ -172,6 +172,9 @@ public static class ImageDecoders
+     /// </summary>
+     public static ImageAnimation? DecodeAnimation(byte[] bytes)
+     {
++#if OCTOPUS_SIMDSKIA_TEST
++        if (ManagedAnimationPreview.TryDecode(bytes, out var animation)) return animation;
++#endif
+         using var data = SKData.CreateCopy(bytes);
+         using var codec = SKCodec.Create(data);
+         if (codec is null || codec.FrameCount < 2) return null;
 diff --git a/src/Octopus.App/Plugins/PluginThemes.cs b/src/Octopus.App/Plugins/PluginThemes.cs
 index 76a7208..f42b2cd 100644
 --- a/src/Octopus.App/Plugins/PluginThemes.cs

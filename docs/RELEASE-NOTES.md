@@ -1,5 +1,15 @@
 # SimdSkia 更新日志 / Release notes
 
+## 0.1.16 · 托管画布、SVG 和 Lottie
+
+- 新增可选包 `SimdSkia.Avalonia.ManagedCanvas`。可重新编译的 Avalonia 自绘控件可以租用当前图层的兼容画布，沿用现有的绘制、裁剪和变换代码。依赖原生 SkiaSharp 的控件仍可选用原有桥接包。
+- 新增可选包 `SimdSkia.Avalonia.Svg`，支持 Avalonia 12.2 及以上的静态 SVG 文档绘制、透明位图导出、文字、渐变、裁剪和内嵌图片。修正了带偏移的渐变定位与字体度量。
+- `SimdSkia.Compatibility` 增加二维形状 Lottie 播放。支持分组、填充、描边和变换关键帧。含图片或文字图层、蒙版、表达式、渐变填充或路径变形的动画尚需其他播放器。
+- JPEG 缩略图按请求尺寸使用缩小 IDCT。修正 `SKCodec` 报告可缩放尺寸后读取失败的问题，并处理带行尾填充的输出。Windows 桌面改进了 Direct2D 设备复用与帧调度。
+- Win64 Octopus 在普通 .NET 和 Native AOT 下均通过 CPU 和 Direct2D 验收，覆盖设置页、终端、毛玻璃、滑块、吉祥物、GIF/WebP、八种 JPEG 方向和带节点文字的 Mermaid 图表。
+
+[升级说明和用法](https://github.com/donet-org-cn/SimdSkia/blob/v0.1.16/docs/RELEASE-0.1.16.md)
+
 ## 0.1.15 · Octopus 设置页、离屏截图与 SkiaSharp 特效
 
 - 修复 Avalonia 圆角描边图标导致设置页首次打开阻塞的问题。绘制时使用紧凑轮廓，显式获取加宽几何时仍生成完整边界。
